@@ -236,7 +236,7 @@ export function applyMinionDamage(actor, amount, updates, options) {
 function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDocument) {
   const context = capture.attack;
   if (!context) {
-    warnLog("No attack details were captured for this target: skipping overkill.");
+    debugLog("No attack details for this target (damage applied without an attack): no overkill.");
     return null;
   }
 

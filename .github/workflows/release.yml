@@ -78,6 +78,8 @@ jobs:
         run: node tests/maximums-dialog.test.mjs
       - name: Band walk rules
         run: node tests/group-walk.test.mjs
+      - name: Stat block key
+        run: node tests/minion-flags.test.mjs
       - name: Band turns
         run: node tests/band-turns.test.mjs
       - name: Turn synchronisation

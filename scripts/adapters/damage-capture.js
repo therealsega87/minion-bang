@@ -14,6 +14,14 @@ function attachPayload(options, payload) {
 
 const passesByTarget = new Map();
 
+// Midi-QOL 14.7 hands out canvas Tokens in its token sets and workflow.token; from 14.8 they are
+// TokenDocuments, and from 14.9 a TokenDocument no longer has a `document` shim. Accept both.
+function tokenUuid(token) {
+  if (!token) return null;
+  if (token.documentName === "Token") return token.uuid ?? null;
+  return token.document?.uuid ?? null;
+}
+
 function buildAttackDetails(workflow) {
   const activity = workflow?.activity;
   const attackMode = workflow?.attackMode ?? null;
@@ -30,10 +38,10 @@ function buildAttackDetails(workflow) {
     reach: range.reach ?? null,
     rangeValue: range.value ?? null,
     rangeUnits: range.units ?? null,
-    attackerTokenUuid: workflow?.token?.document?.uuid ?? null,
+    attackerTokenUuid: tokenUuid(workflow?.tokenDocument ?? workflow?.token),
     attackerName: workflow?.actor?.name ?? null,
     attackerType: workflow?.actor?.type ?? null,
-    targetUuids: Array.from(workflow?.targets ?? []).map(t => t?.document?.uuid).filter(Boolean)
+    targetUuids: Array.from(workflow?.targets ?? []).map(tokenUuid).filter(Boolean)
   };
 }
 
@@ -55,7 +63,7 @@ export function registerDamageCapture() {
   Hooks.on("midi-qol.DamageRollComplete", (workflow) => {
     const attack = buildAttackDetails(workflow);
     for (const token of workflow?.targets ?? []) {
-      const uuid = token?.document?.uuid;
+      const uuid = tokenUuid(token);
       if (!uuid) continue;
       attackByTarget.set(uuid, attack);
       passesByTarget.delete(uuid);

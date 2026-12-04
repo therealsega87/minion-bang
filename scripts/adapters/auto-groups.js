@@ -2,7 +2,7 @@ import { planGrouping } from "../engine/group-plan.js";
 import { maximumForCr } from "../engine/band-maximums.js";
 import { currentMaximumsTable } from "../maximums-setting.js";
 import { groupsActive } from "../groups-status.js";
-import { challengeRatingOf, isMinionActor, statBlockKey } from "../minion-flags.js";
+import { challengeRatingOf, isMinionActor, statBlockKey, statBlockName } from "../minion-flags.js";
 import { debugLog, errorLog } from "../log.js";
 import { isMarkedAlone } from "./group-flags.js";
 
@@ -53,7 +53,7 @@ export async function reconcileGroups(combat) {
   const items = combatants.map(combatant => {
     const { key, capacity } = describeForGrouping(combatant);
     if (key !== null && !nameByKey.has(key)) {
-      nameByKey.set(key, combatant.actor?.name ?? combatant.name);
+      nameByKey.set(key, statBlockName(combatant.actor) ?? combatant.name);
       capacities[key] = capacity;
     }
     return { id: combatant.id, key, groupId: combatant._source?.group ?? combatant.group?.id ?? null };

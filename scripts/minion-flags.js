@@ -18,8 +18,21 @@ export function challengeRatingOf(actor) {
   return typeof cr === "number" && Number.isFinite(cr) && cr >= 0 ? cr : null;
 }
 
+// The stat block a minion comes from. An unlinked token's actor takes the token's name ("Goblin (2)",
+// or any name the GM gives it), so the name is read from the world actor the token was made from.
+function statBlockActor(actor) {
+  return (actor?.isToken ? actor.token?.baseActor : null) ?? actor ?? null;
+}
+
 export function statBlockKey(actor) {
-  return actor?._stats?.compendiumSource ?? actor?.name ?? null;
+  if (!actor) return null;
+  const base = statBlockActor(actor);
+  return actor._stats?.compendiumSource ?? base._stats?.compendiumSource ?? base.name ?? actor.name ?? null;
+}
+
+// The name of that stat block, for a band: "Goblin", not the first token's "Goblin (3)".
+export function statBlockName(actor) {
+  return statBlockActor(actor)?.name ?? actor?.name ?? null;
 }
 
 export async function toggleManualMinionFlag(actor) {
