@@ -1,0 +1,188 @@
+# Minion! 2.0 – piano grafico e roadmap
+
+Questo file raccoglie le decisioni e le idee sulla nuova grafica di Minion!, così da poter riprendere il lavoro
+anche senza la conversazione in cui sono nate. Vale per il branch `dev2.0`.
+
+## Decisioni prese (dicembre 2026)
+
+- **La 2.0 segue la versione "ibrida"**: le finestre restano finestre di Foundry (cornice, carattere Signika,
+  colori del core), con dentro le idee nuove: numeri condivisi tra finestra e mappa, barra del danno, posti
+  visibili delle bande, spostamento dei minion tra le bande senza pulsanti di scelta.
+- **La 2.0 non ha fretta.** Uscirà insieme alla compatibilità con Foundry v15, in un solo aggiornamento.
+- **La 2.1 porterà la parte "sulla mappa" della versione "estrema"** (vedi più sotto). L'ibrida resta comunque
+  disponibile: l'estrema si aggiunge, non sostituisce.
+- **Niente pannelli traslucidi di default.** I pannelli sono pieni; un'impostazione del client regola
+  l'opacità (60–100 %, predefinita 100 %).
+- **Tema chiaro e scuro** di Foundry, partendo dalle variabili CSS del core e non da colori fissi.
+- **Colori delle bande accessibili**: la tavolozza attuale parte da rosso e verde, la coppia peggiore per chi
+  non distingue i colori. Le prime due bande diventano blu e arancio, e ogni token di banda porta anche il
+  numero della banda. Il colore non deve mai essere l'unica informazione.
+
+## Cosa sappiamo di Foundry v15
+
+A dicembre 2026 la v15 non ha ancora una release di sviluppo. Il team l'ha impegnata su: miglioramenti
+dell'esperienza utente, un framework per dispositivi mobili (API per riconoscere i client mobili e fornire
+interfacce dedicate), nebbia di guerra manuale, un framework di migrazione lato client, un framework di
+traduzione dei compendi e lavoro sulle prestazioni del canvas (tempo di disegno, visione, luci, nebbia).
+Il sondaggio Patreon (chiuso il 30 novembre 2026) sceglie una funzione in più fra otto, tra cui oggetti
+interattivi e regioni con effetti speciali.
+
+Per Minion! contano soprattutto:
+- **prestazioni del canvas**: anelli, segnalini e (nella 2.1) disegni sulla mappa vanno riverificati;
+- **framework di migrazione lato client**: utile se la 2.0 deve migrare flag o impostazioni;
+- **mobile**: la finestra dell'overkill la usa il giocatore; una versione compatta per mobile va considerata.
+
+Fonte: <https://foundryvtt.com/article/v15-patreon-vote/>. Da ricontrollare quando escono le prime release v15.
+
+## Principi grafici
+
+- Colori dal CSS di Foundry 14 (`foundry2.css`), tema scuro: sfondo finestra `rgba(11,10,19,.9)`, intestazione
+  nero al 50 %, bordo `#302831`, testi `#f3f7f7` / `#dee9ed` / `#c2daea`, testo secondario `#899fad`,
+  accento `#ee9b3a`, rosso `#c9593f`, blu `#3a9bee`. Tema chiaro: pergamena, testi `#111` / `#222` / `#555`,
+  intestazione `#333`. Sul chiaro l'arancio come **testo** non è leggibile: usare `#a85a12`.
+- Pulsanti, caselle e campi come quelli del core (angoli da 4 px, bordo `#79849b` sullo scuro).
+- Numeri grandi solo per l'informazione principale (es. "×3"); tutto il resto in 13–14 px.
+- Ogni elemento cliccabile alto almeno 32–44 px; niente informazioni affidate solo al colore.
+- Tutto deve funzionare anche da tastiera.
+
+## 2.0 – versione ibrida
+
+### Finestra dell'overkill
+Diventa un **pannello laterale** a destra (accanto alla barra laterale di Foundry), così la mappa resta visibile.
+- In alto: **"×N"** (quanti minion in più possono cadere) e una riga con arma, danno totale e danno in eccesso.
+- **Barra del danno**: due segmenti, la parte che va al bersaglio (rossa) e quella in overkill (arancio), con
+  la didascalia "N in overkill = K minion da P PF".
+- **Attacco di opportunità**: una casella sola ("Era un attacco di opportunità, niente overkill") invece dei due
+  pulsanti di scelta.
+- **Righe dei candidati**: casella, **numero** (lo stesso del segnalino sulla mappa), nome, **freccia di
+  direzione** rispetto all'attaccante, distanza.
+- **Passando con il mouse su una riga, il token si illumina sulla mappa.**
+- Pulsante principale con il verbo: **"Abbatti N"**, che si aggiorna con le scelte.
+- Sulla mappa, gli anelli dei candidati portano **il numero** della riga.
+- Stati da curare: nessun candidato, candidati meno del possibile (shortfall), attacco di opportunità scelto,
+  GM che decide al posto del giocatore.
+
+### Finestra Gruppi e bande
+- **Colonne per banda** (più "Da soli"), con in testa nome, colore, **i posti della banda** (pallini pieni e
+  vuoti), la modalità d'iniziativa e il conteggio. Nome, colore, iniziativa e capitano restano modificabili,
+  raccolti nell'intestazione della colonna.
+- **Ogni minion è una scheda** dentro la colonna della sua banda: ritratto con anello del colore, nome,
+  corona se è il capitano.
+- **Come si sposta un minion da una banda all'altra** (tre modi, stessa logica):
+  1. **trascinando** la scheda su un'altra colonna;
+  2. **selezionando** una o più schede (clic) e scegliendo la destinazione nella barra "N selezionati →
+     Sposta in …", che compare in fondo;
+  3. con i **tasti numerici** (1–9 per la banda, 0 per "Da soli") sulle schede selezionate.
+- **La selezione si sincronizza con la mappa** (idea per la fase 2: oggi il passaggio del mouse evidenzia il
+  token; selezionare i token sulla mappa e vederli selezionati nella finestra è da fare).
+- Spostare in una banda piena non è permesso: la destinazione appare disattivata.
+
+### Messaggio in chat
+Da frase a **carta**: titolo "Overkill! Cadono N goblin", arma e danno, elenco dei caduti (bersaglio e overkill
+con distanza), barra del danno e un pulsante **"Annulla l'overkill"** direttamente sulla carta (oggi si annulla
+solo dalla carta danni di Midi-QOL). Il pulsante è una funzione nuova, non solo grafica.
+
+### Segni sulla mappa
+- Anelli delle bande più spessi, con un **quadratino con il numero della banda** sul token.
+- Anelli dell'overkill con il **numero del candidato**.
+
+### Impostazioni nuove
+- **Opacità dei pannelli** (client): 60–100 %, predefinita 100 %.
+
+## Stato del lavoro nel branch `dev2.0`
+
+- [x] Roadmap e sorgenti dei mockup nel repository.
+- [ ] Finestra dell'overkill come pannello laterale, con ×N, barra del danno, casella di opportunità,
+      numeri, frecce di direzione, evidenziazione al passaggio del mouse e pulsante "Abbatti N".
+- [ ] Numeri sugli anelli dei candidati sulla mappa.
+- [ ] Finestra Gruppi e bande a colonne, con posti visibili, schede trascinabili, selezione multipla,
+      barra "Sposta in" e tasti numerici.
+- [ ] Impostazione dell'opacità dei pannelli e supporto del tema chiaro.
+- [ ] Nuova tavolozza delle bande (blu e arancio per prime) e numero di banda sui token.
+- [ ] Carta della chat con elenco dei caduti e pulsante "Annulla l'overkill".
+- [ ] Sincronizzazione tra selezione sulla mappa e selezione nella finestra delle bande.
+- [ ] Testi definitivi in inglese e italiano, guida aggiornata, anteprime nuove.
+- [ ] Compatibilità con Foundry v15 (quando esce).
+
+(Le caselle si aggiornano a mano a ogni passo.)
+
+## Punti deboli analizzati
+
+### Della versione ibrida (e come li abbiamo risolti)
+1. La finestra al centro copriva proprio l'azione → pannello laterale riducibile.
+2. Collegare riga e token costava fatica → numeri condivisi, frecce di direzione, evidenziazione al passaggio.
+3. Le schede delle bande che andavano a capo si leggevano male, la scelta dell'iniziativa occupava spazio →
+   colonne per banda, impostazioni nell'intestazione della colonna.
+4. Si spostava un minion alla volta → selezione multipla e barra "Sposta in".
+5. Rischio rimasto: con molte bande (5+) le colonne diventano strette → prevedere lo scorrimento orizzontale
+   o colonne a larghezza minima.
+
+### Della versione estrema
+1. Chi sceglie l'overkill è il giocatore, non sempre il GM → pastiglia "Marco sceglie…" con "Decido io" per il GM.
+2. Token fuori schermo o coperti da altri → fila di gettoni numerati nella barra, che porta la vista sul token.
+3. Il clic sulla mappa si confonde con la selezione normale → "modalità overkill": la scena si scurisce fuori
+   dalla portata e i clic sui token servono solo a includere o escludere.
+4. Tastiera → 1–9 per i candidati, Invio per abbattere, Esc per annullare.
+5. Segni sopra i token che si sovrappongono → segnalino piccolo a dimensione fissa in basso a destra del token.
+6. Le sagome delle bande non funzionano quando le bande si mescolano sulla mappa → la sagoma si disegna solo
+   per bande raggruppate; altrimenti anello + quadratino con il numero di banda.
+7. Mancavano le impostazioni della banda → pannello che si apre dalla barra (nome, iniziativa, colore, capitano).
+8. Traslucenza poco leggibile, soprattutto sul tema chiaro → pannelli pieni con opacità regolabile.
+
+## 2.1 – la parte "sulla mappa" della versione estrema
+
+**Obiettivo**: scegliere i minion dell'overkill (e, più avanti, organizzare le bande) direttamente sulla mappa,
+dove il giocatore sta già guardando. È la cosa che l'estrema fa meglio dell'ibrida: meno salti con gli occhi,
+meno errori sul goblin sbagliato.
+
+### Cosa porta
+- **Modalità overkill sulla mappa**: alla conferma dell'overkill la scena si scurisce fuori dalla portata
+  dell'arma (cerchio per la mischia, corridoio per gli attacchi a distanza); i candidati hanno il segnalino
+  numerato; **clic sul token = includi/escludi**. Il pannello dell'ibrida resta aperto e sincronizzato
+  (oppure si riduce a una barra in basso con ×N, barra del danno, interruttore di opportunità, gettoni
+  numerati, Annulla/Abbatti).
+- **Tasti**: 1–9 candidati, Invio abbatti, Esc annulla. Valgono in entrambe le interfacce.
+- **Stato condiviso per il GM**: quando decide un giocatore, il GM vede "Marco sceglie i goblin" con
+  "Decido io" (la funzione esiste già, cambia la presentazione).
+- **Bande sulla mappa (facoltativo, ultimo)**: anelli con il numero di banda sempre; sagoma colorata attorno
+  alle bande raggruppate; barra in basso con le bande e i loro posti; trascinare un token su una sagoma per
+  cambiargli banda; tasti 1–9 / 0 sui token selezionati.
+- **Impostazione** "Interfaccia dell'overkill: pannello / mappa" (o entrambe), per chi preferisce la finestra.
+
+### Come farla (note tecniche)
+- Lo scurimento e i cerchi di portata: un contenitore PIXI sul livello dell'interfaccia del canvas, ridisegnato
+  a ogni spostamento o zoom (`canvasPan`), da distruggere sempre alla chiusura (`canvasTearDown`).
+- Il clic sui token: intercettarlo **solo** durante la modalità overkill e solo sui candidati, senza toccare la
+  selezione e i bersagli di Foundry. Va provato con Midi-QOL, Token Action HUD e altri moduli che usano i clic.
+- I segnalini: a dimensione fissa sullo schermo (compensare lo zoom), in basso a destra del token per non
+  coprire i vicini e gli effetti di stato.
+- Il giocatore che decide è su un altro client: la modalità mappa si apre sul **suo** client, con la stessa
+  richiesta socket di oggi.
+- Le sagome delle bande: inviluppo convesso dei centri dei token, arrotondato, solo se la banda è compatta;
+  da ricalcolare quando i token si muovono.
+
+### Rischi
+- Conflitti con altri moduli che disegnano o intercettano i clic sulla mappa.
+- Manutenzione a ogni versione importante di Foundry (il canvas cambia più spesso delle finestre).
+- Prestazioni con molte decine di minion.
+
+### Primo passo consigliato
+Un **prototipo tecnico di un giorno**: solo "clic sul token per includerlo/escluderlo" durante l'overkill,
+con i segnalini numerati, in un mondo con Midi-QOL e qualche modulo popolare attivo. Se regge, si costruisce il
+resto; se no, la 2.1 si limita ai segnalini e ai tasti.
+
+## Idee scartate o rimandate
+- **Pannelli traslucidi / effetto vetro** come predefinito: poco leggibili, soprattutto sul tema chiaro.
+- **Tessere grandi** per i candidati (versione "contemporanea"): belle ma la finestra diventa lunga con 10+ candidati.
+- **Un'unica finestra con tutto** sulla mappa senza alternativa: troppo rischioso come unica interfaccia.
+- **Sagome delle bande sempre visibili**: illeggibili quando le bande si mescolano.
+
+## Mockup
+
+- Tela di progettazione (privata, del proprietario del repository):
+  <https://claude.ai/artifact/P4WcXJ31uwSF4BFSMCgjq8>. Pagine: Prima bozza, Conservativa, Contemporanea, Ibrida,
+  Estrema, Tema chiaro, **Estrema v2**, **Ibrida v2**.
+- Copie dei sorgenti in [`mockups/`](mockups/): sono file `.dc.html` dello strumento di progettazione; aperti
+  da soli nel browser non si vedono come sulla tela, ma contengono struttura, colori e testi di ogni tavola.
+  I file `Ibr2-*` ed `Est2-*` sono le versioni di riferimento; hanno le varianti scuro/chiaro e l'opacità tra
+  le loro proprietà.

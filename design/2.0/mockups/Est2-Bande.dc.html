@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Bande – estrema v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 700px; overflow: hidden; background: #c99a58; font-family: 'Signika', sans-serif">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 80px 80px"></div>
+
+<div aria-hidden="true" style="position: absolute; left: 70px; top: 70px; width: 250px; height: 180px; border-radius: 60px; background: rgba(58,155,238,0.16); border: 3px solid #3a9bee"></div>
+<span style="position: absolute; left: 90px; top: 54px; padding: 3px 10px; border-radius: 10px; background: #3a9bee; color: #0b0a13; font-size: 12px; font-weight: 700">1 · Goblin 1</span>
+
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="12">
+<span style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center">
+<span style="width: 60px; height: 60px; border-radius: 50%; background: #302831; box-shadow: 0 0 0 4px {{t.c}}; display: flex; align-items: center; justify-content: center; color: #c2daea; font-size: 12px; font-weight: 700">GB</span>
+<span style="position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; border-radius: 6px; background: {{t.c}}; border: 2px solid #0b0a13; color: #0b0a13; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.b}}</span>
+<sc-if value="{{t.sel}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 2px; border: 2px solid #f3f7f7; border-radius: 6px"></span></sc-if>
+</span>
+</sc-for>
+
+<div style="position: absolute; left: 560px; top: 40px; padding: 8px 12px; border-radius: 10px; background: {{panel}}; border: 1px solid {{p.edge}}; color: {{p.text}}; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.35)">1 goblin selezionato · premi <strong>2</strong> per spostarlo in Goblin 2</div>
+
+<div style="position: absolute; left: 70px; bottom: 150px; width: 300px; box-sizing: border-box; padding: 14px; border-radius: 14px; background: {{panel}}; border: 1px solid {{p.edge}}; box-shadow: 0 18px 50px rgba(0,0,0,0.45); color: {{p.text}}; display: flex; flex-direction: column; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: {{p.muted}}">Nome
+<input value="Goblin 1" style="min-height: 34px; border-radius: 8px; border: 1px solid {{p.edge}}; background: {{p.field}}; color: {{p.text}}; padding: 0 10px; font-family: inherit; font-size: 14px"></label>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: {{p.muted}}">Iniziativa
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button style="min-height: 32px; border-radius: 8px; border: 1px solid {{m.edge}}; background: {{m.bg}}; color: {{p.text}}; font-family: inherit; font-size: 12px">{{m.l}}</button></sc-for>
+</div></div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: {{p.muted}}">Colore
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="5"><span style="width: 22px; height: 22px; border-radius: 11px; background: {{s.c}}; box-shadow: {{s.ring}}"></span></sc-for></div>
+<div style="font-size: 12px; color: {{p.muted}}">Capitano: clic destro su un token › Capitano</div>
+</div>
+
+<div role="toolbar" aria-label="Bande" style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); width: 860px; box-sizing: border-box; display: flex; align-items: stretch; gap: 10px; padding: 10px; border-radius: 16px; background: {{panel}}; border: 1px solid {{p.edge}}; box-shadow: 0 18px 50px rgba(0,0,0,0.45); color: {{p.text}}">
+<sc-for list="{{dock}}" as="d" hint-placeholder-count="4">
+<button style="display: flex; flex-direction: column; gap: 6px; min-width: 150px; padding: 8px 10px; border-radius: 12px; border: 1px solid {{d.edge}}; background: {{d.bg}}; color: {{p.text}}; font-family: inherit; text-align: left">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{d.c}}; color: #0b0a13; font-size: 11px; display: flex; align-items: center; justify-content: center">{{d.key}}</span>{{d.name}}</span>
+<span style="display: flex; gap: 4px"><sc-for list="{{d.dots}}" as="o" hint-placeholder-count="5"><span style="width: 12px; height: 12px; border-radius: 6px; background: {{o.bg}}; border: 2px solid {{d.c}}; box-sizing: border-box"></span></sc-for></span>
+</button>
+</sc-for>
+<button style="margin-left: auto; min-width: 150px; border-radius: 12px; border: 0; background: #ee9b3a; color: #0b0a13; font-family: inherit; font-size: 14px; font-weight: 700">Al combattimento</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["scuro","chiaro"],"default":"scuro"},"opacity":{"editor":"range","min":0.6,"max":1,"step":0.05,"default":1},"$preview":{"width":960,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const o = this.props.opacity ?? 1;
+    const light = (this.props.theme ?? 'scuro') === 'chiaro';
+    const p = light
+      ? { edge: 'rgba(17,17,17,0.18)', text: '#111111', muted: '#4b4a44', field: '#ffffff', card: '#ebe3d2', sel: 'rgba(238,155,58,0.22)' }
+      : { edge: 'rgba(243,247,247,0.14)', text: '#f3f7f7', muted: '#b4c2cf', field: '#0b0a13', card: '#252331', sel: 'rgba(238,155,58,0.18)' };
+    const panel = light ? `rgba(245,239,227,${o})` : `rgba(21,20,30,${o})`;
+    const B = '#3a9bee', O = '#ee9b3a', G = '#79849b', P = '#b07cd8';
+    const t = (x, y, c, b, sel) => ({ x, y, c, b, sel: !!sel });
+    const dots = (n, max) => Array.from({ length: max }, (_, i) => ({ bg: i < n ? 'currentColor' : 'transparent' }));
+    return {
+      p, panel,
+      tokens: [
+        t(90, 80, B, '1'), t(170, 80, B, '1'), t(90, 160, B, '1'), t(170, 160, B, '1'), t(240, 120, B, '1'),
+        t(520, 160, O, '2'), t(600, 160, P, '3', 1), t(680, 160, O, '2'), t(560, 240, O, '2'), t(640, 240, P, '3'), t(720, 240, O, '2'),
+        t(820, 120, G, '–')
+      ],
+      modes: [{ l: 'Capitano', bg: p.sel, edge: O }, { l: 'Media', bg: 'transparent', edge: p.edge }, { l: 'Più alto', bg: 'transparent', edge: p.edge }],
+      swatches: [{ c: B, ring: '0 0 0 2px ' + p.text }, { c: O, ring: 'none' }, { c: '#c9593f', ring: 'none' }, { c: '#7ccf8f', ring: 'none' }, { c: '#79849b', ring: 'none' }],
+      dock: [
+        { key: '1', name: 'Goblin 1', c: B, dots: dots(5, 5).map((d, i) => ({ bg: B })), bg: p.sel, edge: O },
+        { key: '2', name: 'Goblin 2', c: O, dots: [O, O, O, O, 'transparent'].map(bg => ({ bg })), bg: p.card, edge: p.edge },
+        { key: '3', name: 'Goblin 3', c: P, dots: [P, P, 'transparent', 'transparent', 'transparent'].map(bg => ({ bg })), bg: p.card, edge: p.edge },
+        { key: '0', name: 'Da soli', c: G, dots: [{ bg: G }], bg: p.card, edge: p.edge }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

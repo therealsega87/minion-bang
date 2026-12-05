@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Segni sulla mappa 2.0</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 420px; height: 400px; box-sizing: border-box; padding: 24px; background: #d9a85f; font-family: 'Signika', system-ui, sans-serif; color: #17151f; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">Bande: colore + numero</div>
+<div style="display: flex; gap: 18px; align-items: center">
+<sc-for list="{{band}}" as="t" hint-placeholder-count="4">
+<div style="position: relative; width: 60px; height: 60px; border-radius: 50%; background: #3a3a2c; border: 5px solid {{t.color}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #ece8f1; font-size: 13px; font-weight: 700">GB
+<span style="position: absolute; right: -8px; bottom: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: {{t.color}}; color: #17151f; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #17151f">{{t.mark}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">Anteprima overkill: lo stesso numero della finestra</div>
+<div style="display: flex; gap: 18px; align-items: center">
+<sc-for list="{{over}}" as="t" hint-placeholder-count="4">
+<div style="position: relative; width: 60px; height: 60px; border-radius: 50%; background: #3a3a2c; border: 4px dashed {{t.ring}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #ece8f1; font-size: 13px; font-weight: 700">GB
+<span style="position: absolute; left: -8px; top: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: {{t.ring}}; color: #17151f; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #17151f">{{t.n}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="font-size: 13px; line-height: 1.4; background: rgba(23,21,31,0.85); color: #ece8f1; border-radius: 8px; padding: 10px 12px">
+Blu e arancio si distinguono anche per luminosità, e il numero sul token funziona per chi non distingue i colori.
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":420,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      band: [
+        { color: '#4c8dff', mark: '1' },
+        { color: '#4c8dff', mark: '1' },
+        { color: '#f0a04b', mark: '2' },
+        { color: '#f0a04b', mark: '2' }
+      ],
+      over: [
+        { n: '1', ring: '#f0a04b' },
+        { n: '2', ring: '#f0a04b' },
+        { n: '3', ring: '#f0a04b' },
+        { n: '4', ring: '#8f87a8' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

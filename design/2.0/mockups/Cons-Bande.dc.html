@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gruppi e bande – stile Foundry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 640px; height: 1120px; box-sizing: border-box; padding: 32px 40px; background: #4a3f2e; font-family: 'Signika', sans-serif; font-size: 14px; color: #dee9ed">
+<section aria-label="Gruppi e bande" style="background: rgba(11,10,19,0.92); border: 1px solid #302831; border-radius: 6px; box-shadow: 0 0 20px #000; overflow: hidden">
+
+<header style="height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: rgba(0,0,0,0.5); border-bottom: 1px solid #302831; color: #f3f7f7; font-size: 13px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f3f7f7" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><circle cx="16" cy="8" r="3"></circle><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"></path></svg>
+<span style="flex: 1">Gruppi e bande</span>
+<button aria-label="Chiudi" style="width: 28px; height: 28px; border: 0; background: transparent; color: #c2daea; font-size: 15px">✕</button>
+</header>
+
+<nav aria-label="Tipi di creatura" style="display: flex; gap: 4px; padding: 8px 16px 0; border-bottom: 1px solid #79849b">
+<button style="height: 34px; padding: 0 14px; border: 0; border-bottom: 2px solid #ee9b3a; background: transparent; color: #f3f7f7; font-size: 14px; font-weight: 700">Goblin (11)</button>
+<button style="height: 34px; padding: 0 14px; border: 0; background: transparent; color: #899fad; font-size: 14px">Coboldo (6)</button>
+</nav>
+
+<div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; color: #899fad; font-size: 13px">GS 1/4 · massimo 5 per banda · trascina un goblin su un'altra banda per spostarlo</p>
+
+<sc-for list="{{bands}}" as="b" hint-placeholder-count="3">
+<div style="border: 1px solid #302831; border-radius: 4px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; background: {{b.head}}; color: {{b.headText}}">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 012-2h5l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
+<span style="flex: 1; font-weight: 700">{{b.name}}</span>
+<span style="font-size: 13px">{{b.count}}</span>
+</div>
+<sc-if value="{{b.isBand}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 8px 10px; background: rgba(48,40,49,0.5)">
+<label style="display: flex; align-items: center; gap: 8px; color: #899fad; font-size: 13px">Iniziativa
+<select style="flex: 1; height: 30px; background: #302831; color: #c2daea; border: 0; border-radius: 3px; font-size: 13px"><option>Tiro del capitano</option></select></label>
+<label style="display: flex; align-items: center; gap: 8px; color: #899fad; font-size: 13px">Colore
+<span style="flex: 1; height: 26px; border-radius: 3px; background: {{b.head}}; border: 1px solid #6c7288"></span></label>
+</div>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 4px 0">
+<sc-for list="{{b.members}}" as="m" hint-placeholder-count="5">
+<li style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px 0 28px">
+<span style="width: 30px; height: 30px; border: 1px solid #6c7288; border-radius: 4px; background: #302831; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #c2daea">GB</span>
+<span style="flex: 1">{{m.name}}</span>
+<sc-if value="{{m.captain}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 4px; color: #ee9b3a; font-size: 12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ee9b3a" stroke-width="2" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"></path></svg>Capitano</span>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</div>
+</sc-for>
+</div>
+
+<footer style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px 16px">
+<button style="height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(11,10,19,0.5); border: 1px solid #ee9b3a; border-radius: 4px; color: #f3f7f7; font-size: 14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Applica</button>
+<button style="height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(11,10,19,0.5); border: 1px solid #79849b; border-radius: 4px; color: #c2daea; font-size: 14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Chiudi</button>
+</footer>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const list = (from, n, cap) => Array.from({ length: n }, (_, i) => ({ name: 'Goblin ' + (from + i), captain: cap && i === 0 }));
+    return {
+      bands: [
+        { name: 'Goblin 1', count: '5 / 5', head: '#3a9bee', headText: '#0b0a13', isBand: true, members: list(1, 5, true) },
+        { name: 'Goblin 2', count: '5 / 5', head: '#ee9b3a', headText: '#0b0a13', isBand: true, members: list(6, 5, true) },
+        { name: 'Da soli', count: '1', head: '#302831', headText: '#dee9ed', isBand: false, members: list(11, 1, false) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

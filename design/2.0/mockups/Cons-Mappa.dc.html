@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Mappa – stile Foundry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 380px; height: 380px; box-sizing: border-box; padding: 20px; background: #c99a58; font-family: 'Signika', sans-serif; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="align-self: flex-start; font-size: 13px; color: #f3f7f7; background: rgba(11,10,19,0.85); border-radius: 3px; padding: 2px 8px">Bande: anello e segnalino col numero</span>
+<div style="display: flex; gap: 20px">
+<sc-for list="{{band}}" as="t" hint-placeholder-count="4">
+<div style="position: relative; width: 64px; height: 64px; border-radius: 50%; border: 4px solid {{t.c}}; box-sizing: border-box; background: #302831; display: flex; align-items: center; justify-content: center; color: #c2daea; font-size: 12px; font-weight: 700">GB
+<span style="position: absolute; top: -4px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #0b0a13; border: 2px solid {{t.c}}; color: #f3f7f7; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.n}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="align-self: flex-start; font-size: 13px; color: #f3f7f7; background: rgba(11,10,19,0.85); border-radius: 3px; padding: 2px 8px">Overkill: cerchio con il numero della finestra</span>
+<div style="display: flex; gap: 20px">
+<sc-for list="{{over}}" as="t" hint-placeholder-count="4">
+<div style="position: relative; width: 64px; height: 64px; border-radius: 50%; outline: 3px solid {{t.c}}; outline-offset: 4px; background: #302831; display: flex; align-items: center; justify-content: center; color: #c2daea; font-size: 12px; font-weight: 700">GB
+<span style="position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); min-width: 22px; height: 20px; border-radius: 10px; background: {{t.c}}; color: #0b0a13; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.n}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":380,"height":380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      band: [{ c: '#3a9bee', n: '1' }, { c: '#3a9bee', n: '1' }, { c: '#ee9b3a', n: '2' }, { c: '#ee9b3a', n: '2' }],
+      over: [{ c: '#ee9b3a', n: '1' }, { c: '#ee9b3a', n: '2' }, { c: '#ee9b3a', n: '3' }, { c: '#79849b', n: '4' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

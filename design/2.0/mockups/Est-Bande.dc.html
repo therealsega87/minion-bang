@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Bande – estrema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 900px; height: 640px; overflow: hidden; background: #c99a58; font-family: 'Signika', sans-serif">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 80px 80px"></div>
+
+<sc-for list="{{hulls}}" as="h" hint-placeholder-count="2">
+<div style="position: absolute; left: {{h.x}}px; top: {{h.y}}px; width: {{h.w}}px; height: {{h.h}}px; border-radius: 60px; background: {{h.fill}}; border: 3px solid {{h.c}}"></div>
+<span style="position: absolute; left: {{h.lx}}px; top: {{h.ly}}px; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 12px; background: {{h.c}}; color: #0b0a13; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.3)">{{h.label}}</span>
+</sc-for>
+
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="11">
+<span style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: 62px; height: 62px; border-radius: 50%; background: #302831; box-shadow: 0 0 0 4px {{t.c}}{{t.lift}}; display: flex; align-items: center; justify-content: center; color: #c2daea; font-size: 12px; font-weight: 700; transform: {{t.tf}}">GB</span>
+</sc-for>
+<svg aria-hidden="true" style="position: absolute; left: 0; top: 0" width="900" height="640"><path d="M300 150 C 380 90, 470 90, 548 140" fill="none" stroke="#f3f7f7" stroke-width="3" stroke-dasharray="6 6"></path><path d="M540 128 l12 14 -18 4" fill="none" stroke="#f3f7f7" stroke-width="3"></path></svg>
+<span style="position: absolute; left: 380px; top: 62px; padding: 4px 10px; border-radius: 12px; background: {{p.glass}}; color: {{p.text}}; font-size: 12px; backdrop-filter: blur(10px)">Rilascia su Goblin 2</span>
+
+<div role="toolbar" aria-label="Bande" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: stretch; gap: 10px; padding: 10px; border-radius: 22px; background: {{p.glass}}; border: 1px solid {{p.edge}}; box-shadow: 0 18px 50px rgba(0,0,0,0.45); backdrop-filter: blur(16px) saturate(1.4); color: {{p.text}}; white-space: nowrap">
+<sc-for list="{{dock}}" as="d" hint-placeholder-count="3">
+<button style="display: flex; flex-direction: column; gap: 8px; min-width: 150px; padding: 10px 12px; border-radius: 14px; border: 1px solid {{d.edge}}; background: {{d.bg}}; color: {{p.text}}; text-align: left">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700"><span style="width: 18px; height: 18px; border-radius: 5px; background: {{d.c}}; color: #0b0a13; font-size: 11px; display: flex; align-items: center; justify-content: center">{{d.key}}</span>{{d.name}}</span>
+<span style="display: flex; gap: 4px">
+<sc-for list="{{d.dots}}" as="o" hint-placeholder-count="5"><span style="width: 14px; height: 14px; border-radius: 7px; background: {{o.bg}}; border: 2px solid {{o.b}}; box-sizing: border-box"></span></sc-for>
+</span>
+<span style="font-size: 12px; color: {{p.muted}}">{{d.sub}}</span>
+</button>
+</sc-for>
+<button style="min-width: 110px; border-radius: 14px; border: 2px dashed {{p.edgeStrong}}; background: transparent; color: {{p.muted}}; font-size: 14px">+ Nuova banda</button>
+<button style="min-width: 110px; border-radius: 14px; border: 0; background: #ee9b3a; color: #0b0a13; font-size: 14px; font-weight: 700">Al combattimento</button>
+</div>
+<span style="position: absolute; right: 24px; top: 20px; padding: 6px 10px; border-radius: 10px; background: {{p.glass}}; color: {{p.text}}; font-size: 12px; backdrop-filter: blur(10px)">Seleziona token e premi 1, 2 o 0</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["scuro","chiaro"],"default":"scuro"},"$preview":{"width":900,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = { glass: 'rgba(11,10,19,0.72)', edge: 'rgba(243,247,247,0.12)', edgeStrong: 'rgba(243,247,247,0.35)', text: '#f3f7f7', muted: '#b4c2cf', card: 'rgba(243,247,247,0.06)', cardSel: 'rgba(238,155,58,0.16)' };
+    const light = { glass: 'rgba(255,252,245,0.82)', edge: 'rgba(17,17,17,0.12)', edgeStrong: 'rgba(17,17,17,0.35)', text: '#111111', muted: '#4b4a44', card: 'rgba(17,17,17,0.05)', cardSel: 'rgba(238,155,58,0.22)' };
+    const p = (this.props.theme ?? 'scuro') === 'chiaro' ? light : dark;
+    const B = '#3a9bee', O = '#ee9b3a', G = '#79849b';
+    const dots = (n, max, c) => Array.from({ length: max }, (_, i) => i < n ? { bg: c, b: c } : { bg: 'transparent', b: c });
+    return {
+      p,
+      hulls: [
+        { x: 90, y: 150, w: 270, h: 190, c: B, fill: 'rgba(58,155,238,0.16)', lx: 110, ly: 132, label: 'Goblin 1 · 4/5' },
+        { x: 520, y: 140, w: 270, h: 200, c: O, fill: 'rgba(238,155,58,0.16)', lx: 540, ly: 122, label: 'Goblin 2 · 4/5' }
+      ],
+      tokens: [
+        { x: 120, y: 175, c: B, lift: '', tf: 'none' }, { x: 200, y: 175, c: B, lift: '', tf: 'none' },
+        { x: 120, y: 255, c: B, lift: '', tf: 'none' }, { x: 200, y: 255, c: B, lift: '', tf: 'none' },
+        { x: 270, y: 120, c: '#f3f7f7', lift: ', 0 16px 30px rgba(0,0,0,0.45)', tf: 'scale(1.12)' },
+        { x: 550, y: 170, c: O, lift: '', tf: 'none' }, { x: 630, y: 170, c: O, lift: '', tf: 'none' }, { x: 710, y: 170, c: O, lift: '', tf: 'none' },
+        { x: 630, y: 255, c: O, lift: '', tf: 'none' },
+        { x: 420, y: 330, c: G, lift: '', tf: 'none' }
+      ],
+      dock: [
+        { key: '1', name: 'Goblin 1', c: B, dots: dots(4, 5, B), sub: 'Tiro del capitano', bg: p.card, edge: p.edge },
+        { key: '2', name: 'Goblin 2', c: O, dots: dots(4, 5, O), sub: '1 posto libero', bg: p.cardSel, edge: O },
+        { key: '0', name: 'Da soli', c: G, dots: dots(1, 1, G), sub: '1 goblin', bg: p.card, edge: p.edge }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Overkill – ibrida v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 640px; overflow: hidden; background: #c99a58; font-family: 'Signika', sans-serif; font-size: 14px">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 80px 80px"></div>
+
+<span style="position: absolute; left: 240px; top: 240px; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center"><span style="width: 66px; height: 66px; border-radius: 50%; background: #302831; box-shadow: 0 0 0 3px #f3f7f7; display: flex; align-items: center; justify-content: center; color: #f3f7f7; font-weight: 700">KR</span></span>
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="7">
+<span style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center">
+<span style="width: 62px; height: 62px; border-radius: 50%; background: #302831; box-shadow: {{t.ring}}; display: flex; align-items: center; justify-content: center; color: #c2daea; font-size: 12px; font-weight: 700">GB</span>
+<span style="position: absolute; right: 2px; bottom: 2px; min-width: 24px; height: 24px; border-radius: 12px; background: {{t.pinBg}}; border: 2px solid #0b0a13; color: #0b0a13; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.label}}</span>
+</span>
+</sc-for>
+
+<section aria-label="Minion! – Overkill" style="position: absolute; right: 20px; top: 20px; width: 360px; background: {{panel}}; border: 1px solid {{p.border}}; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); color: {{p.text}}; overflow: hidden">
+<header style="height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: {{p.head}}; color: #f3f7f7; font-size: 13px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f3f7f7" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="10" r="7"></circle><path d="M9 21v-4M15 21v-4"></path></svg>
+<span style="flex: 1">Overkill · Krusk</span>
+<button aria-label="Riduci" style="width: 28px; height: 28px; border: 0; background: transparent; color: #c2daea; font-family: inherit">–</button>
+</header>
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 28px; font-weight: 700; color: {{p.accentText}}; line-height: 1">×3</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px">Spadone · 12 danni, 9 in overkill</span>
+<div style="display: flex; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden" aria-hidden="true"><span style="flex: 3; background: #c9593f"></span><span style="flex: 9; background: #ee9b3a"></span></div>
+</div>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{p.muted}}"><input type="checkbox" style="accent-color: #ee9b3a; width: 16px; height: 16px">Era un attacco di opportunità (niente overkill)</label>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<li style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; border-radius: 6px; background: {{r.bg}}; border: 1px solid {{r.edge}}">
+<input type="checkbox" checked="{{r.on}}" aria-label="Goblin {{r.n}}" style="accent-color: #ee9b3a; width: 17px; height: 17px">
+<span style="width: 22px; height: 22px; border-radius: 11px; background: {{r.dot}}; color: #0b0a13; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{r.n}}</span>
+<span style="flex: 1">Goblin</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{p.muted}}" stroke-width="2.4" aria-hidden="true" style="transform: rotate({{r.deg}}deg)"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+<span style="width: 40px; text-align: right; font-size: 12px; color: {{p.muted}}">{{r.dist}}</span>
+</li>
+</sc-for>
+</ol>
+</div>
+<footer style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 0 14px 14px">
+<button style="height: 40px; border-radius: 4px; border: 1px solid #ee9b3a; background: #ee9b3a; color: #0b0a13; font-family: inherit; font-size: 14px; font-weight: 700">Abbatti 3</button>
+<button style="height: 40px; border-radius: 4px; border: 1px solid {{p.btnBorder}}; background: transparent; color: {{p.text}}; font-family: inherit; font-size: 14px">Annulla</button>
+</footer>
+</section>
+<span style="position: absolute; left: 20px; bottom: 20px; padding: 6px 10px; border-radius: 6px; background: {{panel}}; color: {{p.text}}; font-size: 12px; border: 1px solid {{p.border}}">Passa sulla riga 2: il goblin 2 si illumina sulla mappa</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["scuro","chiaro"],"default":"scuro"},"opacity":{"editor":"range","min":0.6,"max":1,"step":0.05,"default":1},"$preview":{"width":960,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const o = this.props.opacity ?? 1;
+    const light = (this.props.theme ?? 'scuro') === 'chiaro';
+    const p = light
+      ? { border: '#302831', head: '#333333', text: '#222222', muted: '#555555', accentText: '#a85a12', btnBorder: '#555555', on: 'rgba(238,155,58,0.20)', hover: 'rgba(238,155,58,0.32)', off: 'rgba(0,0,0,0.04)', offEdge: '#c9bfa9' }
+      : { border: '#302831', head: '#08070d', text: '#dee9ed', muted: '#899fad', accentText: '#ee9b3a', btnBorder: '#79849b', on: 'rgba(238,155,58,0.12)', hover: 'rgba(238,155,58,0.26)', off: 'rgba(48,40,49,0.35)', offEdge: '#302831' };
+    const panel = light ? `rgba(235,227,210,${o})` : `rgba(11,10,19,${o})`;
+    const pos = [[160,160,'hit'],[240,160,'on','1'],[320,160,'hov','2'],[160,240,'on','3'],[320,240,'off','4'],[160,400,'off','5'],[320,400,'off','6']];
+    const tokens = pos.map(([x,y,s,n]) => ({ x, y, label: s === 'hit' ? '✕' : n,
+      pinBg: s === 'hit' ? '#c9593f' : (s === 'off' ? '#f3f7f7' : '#ee9b3a'),
+      ring: s === 'hov' ? '0 0 0 4px #ee9b3a, 0 0 0 9px rgba(238,155,58,0.45)' : s === 'on' ? '0 0 0 4px #ee9b3a' : s === 'hit' ? '0 0 0 4px #c9593f' : '0 0 0 3px #f3f7f7' }));
+    const rows = [['1',1,0,0,'5 ft'],['2',1,1,45,'5 ft'],['3',1,0,-90,'5 ft'],['4',0,0,90,'5 ft'],['5',0,0,-155,'10 ft'],['6',0,0,155,'10 ft']].map(([n,on,hov,deg,dist]) => ({ n, on: !!on, deg, dist,
+      bg: hov ? p.hover : on ? p.on : p.off, edge: on ? '#ee9b3a' : p.offEdge, dot: on ? '#ee9b3a' : '#c2daea' }));
+    return { p, panel, tokens, rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Overkill – stile Foundry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 520px; height: 780px; box-sizing: border-box; padding: 32px 40px; background: #4a3f2e; font-family: 'Signika', sans-serif; font-size: 14px; color: #dee9ed">
+<section aria-label="Minion! – Overkill" style="width: 440px; background: rgba(11,10,19,0.92); border: 1px solid #302831; border-radius: 6px; box-shadow: 0 0 20px #000; overflow: hidden">
+
+<header style="height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: rgba(0,0,0,0.5); border-bottom: 1px solid #302831; color: #f3f7f7; font-size: 13px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f3f7f7" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="10" r="7"></circle><path d="M9 21v-4M15 21v-4M9 10h.01M15 10h.01"></path></svg>
+<span style="flex: 1">Minion! – Overkill</span>
+<button aria-label="Altre opzioni" style="width: 28px; height: 28px; border: 0; background: transparent; color: #c2daea; font-size: 16px">⋮</button>
+<button aria-label="Chiudi" style="width: 28px; height: 28px; border: 0; background: transparent; color: #c2daea; font-size: 15px">✕</button>
+</header>
+
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+
+<div style="display: flex; gap: 10px; align-items: center">
+<div style="width: 48px; height: 48px; flex: 0 0 48px; border: 1px solid #6c7288; border-radius: 4px; background: #302831; display: flex; align-items: center; justify-content: center; color: #c2daea; font-weight: 700">GB</div>
+<p style="margin: 0; line-height: 1.4"><strong style="color: #f3f7f7">Krusk</strong> colpisce <strong style="color: #f3f7f7">Goblin</strong> con <strong style="color: #f3f7f7">Spadone</strong>: 12 danni, 9 di troppo. Bastano per altri 3 minion.</p>
+</div>
+
+<fieldset style="margin: 0; border: 1px solid #6c7288; border-radius: 8px; padding: 10px 14px 12px; display: flex; gap: 20px">
+<legend style="font-weight: 700; font-size: 15px; padding: 0 4px; color: #f3f7f7">Era un attacco di opportunità?</legend>
+<label style="display: flex; align-items: center; gap: 6px; min-height: 32px"><input type="radio" name="opp" checked="{{ true }}" style="accent-color: #ee9b3a; width: 16px; height: 16px">No</label>
+<label style="display: flex; align-items: center; gap: 6px; min-height: 32px"><input type="radio" name="opp" style="accent-color: #ee9b3a; width: 16px; height: 16px">Sì (niente overkill)</label>
+</fieldset>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #302831; padding-bottom: 6px">
+<span style="font-weight: 700; color: #f3f7f7">Minion a portata</span>
+<span style="color: #899fad; font-size: 13px">Scelti 3 di 3</span>
+</div>
+
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<li style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; border-radius: 4px; background: {{r.bg}}">
+<input type="checkbox" checked="{{r.checked}}" aria-label="Goblin {{r.n}}" style="accent-color: #ee9b3a; width: 18px; height: 18px">
+<span style="width: 20px; height: 20px; border-radius: 50%; border: 1px solid {{r.badge}}; color: {{r.badge}}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{r.n}}</span>
+<span style="width: 32px; height: 32px; border: 1px solid #6c7288; border-radius: 4px; background: #302831; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #c2daea">GB</span>
+<span style="flex: 1">Goblin</span>
+<span style="color: #899fad; font-size: 13px">{{r.dist}}</span>
+</li>
+</sc-for>
+</ol>
+
+</div>
+
+<footer style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px 16px">
+<button style="height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(11,10,19,0.5); border: 1px solid #ee9b3a; border-radius: 4px; color: #f3f7f7; font-size: 14px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Conferma</button>
+<button style="height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(11,10,19,0.5); border: 1px solid #79849b; border-radius: 4px; color: #c2daea; font-size: 14px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Annulla</button>
+</footer>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":520,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = [['1','5 ft',true],['2','5 ft',true],['3','5 ft',true],['4','5 ft',false],['5','10 ft',false],['6','10 ft',false]];
+    return { rows: d.map(([n, dist, checked]) => ({ n, dist, checked, bg: checked ? 'rgba(88,74,117,0.35)' : 'transparent', badge: checked ? '#ee9b3a' : '#79849b' })) };
+  }
+}
+</script>
+</body>
+</html>

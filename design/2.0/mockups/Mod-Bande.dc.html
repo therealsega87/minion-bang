@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gruppi e bande – contemporanea</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 900px; height: 680px; box-sizing: border-box; padding: 32px 40px; background: #4a3f2e; font-family: 'Signika', sans-serif; color: #dee9ed">
+<section aria-label="Gruppi e bande" style="background: rgba(11,10,19,0.94); border: 1px solid rgba(121,132,155,0.35); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 18px 20px 12px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #ee9b3a; font-weight: 700">Gruppi e bande</span>
+<span style="font-size: 20px; font-weight: 700; color: #f3f7f7">11 goblin in 2 bande</span>
+</div>
+<div style="display: flex; gap: 6px; padding: 4px; background: #15151e; border-radius: 12px">
+<button style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: #302831; color: #f3f7f7; font-size: 14px; font-weight: 600">Goblin 11</button>
+<button style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: #899fad; font-size: 14px">Coboldo 6</button>
+</div>
+<button aria-label="Chiudi" style="width: 32px; height: 32px; border-radius: 16px; border: 0; background: rgba(48,40,49,0.8); color: #c2daea; font-size: 14px">✕</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 8px 20px 18px">
+<sc-for list="{{bands}}" as="b" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 14px; background: #15151e; border: 1px solid {{b.edge}}">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 12px; height: 12px; border-radius: 6px; background: {{b.c}}"></span>
+<span style="flex: 1; font-size: 16px; font-weight: 700; color: #f3f7f7">{{b.name}}</span>
+<span style="font-size: 13px; color: #899fad">{{b.count}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{b.slots}}" as="s" hint-placeholder-count="5">
+<span style="position: relative; aspect-ratio: 1; border-radius: 50%; background: {{s.bg}}; border: 2px {{s.style}} {{s.border}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #c2daea">{{s.label}}
+<sc-if value="{{s.captain}}" hint-placeholder-val="{{ false }}"><svg style="position: absolute; top: -9px; left: 50%; transform: translateX(-50%)" width="16" height="12" viewBox="0 0 24 18" fill="#ee9b3a" aria-hidden="true"><path d="M2 4l5 5 5-8 5 8 5-5-2 13H4z"></path></svg></sc-if>
+</span>
+</sc-for>
+</div>
+<sc-if value="{{b.isBand}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #899fad">Iniziativa
+<select style="min-height: 38px; border-radius: 10px; border: 0; background: #302831; color: #dee9ed; padding: 0 10px; font-size: 14px"><option>Tiro del capitano</option></select></label>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{palette}}" as="p" hint-placeholder-count="4">
+<span style="width: 22px; height: 22px; border-radius: 11px; background: {{p}}; border: 2px solid #15151e; box-shadow: 0 0 0 1px #6c7288"></span>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{b.isAlone}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; line-height: 1.4; color: #899fad">Trascina qui un goblin per farlo agire da solo, o trascinalo su una banda.</p>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 20px 18px; border-top: 1px solid rgba(121,132,155,0.2); background: rgba(21,21,30,0.8)">
+<span style="flex: 1; font-size: 13px; color: #899fad">Clic su un goblin per vederlo sulla mappa, trascinalo per cambiargli banda.</span>
+<button style="min-height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid #6c7288; background: transparent; color: #c2daea; font-size: 15px">Chiudi</button>
+<button style="min-height: 48px; padding: 0 22px; border-radius: 24px; border: 0; background: #ee9b3a; color: #0b0a13; font-size: 15px; font-weight: 700">Aggiungi al combattimento</button>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":680}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const slots = (n, max, c, cap) => Array.from({ length: max }, (_, i) => i < n
+      ? { label: 'GB', bg: '#302831', border: c, style: 'solid', captain: cap && i === 0 }
+      : { label: '', bg: 'transparent', border: '#584a75', style: 'dashed', captain: false });
+    return {
+      palette: ['#3a9bee', '#ee9b3a', '#c9593f', '#899fad'],
+      bands: [
+        { name: 'Goblin 1', count: '5 / 5', c: '#3a9bee', edge: 'rgba(58,155,238,0.5)', slots: slots(5, 5, '#3a9bee', true), isBand: true, isAlone: false },
+        { name: 'Goblin 2', count: '5 / 5', c: '#ee9b3a', edge: 'rgba(238,155,58,0.5)', slots: slots(5, 5, '#ee9b3a', true), isBand: true, isAlone: false },
+        { name: 'Da soli', count: '1', c: '#79849b', edge: 'rgba(121,132,155,0.3)', slots: slots(1, 5, '#79849b', false), isBand: false, isAlone: true }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

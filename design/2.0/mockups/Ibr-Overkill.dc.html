@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Overkill – ibrida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 520px; height: 600px; box-sizing: border-box; padding: 32px 40px; background: #4a3f2e; font-family: 'Signika', sans-serif; font-size: 14px; color: {{p.text}}">
+<section aria-label="Minion! – Overkill" style="width: 440px; background: {{p.win}}; border: 1px solid {{p.border}}; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.55); overflow: hidden">
+
+<header style="height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: {{p.head}}; border-bottom: 1px solid {{p.border}}; color: #f3f7f7; font-size: 13px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f3f7f7" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="10" r="7"></circle><path d="M9 21v-4M15 21v-4M9 10h.01M15 10h.01"></path></svg>
+<span style="flex: 1">Minion! – Overkill</span>
+<button aria-label="Chiudi" style="width: 28px; height: 28px; border: 0; background: transparent; color: #c2daea; font-size: 15px">✕</button>
+</header>
+
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-size: 30px; font-weight: 700; color: {{p.accentText}}; line-height: 1">×3</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+<span style="font-weight: 700; color: {{p.strong}}">Altri 3 goblin possono cadere</span>
+<span style="font-size: 13px; color: {{p.muted}}">Krusk · Spadone · 12 danni</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden" aria-hidden="true"><span style="flex: 3; background: {{p.red}}"></span><span style="flex: 9; background: {{p.accent}}"></span></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: {{p.muted}}"><span>3 al bersaglio</span><span>9 in overkill = 3 goblin da 3 PF</span></div>
+</div>
+
+<div role="radiogroup" aria-label="Tipo di attacco" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid {{p.btnBorder}}; border-radius: 4px; overflow: hidden">
+<button role="radio" aria-checked="true" style="height: 34px; border: 0; background: {{p.accent}}; color: {{p.onAccent}}; font-size: 13px; font-weight: 700">Attacco normale</button>
+<button role="radio" aria-checked="false" style="height: 34px; border: 0; border-left: 1px solid {{p.btnBorder}}; background: {{p.btn}}; color: {{p.btnText}}; font-size: 13px">Di opportunità (no overkill)</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<label style="display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 8px; border-radius: 6px; border: 1px solid {{r.border}}; background: {{r.bg}}">
+<input type="checkbox" checked="{{r.on}}" style="accent-color: #ee9b3a; width: 17px; height: 17px">
+<span style="position: relative; width: 38px; height: 38px; border-radius: 50%; background: {{p.tokenBg}}; border: 2px solid {{r.ring}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: {{p.tokenText}}">GB
+<span style="position: absolute; top: -5px; right: -7px; width: 18px; height: 18px; border-radius: 9px; background: {{r.ring}}; color: {{p.onAccent}}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{r.n}}</span></span>
+<span style="flex: 1; display: flex; flex-direction: column">
+<span style="color: {{p.strong}}">Goblin</span>
+<span style="font-size: 12px; color: {{p.muted}}">{{r.dist}}</span>
+</span>
+</label>
+</sc-for>
+</div>
+</div>
+
+<footer style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 0 16px 16px">
+<button style="height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: {{p.accent}}; border: 1px solid {{p.accent}}; border-radius: 4px; color: {{p.onAccent}}; font-size: 14px; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Fai cadere 3 goblin</button>
+<button style="height: 40px; background: {{p.btn}}; border: 1px solid {{p.btnBorder}}; border-radius: 4px; color: {{p.btnText}}; font-size: 14px">Annulla</button>
+</footer>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["scuro","chiaro"],"default":"scuro"},"$preview":{"width":520,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = { win: 'rgba(11,10,19,0.92)', head: 'rgba(0,0,0,0.5)', border: '#302831', text: '#dee9ed', strong: '#f3f7f7', muted: '#899fad', accent: '#ee9b3a', accentText: '#ee9b3a', red: '#c9593f', onAccent: '#0b0a13', btn: 'rgba(11,10,19,0.5)', btnBorder: '#79849b', btnText: '#c2daea', tokenBg: '#302831', tokenText: '#c2daea', sel: 'rgba(238,155,58,0.10)', off: 'rgba(48,40,49,0.35)', offBorder: '#302831', offRing: '#79849b' };
+    const light = { win: '#ebe3d2', head: '#333333', border: '#302831', text: '#222222', strong: '#111111', muted: '#555555', accent: '#ee9b3a', accentText: '#a85a12', red: '#c9593f', onAccent: '#111111', btn: 'rgba(0,0,0,0.08)', btnBorder: '#555555', btnText: '#111111', tokenBg: '#d6ccb8', tokenText: '#333333', sel: 'rgba(238,155,58,0.18)', off: 'rgba(0,0,0,0.04)', offBorder: '#c9bfa9', offRing: '#7a7971' };
+    const p = (this.props.theme ?? 'scuro') === 'chiaro' ? light : dark;
+    const d = [['1','5 ft',true],['2','5 ft',true],['3','5 ft',true],['4','5 ft',false],['5','10 ft',false],['6','10 ft',false]];
+    return { p, rows: d.map(([n, dist, on]) => ({ n, dist, on, bg: on ? p.sel : p.off, border: on ? p.accent : p.offBorder, ring: on ? p.accent : p.offRing })) };
+  }
+}
+</script>
+</body>
+</html>

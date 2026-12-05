@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Overkill – estrema v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 660px; overflow: hidden; background: #c99a58; font-family: 'Signika', sans-serif">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 80px 80px"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(11,10,19,0.38)"></div>
+<div aria-hidden="true" style="position: absolute; left: 320px; top: 60px; width: 320px; height: 320px; border-radius: 50%; background: #c99a58; box-shadow: 0 0 0 3px #ee9b3a"></div>
+<div aria-hidden="true" style="position: absolute; left: 320px; top: 60px; width: 320px; height: 320px; border-radius: 50%; background-image: linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px); background-size: 80px 80px; background-position: -320px -60px"></div>
+
+<span style="position: absolute; left: 440px; top: 180px; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center"><span style="width: 66px; height: 66px; border-radius: 50%; background: #302831; box-shadow: 0 0 0 3px #f3f7f7; display: flex; align-items: center; justify-content: center; color: #f3f7f7; font-weight: 700">KR</span></span>
+
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="9">
+<span style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center">
+<span style="width: 62px; height: 62px; border-radius: 50%; background: #302831; box-shadow: {{t.ring}}; display: flex; align-items: center; justify-content: center; color: #c2daea; font-size: 12px; font-weight: 700">GB</span>
+<sc-if value="{{t.pin}}" hint-placeholder-val="{{ true }}">
+<span style="position: absolute; right: 2px; bottom: 2px; min-width: 24px; height: 24px; padding: 0 5px; box-sizing: border-box; border-radius: 12px; background: {{t.pinBg}}; border: 2px solid #0b0a13; color: {{t.pinText}}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.label}}</span>
+</sc-if>
+</span>
+</sc-for>
+
+<div style="position: absolute; left: 50%; top: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; background: {{panel}}; border: 1px solid {{p.edge}}; color: {{p.text}}; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.35)">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: #ee9b3a"></span>
+<span><strong>Marco</strong> sceglie i goblin da abbattere</span>
+<button style="min-height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid {{p.edge}}; background: transparent; color: {{p.text}}; font-family: inherit; font-size: 12px">Decido io</button>
+</div>
+
+<div role="toolbar" aria-label="Overkill" style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); width: 820px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: {{panel}}; border: 1px solid {{p.edge}}; box-shadow: 0 18px 50px rgba(0,0,0,0.45); color: {{p.text}}">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="font-size: 30px; font-weight: 700; color: {{p.accentText}}; line-height: 1">×3</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 600">Krusk · Spadone · 12 danni, 9 in overkill</span>
+<div style="display: flex; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden; max-width: 260px" aria-hidden="true"><span style="flex: 3; background: #c9593f"></span><span style="flex: 9; background: #ee9b3a"></span></div>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span role="switch" aria-checked="false" style="width: 38px; height: 22px; border-radius: 11px; background: {{p.track}}; position: relative"><span style="position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 8px; background: #f3f7f7"></span></span>Di opportunità</label>
+<button style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{p.edge}}; background: transparent; color: {{p.text}}; font-family: inherit; font-size: 14px">Annulla <span style="opacity: 0.6">Esc</span></button>
+<button style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #ee9b3a; color: #0b0a13; font-family: inherit; font-size: 14px; font-weight: 700">Abbatti 3 <span style="opacity: 0.7">Invio</span></button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid {{p.edge}}; padding-top: 10px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+<button aria-pressed="{{c.on}}" style="display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 10px 0 6px; border-radius: 19px; border: 1px solid {{c.edge}}; background: {{c.bg}}; color: {{p.text}}; font-family: inherit; font-size: 13px">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: {{c.dot}}; color: {{c.dotText}}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{c.n}}</span>{{c.dist}}</button>
+</sc-for>
+<span style="margin-left: auto; font-size: 12px; color: {{p.muted}}">Clic sul token o tasti 1–6</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["scuro","chiaro"],"default":"scuro"},"opacity":{"editor":"range","min":0.6,"max":1,"step":0.05,"default":1},"$preview":{"width":960,"height":660}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const o = this.props.opacity ?? 1;
+    const light = (this.props.theme ?? 'scuro') === 'chiaro';
+    const p = light
+      ? { edge: 'rgba(17,17,17,0.18)', text: '#111111', muted: '#4b4a44', accentText: '#a85a12', track: '#a89f8d', chipOff: '#e8e0cf' }
+      : { edge: 'rgba(243,247,247,0.14)', text: '#f3f7f7', muted: '#b4c2cf', accentText: '#ee9b3a', track: '#584a75', chipOff: '#252331' };
+    const panel = light ? `rgba(245,239,227,${o})` : `rgba(21,20,30,${o})`;
+    const spec = [[360,100,'hit'],[440,100,'on','1'],[520,100,'on','2'],[360,180,'on','3'],[520,180,'off','4'],[360,260,'off','5'],[520,260,'off','6'],[200,330,'far'],[700,330,'far']];
+    const tokens = spec.map(([x,y,s,n]) => ({ x, y, pin: s !== 'far',
+      label: s === 'hit' ? '✕' : n,
+      pinBg: s === 'on' ? '#ee9b3a' : s === 'hit' ? '#c9593f' : '#f3f7f7',
+      pinText: '#0b0a13',
+      ring: s === 'on' ? '0 0 0 4px #ee9b3a' : s === 'hit' ? '0 0 0 4px #c9593f' : s === 'off' ? '0 0 0 3px #f3f7f7' : '0 0 0 2px rgba(0,0,0,0.4)' }));
+    const chips = [['1','5 ft',1],['2','5 ft',1],['3','5 ft',1],['4','5 ft',0],['5','10 ft',0],['6','10 ft',0]].map(([n,dist,on]) => ({ n, dist, on: !!on,
+      bg: on ? 'rgba(238,155,58,0.18)' : p.chipOff, edge: on ? '#ee9b3a' : p.edge, dot: on ? '#ee9b3a' : (light ? '#7a7971' : '#79849b'), dotText: on ? '#0b0a13' : '#f3f7f7' }));
+    return { p, panel, tokens, chips };
+  }
+}
+</script>
+</body>
+</html>

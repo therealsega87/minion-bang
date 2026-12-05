@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Chat – stile Foundry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 380px; height: 520px; box-sizing: border-box; padding: 24px 20px; background: rgba(11,10,19,0.95); font-family: 'Signika', sans-serif; font-size: 14px; color: #dee9ed">
+<article aria-label="Messaggio di Minion!" style="background: #16151d; border: 1px solid #302831; border-radius: 6px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px">
+
+<header style="display: flex; align-items: center; gap: 8px">
+<span style="width: 36px; height: 36px; border: 1px solid #6c7288; border-radius: 4px; background: #302831; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #c2daea">KR</span>
+<div style="flex: 1; display: flex; flex-direction: column">
+<span style="font-weight: 700; color: #f3f7f7">Krusk</span>
+<span style="font-size: 12px; color: #79849b">Minion! · overkill</span>
+</div>
+<span style="font-size: 12px; color: #79849b">Adesso</span>
+</header>
+
+<div style="border: 1px solid #302831; border-radius: 4px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; background: rgba(0,0,0,0.5); border-bottom: 1px solid #302831">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ee9b3a" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="10" r="7"></circle><path d="M9 21v-4M15 21v-4"></path></svg>
+<span style="flex: 1; font-weight: 700; color: #f3f7f7">Overkill! Cadono 4 goblin</span>
+</div>
+<p style="margin: 0; padding: 8px 10px 4px; color: #c2daea; line-height: 1.4">Spadone, 12 danni: 3 sul bersaglio e 9 sui goblin vicini.</p>
+<ul style="list-style: none; margin: 0; padding: 4px 10px 8px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{fallen}}" as="f" hint-placeholder-count="4">
+<li style="display: flex; align-items: center; gap: 8px; min-height: 30px">
+<span style="width: 24px; height: 24px; border: 1px solid #6c7288; border-radius: 3px; background: #302831; display: flex; align-items: center; justify-content: center">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c2daea" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="10" r="7"></circle><path d="M9 21v-4M15 21v-4"></path></svg></span>
+<span style="flex: 1">{{f.name}}</span>
+<span style="color: #79849b; font-size: 12px">{{f.how}}</span>
+</li>
+</sc-for>
+</ul>
+</div>
+
+<button style="height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(11,10,19,0.5); border: 1px solid #79849b; border-radius: 4px; color: #c2daea; font-size: 14px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>Annulla l'overkill</button>
+</article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":380,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { fallen: [
+      { name: 'Goblin (bersaglio)', how: 'colpito' },
+      { name: 'Goblin 1', how: '5 ft' },
+      { name: 'Goblin 2', how: '5 ft' },
+      { name: 'Goblin 3', how: '5 ft' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

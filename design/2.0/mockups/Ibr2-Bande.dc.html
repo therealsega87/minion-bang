@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gruppi e bande – ibrida v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 860px; height: 640px; box-sizing: border-box; padding: 28px 30px; background: #4a3f2e; font-family: 'Signika', sans-serif; font-size: 14px">
+<section aria-label="Gruppi e bande" style="background: {{panel}}; border: 1px solid {{p.border}}; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); color: {{p.text}}; overflow: hidden">
+<header style="height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px; background: {{p.head}}; color: #f3f7f7; font-size: 13px">
+<span style="flex: 1">Gruppi e bande · Goblin (11) · GS 1/4, max 5</span>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #c2daea"><input type="checkbox" checked="{{ true }}" style="accent-color: #ee9b3a">Mostra sulla mappa</label>
+<button aria-label="Chiudi" style="width: 28px; height: 28px; border: 0; background: transparent; color: #c2daea; font-family: inherit">✕</button>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px">
+<sc-for list="{{bands}}" as="b" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 6px; border: 1px solid {{b.edge}}; border-top: 4px solid {{b.c}}; background: {{b.bg}}">
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="flex: 1; font-weight: 700; color: {{p.strong}}">{{b.name}}</span>
+<button aria-label="Impostazioni di {{b.name}}" style="width: 28px; height: 28px; border: 0; border-radius: 4px; background: transparent; color: {{p.muted}}; font-family: inherit; font-size: 16px">⋯</button>
+</div>
+<div style="display: flex; gap: 4px"><sc-for list="{{b.dots}}" as="o" hint-placeholder-count="5"><span style="width: 12px; height: 12px; border-radius: 6px; border: 2px solid {{b.c}}; background: {{o.bg}}; box-sizing: border-box"></span></sc-for></div>
+<span style="font-size: 12px; color: {{p.muted}}">{{b.mode}}</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{b.members}}" as="m" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 6px; border-radius: 4px; border: 1px solid {{m.edge}}; background: {{m.bg}}">
+<span style="width: 26px; height: 26px; border-radius: 50%; background: {{p.tokenBg}}; border: 2px solid {{b.c}}; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: {{p.tokenText}}">GB</span>
+<span style="flex: 1; font-size: 13px">{{m.name}}</span>
+<sc-if value="{{m.captain}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ee9b3a" role="img" aria-label="capitano"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"></path></svg></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 8px 10px; border-radius: 6px; background: {{p.bar}}; border: 1px solid #ee9b3a">
+<span style="flex: 1; font-size: 13px"><strong>2 selezionati</strong> (anche sulla mappa) · trascinali o scegli:</span>
+<sc-for list="{{targets}}" as="t" hint-placeholder-count="4">
+<button style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 4px; border: 1px solid {{p.btnBorder}}; background: transparent; color: {{p.text}}; font-family: inherit; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{t.c}}"></span>{{t.l}}</button>
+</sc-for>
+</div>
+
+<footer style="display: flex; justify-content: flex-end; gap: 8px; padding: 0 12px 12px">
+<button style="height: 38px; padding: 0 14px; border-radius: 4px; border: 1px solid {{p.btnBorder}}; background: transparent; color: {{p.text}}; font-family: inherit">Chiudi</button>
+<button style="height: 38px; padding: 0 16px; border-radius: 4px; border: 1px solid #ee9b3a; background: #ee9b3a; color: #0b0a13; font-family: inherit; font-weight: 700">Applica</button>
+</footer>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["scuro","chiaro"],"default":"scuro"},"opacity":{"editor":"range","min":0.6,"max":1,"step":0.05,"default":1},"$preview":{"width":860,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const o = this.props.opacity ?? 1;
+    const light = (this.props.theme ?? 'scuro') === 'chiaro';
+    const p = light
+      ? { border: '#302831', head: '#333333', text: '#222222', strong: '#111111', muted: '#555555', btnBorder: '#555555', tokenBg: '#d6ccb8', tokenText: '#333333', col: 'rgba(0,0,0,0.04)', colEdge: '#c9bfa9', row: '#f5efe3', rowEdge: '#d9cfbb', sel: 'rgba(238,155,58,0.22)', bar: 'rgba(238,155,58,0.14)', blue: '#2f7fc4' }
+      : { border: '#302831', head: '#08070d', text: '#dee9ed', strong: '#f3f7f7', muted: '#899fad', btnBorder: '#79849b', tokenBg: '#302831', tokenText: '#c2daea', col: 'rgba(48,40,49,0.35)', colEdge: '#302831', row: 'rgba(11,10,19,0.5)', rowEdge: '#302831', sel: 'rgba(238,155,58,0.18)', bar: 'rgba(238,155,58,0.10)', blue: '#3a9bee' };
+    const panel = light ? `rgba(235,227,210,${o})` : `rgba(11,10,19,${o})`;
+    const B = p.blue, O = '#ee9b3a', P = '#b07cd8', G = '#79849b';
+    const mem = (names, cap, sel) => names.map((n, i) => ({ name: n, captain: cap && i === 0, bg: sel.includes(n) ? p.sel : p.row, edge: sel.includes(n) ? O : p.rowEdge }));
+    const dots = (n, max) => Array.from({ length: max }, (_, i) => ({ bg: i < n ? 'currentColor' : 'transparent' }));
+    const col = (name, c, n, max, mode, names, cap, sel) => ({ name, c, mode, dots: dots(n, max).map(d => ({ bg: d.bg === 'currentColor' ? c : 'transparent' })), members: mem(names, cap, sel), bg: p.col, edge: p.colEdge });
+    const sel = ['Goblin 4', 'Goblin 5'];
+    return {
+      p, panel,
+      bands: [
+        col('Goblin 1', B, 5, 5, 'Tiro del capitano', ['Goblin 1','Goblin 2','Goblin 3','Goblin 4','Goblin 5'], true, sel),
+        col('Goblin 2', O, 3, 5, 'Media', ['Goblin 6','Goblin 7','Goblin 8'], true, sel),
+        col('Goblin 3', P, 2, 5, 'Tiro del capitano', ['Goblin 9','Goblin 10'], true, sel),
+        col('Da soli', G, 1, 1, 'Ognuno il suo turno', ['Goblin 11'], false, sel)
+      ],
+      targets: [{ l: 'Goblin 2', c: O }, { l: 'Goblin 3', c: P }, { l: 'Da soli', c: G }, { l: 'Nuova banda', c: '#c9593f' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

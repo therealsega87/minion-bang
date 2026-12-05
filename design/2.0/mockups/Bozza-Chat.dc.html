@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Messaggio in chat 2.0</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 420px; height: 560px; box-sizing: border-box; padding: 32px 30px; background: #12101a; font-family: 'Signika', system-ui, sans-serif; color: #ece8f1">
+<article aria-label="Messaggio overkill" style="background: #1d1a26; border: 1px solid #3d3850; border-left: 0; border-radius: 8px; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #2a2333; border-bottom: 1px solid #3d3850">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0a04b" stroke-width="2" aria-hidden="true"><circle cx="12" cy="10" r="7"></circle><path d="M9 21v-4M15 21v-4M9 10h.01M15 10h.01"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 700; color: #f0a04b">Overkill!</span>
+<span style="font-size: 13px; color: #a9a2b8">Krusk · Spadone · 12 danni</span>
+</div>
+<span style="margin-left: auto; font-size: 22px; font-weight: 700">×4</span>
+</header>
+
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{fallen}}" as="f" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 36px">
+<span style="width: 30px; height: 30px; border-radius: 50%; background: #2b2836; border: 2px solid #5a5470; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9c2d8" stroke-width="2" aria-hidden="true"><circle cx="12" cy="10" r="7"></circle><path d="M9 21v-4M15 21v-4"></path></svg>
+</span>
+<span style="flex: 1; font-size: 14px; text-decoration: line-through; text-decoration-color: #8f87a8">{{f.name}}</span>
+<span style="font-size: 12px; color: #a9a2b8">{{f.how}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="margin: 0 14px; padding: 10px 12px; background: #17151f; border-radius: 6px; font-size: 13px; color: #a9a2b8">
+Danni usati: 3 sul bersaglio, 9 in overkill. Nessun danno sprecato.
+</div>
+
+<footer style="display: flex; gap: 8px; padding: 12px 14px 14px">
+<button style="flex: 1; min-height: 44px; border: 1px solid #3d3850; border-radius: 8px; background: transparent; color: #ece8f1; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 010 10h-3"></path></svg>
+Annulla l'overkill
+</button>
+</footer>
+</article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":420,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      fallen: [
+        { name: 'Goblin (bersaglio)', how: 'colpito' },
+        { name: 'Goblin 1', how: 'overkill · 5 ft' },
+        { name: 'Goblin 2', how: 'overkill · 5 ft' },
+        { name: 'Goblin 3', how: 'overkill · 5 ft' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

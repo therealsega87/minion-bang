@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Overkill – contemporanea</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 540px; height: 880px; box-sizing: border-box; padding: 32px 40px; background: #4a3f2e; font-family: 'Signika', sans-serif; color: #dee9ed">
+<section aria-label="Overkill" style="width: 460px; background: rgba(11,10,19,0.94); border: 1px solid rgba(121,132,155,0.35); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 14px; padding: 18px 18px 14px">
+<div style="position: relative; width: 64px; height: 64px">
+<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#302831" stroke-width="6"></circle><circle cx="32" cy="32" r="28" fill="none" stroke="#ee9b3a" stroke-width="6" stroke-linecap="round" stroke-dasharray="176 176" transform="rotate(-90 32 32)"></circle></svg>
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #f3f7f7">×3</span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #ee9b3a; font-weight: 700">Overkill</span>
+<span style="font-size: 18px; font-weight: 700; color: #f3f7f7">Altri 3 goblin possono cadere</span>
+<span style="font-size: 13px; color: #899fad">Krusk · Spadone · 12 danni (3 + 9 di troppo)</span>
+</div>
+<button aria-label="Chiudi" style="align-self: flex-start; width: 32px; height: 32px; border-radius: 16px; border: 0; background: rgba(48,40,49,0.8); color: #c2daea; font-size: 14px">✕</button>
+</div>
+
+<div style="display: flex; height: 8px; margin: 0 18px; border-radius: 4px; overflow: hidden; gap: 3px" aria-hidden="true">
+<span style="flex: 3; background: #c9593f"></span><span style="flex: 9; background: #ee9b3a"></span>
+</div>
+<div style="display: flex; justify-content: space-between; margin: 6px 18px 0; font-size: 12px; color: #899fad"><span>3 al bersaglio</span><span>9 in overkill</span></div>
+
+<div role="radiogroup" aria-label="Tipo di attacco" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 16px 18px 0; padding: 4px; background: #15151e; border-radius: 12px; gap: 4px">
+<button role="radio" aria-checked="true" style="min-height: 40px; border: 0; border-radius: 9px; background: #302831; color: #f3f7f7; font-size: 14px; font-weight: 600">Attacco normale</button>
+<button role="radio" aria-checked="false" style="min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: #899fad; font-size: 14px">Di opportunità</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 16px 18px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+<button aria-pressed="{{t.on}}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 10px; border-radius: 14px; border: 2px solid {{t.border}}; background: {{t.bg}}; color: #dee9ed">
+<span style="width: 56px; height: 56px; border-radius: 50%; background: #302831; box-shadow: 0 0 0 3px {{t.ring}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #c2daea">GB</span>
+<span style="position: absolute; top: 8px; left: 8px; width: 22px; height: 22px; border-radius: 11px; background: {{t.ring}}; color: #0b0a13; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.n}}</span>
+<sc-if value="{{t.on}}" hint-placeholder-val="{{ true }}">
+<span style="position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 11px; background: #ee9b3a; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b0a13" stroke-width="3.5" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+</sc-if>
+<span style="font-size: 14px; font-weight: 600">Goblin</span>
+<span style="font-size: 12px; color: #899fad">{{t.dist}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 10px; padding: 14px 18px 18px; border-top: 1px solid rgba(121,132,155,0.2); background: rgba(21,21,30,0.8)">
+<button style="min-height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid #6c7288; background: transparent; color: #c2daea; font-size: 15px">Annulla</button>
+<button style="flex: 1; min-height: 48px; border-radius: 24px; border: 0; background: #ee9b3a; color: #0b0a13; font-size: 15px; font-weight: 700">Fai cadere 3 goblin</button>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":540,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = [['1','5 ft',true],['2','5 ft',true],['3','5 ft',true],['4','5 ft',false],['5','10 ft',false],['6','10 ft',false]];
+    return { tiles: d.map(([n, dist, on]) => ({ n, dist, on, border: on ? '#ee9b3a' : 'rgba(121,132,155,0.25)', bg: on ? 'rgba(238,155,58,0.08)' : '#15151e', ring: on ? '#ee9b3a' : '#79849b' })) };
+  }
+}
+</script>
+</body>
+</html>

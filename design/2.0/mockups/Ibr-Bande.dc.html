@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gruppi e bande – ibrida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,select{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 680px; height: 760px; box-sizing: border-box; padding: 32px 40px; background: #4a3f2e; font-family: 'Signika', sans-serif; font-size: 14px; color: {{p.text}}">
+<section aria-label="Gruppi e bande" style="position: relative; background: {{p.win}}; border: 1px solid {{p.border}}; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.55)">
+
+<header style="height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: {{p.head}}; border-bottom: 1px solid {{p.border}}; border-radius: 8px 8px 0 0; color: #f3f7f7; font-size: 13px">
+<span style="flex: 1">Gruppi e bande</span>
+<button aria-label="Chiudi" style="width: 28px; height: 28px; border: 0; background: transparent; color: #c2daea; font-size: 15px">✕</button>
+</header>
+
+<nav aria-label="Tipi di creatura" style="display: flex; gap: 4px; padding: 8px 16px 0; border-bottom: 1px solid {{p.tabLine}}">
+<button style="height: 32px; padding: 0 12px; border: 0; border-bottom: 2px solid #ee9b3a; background: transparent; color: {{p.strong}}; font-weight: 700">Goblin · 11</button>
+<button style="height: 32px; padding: 0 12px; border: 0; background: transparent; color: {{p.muted}}">Coboldo · 6</button>
+</nav>
+
+<div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{bands}}" as="b" hint-placeholder-count="3">
+<div style="border: 1px solid {{p.line}}; border-left: 4px solid {{b.c}}; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; background: {{p.panel}}">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-weight: 700; color: {{p.strong}}; flex: 1">{{b.name}}</span>
+<sc-if value="{{b.isBand}}" hint-placeholder-val="{{ true }}">
+<select aria-label="Iniziativa di {{b.name}}" style="height: 30px; background: {{p.input}}; color: {{p.text}}; border: 1px solid {{p.line}}; border-radius: 4px; font-size: 13px"><option>Tiro del capitano</option></select>
+</sc-if>
+<span style="font-size: 13px; color: {{p.muted}}; min-width: 34px; text-align: right">{{b.count}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{b.slots}}" as="s" hint-placeholder-count="5">
+<sc-if value="{{s.full}}" hint-placeholder-val="{{ true }}">
+<button style="display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px 0 4px; border-radius: 19px; border: 1px solid {{s.edge}}; background: {{s.bg}}; color: {{p.text}}; font-size: 13px">
+<span style="width: 30px; height: 30px; border-radius: 50%; background: {{p.tokenBg}}; border: 2px solid {{b.c}}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: {{p.tokenText}}">GB</span>{{s.label}}
+<sc-if value="{{s.captain}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ee9b3a" aria-label="capitano" role="img"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"></path></svg></sc-if>
+</button>
+</sc-if>
+<sc-if value="{{s.empty}}" hint-placeholder-val="{{ false }}">
+<span style="width: 38px; height: 38px; border-radius: 19px; border: 2px dashed {{p.slot}}; box-sizing: border-box"></span>
+</sc-if>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 250px; top: 182px; width: 200px; background: {{p.menu}}; border: 1px solid {{p.border}}; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); padding: 6px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: {{p.muted}}; padding: 4px 8px">Sposta Goblin 3 in…</span>
+<sc-for list="{{menu}}" as="m" hint-placeholder-count="4">
+<button style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; border: 0; border-radius: 4px; background: {{m.bg}}; color: {{p.text}}; font-size: 13px; text-align: left">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: {{m.c}}"></span><span style="flex: 1">{{m.label}}</span><span style="font-size: 12px; color: {{p.muted}}">{{m.key}}</span></button>
+</sc-for>
+</div>
+
+<footer style="display: flex; align-items: center; gap: 8px; padding: 0 16px 16px">
+<span style="flex: 1; font-size: 12px; color: {{p.muted}}">Trascina un goblin, oppure cliccalo e scegli dove va. Tasti 1–9 sui token selezionati.</span>
+<button style="height: 40px; padding: 0 14px; background: {{p.btn}}; border: 1px solid {{p.btnBorder}}; border-radius: 4px; color: {{p.btnText}}">Chiudi</button>
+<button style="height: 40px; padding: 0 16px; background: #ee9b3a; border: 1px solid #ee9b3a; border-radius: 4px; color: {{p.onAccent}}; font-weight: 700">Applica</button>
+</footer>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["scuro","chiaro"],"default":"scuro"},"$preview":{"width":680,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = { win: 'rgba(11,10,19,0.92)', head: 'rgba(0,0,0,0.5)', border: '#302831', text: '#dee9ed', strong: '#f3f7f7', muted: '#899fad', line: '#302831', tabLine: '#79849b', panel: 'rgba(48,40,49,0.35)', input: '#302831', btn: 'rgba(11,10,19,0.5)', btnBorder: '#79849b', btnText: '#c2daea', tokenBg: '#302831', tokenText: '#c2daea', slot: '#584a75', onAccent: '#0b0a13', menu: '#15151e', chip: 'rgba(11,10,19,0.5)', chipSel: 'rgba(238,155,58,0.15)', hover: '#302831', blue: '#3a9bee' };
+    const light = { win: '#ebe3d2', head: '#333333', border: '#302831', text: '#222222', strong: '#111111', muted: '#555555', line: '#c9bfa9', tabLine: '#555555', panel: 'rgba(0,0,0,0.04)', input: '#f5efe3', btn: 'rgba(0,0,0,0.08)', btnBorder: '#555555', btnText: '#111111', tokenBg: '#d6ccb8', tokenText: '#333333', slot: '#a89f8d', onAccent: '#111111', menu: '#f5efe3', chip: '#f5efe3', chipSel: 'rgba(238,155,58,0.22)', hover: 'rgba(0,0,0,0.08)', blue: '#2f7fc4' };
+    const p = (this.props.theme ?? 'scuro') === 'chiaro' ? light : dark;
+    const slots = (from, n, max, cap, sel) => Array.from({ length: max }, (_, i) => i < n
+      ? { full: true, empty: false, label: 'Goblin ' + (from + i), captain: cap && i === 0, bg: from + i === sel ? p.chipSel : p.chip, edge: from + i === sel ? '#ee9b3a' : p.line }
+      : { full: false, empty: true });
+    return {
+      p,
+      bands: [
+        { name: 'Goblin 1', count: '5 / 5', c: p.blue, isBand: true, slots: slots(1, 5, 5, true, 3) },
+        { name: 'Goblin 2', count: '5 / 5', c: '#ee9b3a', isBand: true, slots: slots(6, 5, 5, true, 0) },
+        { name: 'Da soli', count: '1', c: '#79849b', isBand: false, slots: slots(11, 1, 1, false, 0) }
+      ],
+      menu: [
+        { label: 'Goblin 1 (attuale)', c: p.blue, key: '1', bg: p.hover },
+        { label: 'Goblin 2', c: '#ee9b3a', key: '2', bg: 'transparent' },
+        { label: 'Da soli', c: '#79849b', key: '0', bg: 'transparent' },
+        { label: 'Nuova banda', c: '#c9593f', key: 'N', bg: 'transparent' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
