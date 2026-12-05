@@ -29,6 +29,7 @@ const dnd5e = manifest.relationships.systems.find(x => x.id === "dnd5e")?.compat
 check("this release declares dnd5e 6.1 only", [dnd5e.minimum, dnd5e.maximum], ["6.1.0", "6.1.99"]);
 check("Midi-QOL 14.7.2 or later is required", manifest.relationships.requires.find(x => x.id === "midi-qol")?.compatibility?.minimum, "14.7.2");
 check("the compatibility minimum is set", typeof manifest.compatibility?.minimum, "string");
+check("Foundry 15 is excluded until it is tested", manifest.compatibility?.maximum, "14");
 check("socket is enabled", manifest.socket, true);
 
 check("every script in esmodules exists", manifest.esmodules.filter(f => !exists(f)), []);
