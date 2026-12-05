@@ -316,6 +316,55 @@ Non è grafica: è logica delle regole. Ha senso dopo la grafica della 2.0, oppu
 versione a sé (es. 2.2). Il primo passo utile e piccolo: trasformare le regole di oggi in un **profilo interno**
 senza cambiare nulla per l'utente. Fatto quello, aggiungere le opzioni diventa lavoro incrementale.
 
+## Idea: danni applicati dalla scheda in chat, senza bersagli
+
+### Da dove viene
+Discord, 5 dicembre 2026, utente **Blaze**. I suoi giocatori non usano bene i bersagli di Foundry: tirano
+l'attacco e i danni dalla scheda in chat, e poi è **il GM** che applica i danni dalla scheda (pulsante o clic
+destro "Applica danni") ai token selezionati. Ha chiesto se Minion! funziona così, senza che i giocatori
+selezionino un bersaglio. Risposta data: idea per una funzione futura.
+
+### Cosa succede oggi (dal codice della 1.7.1, da verificare in Foundry)
+- Minion! sa *chi* ha attaccato e *con cosa* solo dal flusso di Midi-QOL: `damage-capture.js` legge
+  `midi-qol.DamageRollComplete`, che elenca i **bersagli** dell'attacco. Se l'attacco non aveva bersagli, per
+  quel token non c'è nessun attacco registrato.
+- Se i danni arrivano senza i dati di Midi-QOL (es. modifica a mano dei PF, o un'applicazione che non passa da
+  Midi), `applyMinionDamage` **ignora del tutto** il minion: prende i danni normali (messaggio di debug
+  "hit point change without Midi-QOL damage data").
+- Se i danni passano da Midi ma senza un attacco registrato per quel token, l'origine diventa "altro danno":
+  il minion cade solo se il danno raggiunge i suoi PF massimi, e **non c'è overkill** (non si sa chi ha
+  attaccato né da dove).
+- In pratica, per il tavolo di Blaze: un colpo di spada da 5 danni su un minion da 7 PF **non** lo fa cadere,
+  mentre per *Flee, Mortals!* dovrebbe.
+
+### Cosa vorremmo
+1. **La regola del minion vale anche così**: se i danni applicati vengono da un messaggio in chat di un attacco
+   (tiro per colpire o tiro salvezza), Minion! legge l'attacco **dal messaggio** e non dai bersagli.
+   L'attaccante è chi ha "parlato" nel messaggio (speaker / attore del messaggio).
+2. **L'overkill passa al giocatore giusto**: quando il GM applica i danni, la finestra dell'overkill si apre
+   al giocatore proprietario dell'attaccante (come oggi), così il GM applica e il giocatore sceglie chi cade.
+   Il GM può sempre scegliere al suo posto.
+3. Un **comando manuale** di riserva: dal menu del token o dalla scheda in chat, "Tratta come colpo di minion"
+   (fa cadere il minion e apre l'overkill), per i casi in cui l'attacco non si riesce a ricostruire.
+
+### Domande aperte
+- **Blaze usa Midi-QOL?** Oggi Midi-QOL è obbligatorio. Chi applica i danni a mano dalla scheda spesso gioca
+  con dnd5e "puro". Se la risposta è no, la vera richiesta è **funzionare senza Midi-QOL**, leggendo i messaggi
+  di dnd5e: lavoro più grande, ma apre il modulo a molti più tavoli. Va chiesto prima di progettare.
+- Come si riconosce che un'applicazione di danni viene da *quel* messaggio? dnd5e 6.x passa informazioni
+  sull'origine all'applicazione dei danni: va verificato cosa arriva in `dnd5e.preApplyDamage`.
+- Geometria dell'overkill: serve il token dell'attaccante sulla scena. Se il messaggio ha solo l'attore (nessun
+  token), niente overkill automatico o si chiede quale token.
+- Un colpo applicato due volte (doppio clic del GM): non deve far cadere due volte né aprire due finestre.
+
+### Legame con le "regole libere"
+Diventa una voce delle regole: **"Da dove leggere l'attacco"**: solo bersagli (oggi) / anche dalla scheda in
+chat / chiedi al GM.
+
+### Quando farla
+Prima delle regole libere: è un problema reale di un utente, ed è più piccola. Ha senso subito dopo la grafica
+della 2.0 (o dentro la 2.0 se la verifica su dnd5e 6.x mostra che i dati ci sono già).
+
 ## Idee scartate o rimandate
 - **Pannelli traslucidi / effetto vetro** come predefinito: poco leggibili, soprattutto sul tema chiaro.
 - **Tessere grandi** per i candidati (versione "contemporanea"): belle ma la finestra diventa lunga con 10+ candidati.
