@@ -198,6 +198,124 @@ Un **prototipo tecnico di un giorno**: solo "clic sul token per includerlo/esclu
 con i segnalini numerati, in un mondo con Midi-QOL e qualche modulo popolare attivo. Se regge, si costruisce il
 resto; se no, la 2.1 si limita ai segnalini e ai tasti.
 
+## Funzionalità già pianificate (dalla roadmap della guida)
+
+Queste idee erano già nella pagina Roadmap della guida (`docs/project/roadmap.md` nel branch `docs`). Le riporto
+qui per tenere tutto in un posto, con il legame con la nuova grafica.
+
+**Prossimo passo**
+- **Stato delle bande nel tracker**: accanto a ogni banda, quanti membri sono ancora in piedi.
+  *Con la 2.0*: stessi pallini dei posti della finestra Gruppi e bande (pieni = in piedi, vuoti = caduti).
+- **Versioni nuove di dnd5e e Midi-QOL**, dopo averle provate (fatto per la 1.7 con dnd5e 6.1 e Midi-QOL 14.7.2).
+
+**Versione 2.0**
+- **Bande di qualsiasi dimensione**: pulsante "Aggiungi banda" nella finestra Gruppi e bande, bande grandi quanto
+  si vuole, con un avviso quando la dimensione va contro la tabella delle dimensioni.
+  *Con la 2.0*: una colonna "+ Nuova banda" in fondo alla finestra; i posti visibili mostrano subito quando una
+  banda supera la dimensione della tabella (posti in più disegnati in un altro modo, conteggio in rosso).
+  Oggi il numero e la dimensione delle bande li decide la proposta automatica (`band-split.js`): andrà resa
+  modificabile nel modello della finestra (`band-window-model.js`).
+- **Bande che si uniscono**: all'inizio di un round, le bande che hanno perso membri possono fondersi in una
+  sola, che agisce con l'iniziativa più bassa tra le loro.
+  *Da decidere*: chiede conferma al GM o è automatico? Quale colore e quale nome tiene la banda unita? Chi è il
+  capitano? Va spiegato in chat cosa è successo.
+
+**Più avanti**
+- **Una vista delle bande per i giocatori** (sola lettura: chi è in quale banda, quanti ne restano).
+- **Minion che reggono più di un colpo**. *Nota*: rientra nelle "regole libere" qui sotto (numero di colpi
+  necessari per far cadere un minion).
+- **Un solo tiro salvezza per un'intera banda**. *Da decidere*: chi tira (il capitano, il primo, il GM), cosa
+  succede con i bonus diversi tra i membri, come lo mostra Midi-QOL.
+
+## Idea: regole libere per far cadere i minion
+
+### L'idea in una frase
+Oggi Minion! applica le regole dei minion di *Flee, Mortals!* in modo fisso. L'idea è rendere **ogni regola
+una scelta del GM**: quando un minion cade, quali danni contano, quando c'è l'overkill e chi può colpire.
+Le regole di *Flee, Mortals!* restano la scelta predefinita; chi vuole, le cambia.
+
+### Perché ha senso
+- Ogni tavolo gioca i minion a modo suo: c'è chi vuole che anche gli incantesimi facciano overkill, chi vuole
+  minion che reggono due colpi, chi vuole che qualsiasi danno li faccia cadere.
+- Molte richieste future ("anche gli incantesimi", "anche gli attacchi di opportunità", "minion più robusti")
+  diventano **impostazioni**, non funzioni nuove da scrivere una per volta.
+- Il cuore delle regole è già separato dal resto del codice (`scripts/engine/minion-trait.js`,
+  `scripts/engine/overkill.js`): sono funzioni pure, che si possono far dipendere da un insieme di regole.
+
+### Le regole che oggi sono fisse (stato della 1.7.1)
+Quando un minion prende danni (`minion-trait.js`, origine decisa in `damage-context.js`):
+1. **Colpito da un attacco** (c'è un tiro per colpire): cade sempre, qualunque sia il danno.
+2. **Fallisce un tiro salvezza**: cade sempre.
+3. **Supera un tiro salvezza** e prende comunque danni: cade solo se il danno raggiunge i suoi punti ferita
+   massimi, altrimenti non prende danni.
+4. **Qualsiasi altro danno** (es. *dardo incantato*, aure, danni continui): come il punto 3.
+5. **Resistenze e immunità** si applicano prima: un minion immune non cade.
+6. Chi cade riceve lo stato "morto" e, in combattimento, il segno di sconfitto.
+
+Quando c'è l'overkill (`damage-context.js`, `overkill.js`):
+7. **Solo con gli attacchi con arma**, in mischia o a distanza (anche con armi magiche). Gli attacchi con
+   incantesimo applicano il punto 1 ma non danno overkill. Nemmeno i tiri salvezza danno overkill.
+8. **Solo sui minion dello stesso tipo** del colpito (stessa scheda/stat block).
+9. **Portata**: in mischia, la portata dell'arma; a distanza, una linea oltre il bersaglio fino alla gittata
+   corta dell'arma.
+10. **Quanti**: danno in eccesso diviso i punti ferita di un minion, arrotondato per eccesso.
+11. **Attacchi di opportunità**: niente overkill (la finestra lo chiede quando l'attacco è fuori dal turno).
+12. **Chi sceglie**: il giocatore che ha attaccato, con i più vicini già proposti; il GM può decidere al suo posto.
+
+### Cosa diventerebbe una scelta
+Ogni punto qui sopra diventa un'opzione, con il valore di oggi come predefinito. Esempi:
+
+| Regola | Predefinito (*Flee, Mortals!*) | Alternative possibili |
+|---|---|---|
+| Colpito da un attacco | cade sempre | danni normali; cade solo con almeno N danni |
+| Tiro salvezza fallito | cade sempre | danni normali |
+| Tiro salvezza superato | cade se danno ≥ PF massimi | sempre illeso; cade sempre; danni normali |
+| Altri danni | cade se danno ≥ PF massimi | illeso; cade sempre; danni normali |
+| Colpi per cadere | 1 | 2, 3… (i "minion che reggono più di un colpo") |
+| Resistenze e immunità | contano prima | non contano |
+| Tipi di danno | tutti | escludere alcuni tipi (es. psichico, veleno) |
+| Cosa dà overkill | attacchi con arma (mischia e distanza) | + attacchi con incantesimo; + incantesimi con tiro salvezza; solo mischia |
+| Su chi passa l'overkill | stesso tipo | qualsiasi minion; stessa banda; qualsiasi creatura nemica |
+| Portata dell'overkill | portata/gittata corta dell'arma | entro N metri dal bersaglio; entro la portata dell'attaccante; illimitata |
+| Quanti ne cadono | eccesso ÷ PF, per eccesso | per difetto; sempre 1; tutti quelli a portata |
+| Attacchi di opportunità | niente overkill | overkill normale |
+| Chi sceglie | il giocatore | il GM; automatico (i più vicini) |
+
+### Come potrebbe funzionare
+- **Profili di regole**: un "profilo" è l'insieme di tutte le scelte. Minion! ne avrebbe alcuni già pronti:
+  - **Flee, Mortals!** (predefinito, come oggi);
+  - **Generoso** (anche gli incantesimi danno overkill, anche gli attacchi di opportunità);
+  - **Minion robusti** (servono 2 colpi, l'overkill passa solo con la mischia);
+  - **Personalizzato**: il GM cambia le singole voci.
+- **Dove si sceglie**: un sottomenu nelle impostazioni del modulo ("Regole dei minion"), con il profilo in alto e
+  le singole voci sotto, ognuna con una spiegazione breve e un esempio.
+- **Eccezioni per creatura** (fase successiva): una scheda di minion può avere un profilo diverso da quello del
+  mondo (es. i "boss dei minion" che reggono due colpi).
+- **Nel codice**: il profilo diventa un oggetto passato alle funzioni pure (`resolveMinionTrait`,
+  `computeOverkill`, la scelta dei candidati). Le funzioni non leggono più costanti fisse ma il profilo.
+  Il profilo predefinito deve riprodurre esattamente il comportamento di oggi: i test attuali diventano i test
+  del profilo *Flee, Mortals!*.
+- **Spiegare cosa è successo**: con regole diverse da quelle note, il messaggio in chat dovrebbe dire quale
+  regola ha deciso ("cade: colpito da un attacco", "illeso: tiro salvezza superato, 4 danni su 7 PF").
+
+### Rischi e cose da decidere
+- **Combinazioni**: più opzioni vuol dire molte più situazioni da provare. Servono test per ogni voce e qualche
+  combinazione tipica, non tutte.
+- **Chiarezza**: le opzioni devono restare comprensibili. Meglio pochi profili chiari e un "Personalizzato" per
+  chi sa cosa vuole, che dieci menu aperti a tutti.
+- **Colpi per cadere**: richiede di tenere il conto dei colpi presi da ogni minion (un flag sul token), mostrarlo
+  sulla mappa e azzerarlo a fine combattimento.
+- **Cambiare profilo a combattimento in corso**: si applica dal colpo successivo; va detto chiaramente.
+- **Hook `minion-bang.minionKill`** (usato da Combat Stats): il campo `cause` deve restare coerente anche con le
+  regole nuove (es. una nuova causa "regola personalizzata" va aggiunta senza rompere la versione 1 dei dati).
+- **Nome**: con regole libere Minion! non è più solo "le regole di *Flee, Mortals!*": la guida e la pagina del
+  pacchetto dovranno dirlo.
+
+### Quando farla
+Non è grafica: è logica delle regole. Ha senso dopo la grafica della 2.0, oppure come pezzo centrale di una
+versione a sé (es. 2.2). Il primo passo utile e piccolo: trasformare le regole di oggi in un **profilo interno**
+senza cambiare nulla per l'utente. Fatto quello, aggiungere le opzioni diventa lavoro incrementale.
+
 ## Idee scartate o rimandate
 - **Pannelli traslucidi / effetto vetro** come predefinito: poco leggibili, soprattutto sul tema chiaro.
 - **Tessere grandi** per i candidati (versione "contemporanea"): belle ma la finestra diventa lunga con 10+ candidati.
