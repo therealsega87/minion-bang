@@ -380,10 +380,22 @@ Solo se il token che perde PF è un **minion** (un PG o un nemico normale: non s
 2. **Proposta automatica**: Minion! precompila dall'ultimo messaggio d'attacco in chat (chi l'ha tirato,
    arma o incantesimo, quale arma) e il GM conferma soltanto.
 
-### Impostazioni
-- On/off della finestra (mondo).
-- Su quali casi: solo danni dalla scheda / anche modifiche a mano dei PF.
-- Solo in combattimento o sempre (predefinito: solo in combattimento, per non disturbare fuori dagli scontri).
+### Impostazioni (sottomenu "Danni senza attacco", del mondo)
+
+| Impostazione | Scelte | Predefinito |
+|---|---|---|
+| **Quando**: i casi, ognuno acceso o spento | danni dalla scheda senza Midi-QOL · danni Midi-QOL senza bersaglio · modifica a mano dei PF | i primi due accesi, il terzo **spento** |
+| **Quando**: in che momento | solo in combattimento · sempre | solo in combattimento |
+| **Come**: cosa fa Minion! | chiede al GM (finestra) · decide da solo con la proposta automatica (fase 2) · non fa nulla | chiede al GM |
+| **Come**: se il GM chiude la finestra o la funzione non interviene | danni normali (come oggi) · "altro danno" (cade solo se danno ≥ PF massimi) | danni normali |
+| Colpo preselezionato nella finestra | attacco con arma · attacco con incantesimo · tiro salvezza fallito · tiro salvezza superato · altro | attacco con arma |
+
+- Il **"perché"** (che colpo era) resta **nella finestra**, non nelle impostazioni: cambia da colpo a colpo, un
+  valore fisso sbaglierebbe spesso. Le impostazioni scelgono solo il valore preselezionato.
+- La **modifica a mano dei PF** è spenta di default: è il caso che fa più rumore (correzioni, errori di
+  battitura, moduli che cambiano i PF da soli). Chi aggiorna il modulo non deve trovarsi finestre nuove.
+- **Poche voci**: questo sottomenu resta piccolo. Le regole libere aggiungeranno già molte opzioni; dieci voci
+  qui porterebbero segnalazioni "non funziona" che in realtà sono impostazioni sbagliate.
 
 ### Rischi
 - **Fastidio**: se si apre troppo spesso la disattivano tutti. Per questo: solo minion, solo PF che scendono,
