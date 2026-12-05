@@ -33,7 +33,7 @@ Use the window when you want to choose the bands, their names, their colors and 
 </figure>
 
 <figure markdown="span">
-  ![The Groups and bands window with two bands of Goblin Lackeys](../assets/images/bands-window.png){ width="640" loading=lazy }
+  ![The Groups and bands window with two bands of goblins and one goblin alone](../assets/images/bands-window.png){ width="640" loading=lazy }
   <figcaption>Nine goblin lackeys with a maximum of 5: the window proposes a band of 5 and a band of 4.</figcaption>
 </figure>
 
