@@ -90,6 +90,21 @@ solo dalla carta danni di Midi-QOL). Il pulsante è una funzione nuova, non solo
 ### Impostazioni nuove
 - **Opacità dei pannelli** (client): 60–100 %, predefinita 100 %.
 
+## Versione DEV per le prove
+
+Per provare il lavoro in Foundry senza toccare la versione stabile esiste **Minion! DEV**: un modulo separato
+(id `minion-bang-dev`) costruito dallo stesso codice del branch `dev2.0`.
+
+- **Manifest da incollare in Foundry**:
+  `https://github.com/therealsega87/minion-bang/releases/download/dev/module.json`
+- Si installa **accanto** a Minion! stabile, in un'altra cartella. Impostazioni e flag sono separati
+  (le bande create con DEV non le vede la stabile e viceversa).
+- **In un mondo va attivato solo uno dei due.** Se sono attivi entrambi, DEV si spegne da solo e avvisa il GM.
+- **Come si pubblica una nuova DEV**: su GitHub, una release **pre-release** con tag `v2.0.0-dev.N` (N che cresce)
+  e destinazione `dev2.0`. Il workflow cambia id e titolo, costruisce lo zip, lo allega alla release e lo copia
+  nella release `dev`, quella a cui punta il manifest. Foundry vede l'aggiornamento come per ogni modulo.
+- La release `dev` non va cancellata: contiene sempre l'ultima DEV. Pubblicarla non costruisce nulla.
+
 ## Stato del lavoro nel branch `dev2.0`
 
 - [x] Roadmap e sorgenti dei mockup nel repository.

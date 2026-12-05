@@ -2,7 +2,7 @@ name: Test and release
 
 on:
   push:
-    branches: [main, dnd5e-v6]
+    branches: [main, dnd5e-v6, dev2.0]
   pull_request:
   release:
     types: [published]
@@ -98,7 +98,8 @@ jobs:
         run: node tests/manifest.test.mjs
 
   release:
-    if: github.event_name == 'release'
+    # The "dev" release only holds the latest DEV build (see below): publishing it builds nothing.
+    if: github.event_name == 'release' && github.event.release.tag_name != 'dev'
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -110,10 +111,27 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           CURRENT="$(jq -r .version module.json)"
-          if [ "$VERSION" != "$CURRENT" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match module.json version $CURRENT"
-            exit 1
-          fi
+          case "$VERSION" in
+            *-dev.*) echo "DEV build $VERSION: the version comes from the tag." ;;
+            *)
+              if [ "$VERSION" != "$CURRENT" ]; then
+                echo "Tag $GITHUB_REF_NAME does not match module.json version $CURRENT"
+                exit 1
+              fi ;;
+          esac
+
+      # A tag like v2.0.0-dev.1 makes "Minion! DEV": a separate module (id minion-bang-dev) that installs next
+      # to the stable one without replacing it. Its manifest always points at the "dev" release, which holds
+      # the latest DEV build, so Foundry finds the updates.
+      - name: Turn the build into Minion! DEV
+        if: contains(github.ref_name, '-dev.')
+        run: |
+          sed -i 's/^export const MODULE_ID = "minion-bang";/export const MODULE_ID = "minion-bang-dev";/' scripts/log.js
+          sed -i 's/^export const MODULE_TITLE = "Minion!";/export const MODULE_TITLE = "Minion! DEV";/' scripts/log.js
+          grep -q 'MODULE_ID = "minion-bang-dev"' scripts/log.js
+          MANIFEST="https://github.com/${GITHUB_REPOSITORY}/releases/download/dev/module.json"
+          jq --arg m "$MANIFEST" '.id = "minion-bang-dev" | .title = "Minion! DEV" | .manifest = $m' module.json > module.tmp
+          mv module.tmp module.json
 
       - name: Set version and download URL from the release tag
         run: |
@@ -129,3 +147,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" module.json module.zip --clobber
+
+      - name: Copy the DEV build to the "dev" release, where the DEV manifest points
+        if: contains(github.ref_name, '-dev.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload dev module.json module.zip --clobber

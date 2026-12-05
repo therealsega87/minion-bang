@@ -15,9 +15,17 @@ import { registerMinionCharacterFlag, registerMinionTokenHudToggle } from "./ui/
 import { registerMinionDeathWatch, registerPreviousHpTransport } from "./adapters/minion-kill-hook.js";
 import { MINION_KILL_SCHEMA_VERSION } from "./engine/minion-kill.js";
 import { isMinionActor } from "./minion-flags.js";
-import { MODULE_ID, MODULE_TITLE, infoLog, errorLog } from "./log.js";
+import { IS_DEV_BUILD, MODULE_ID, MODULE_TITLE, STABLE_MODULE_ID, infoLog, errorLog } from "./log.js";
 
-Hooks.once("socketlib.ready", () => initSocket());
+// The DEV build steps aside when the stable module is active in the same world: two copies would apply the
+// minion rules twice. The stable module never steps aside.
+function yieldsToStable() {
+  return IS_DEV_BUILD && game.modules.get(STABLE_MODULE_ID)?.active === true;
+}
+
+Hooks.once("socketlib.ready", () => {
+  if (!yieldsToStable()) initSocket();
+});
 
 // Public API, on every client. Existing members are kept.
 function extendApi(members) {
@@ -27,6 +35,7 @@ function extendApi(members) {
 }
 
 Hooks.once("init", () => {
+  if (yieldsToStable()) return;
   registerSettings();
   extendApi({
     isMinion: actor => isMinionActor(actor ?? null),
@@ -35,10 +44,17 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("i18nInit", () => {
+  if (yieldsToStable()) return;
   registerMinionCharacterFlag();
 });
 
 Hooks.once("ready", () => {
+  if (yieldsToStable()) {
+    const message = `${MODULE_TITLE} is off: ${STABLE_MODULE_ID} is active in this world. Turn one of the two off.`;
+    infoLog(message);
+    if (game.user.isGM) ui.notifications.warn(message, { permanent: true });
+    return;
+  }
   initSocket();
   registerDamageCapture();
 
