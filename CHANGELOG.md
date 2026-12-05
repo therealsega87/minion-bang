@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.1
+
+Two fixes to the **Groups and bands** window. Same requirements as 1.7.0: Foundry 14.367 or later, dnd5e 6.1.x and Midi-QOL 14.7.2 or later.
+
+- **Fix: stat block name in the window.** Tokens numbered by Foundry ("Goblin (1)") gave their number to the stat block, so the window showed "Goblin (1)" and proposed bands called "Goblin (1) 1" and "Goblin (1) 2". It now shows "Goblin", with bands "Goblin 1" and "Goblin 2". 1.7.0 fixed this for automatic bands only.
+- **Fix: minion rows.** Each minion showed a tiny picture with its name on the line below. Picture and name now sit on one line, and the window is shorter.
+- New previews in the README and in the guide, made with SRD goblins turned into minions.
+
 ## 1.7.0
 
 Minion! for dnd5e 6.1. Requires Foundry 14.367 or later, dnd5e 6.1.x and Midi-QOL 14.7.2 or later.

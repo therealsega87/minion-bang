@@ -33,9 +33,9 @@ Minion! brings the minion rules of MCDM's *Flee, Mortals!* to Foundry VTT for D&
 
 | The overkill dialog | The Groups and bands window |
 |:---:|:---:|
-| <img alt="The overkill dialog with three goblins checked" src="https://therealsega87.github.io/minion-bang/assets/images/overkill-dialog.png" width="360"> | <img alt="The Groups and bands window splitting nine goblins into two bands" src="https://therealsega87.github.io/minion-bang/assets/images/bands-window.png" width="420"> |
+| <img alt="The overkill dialog with three goblins checked" src="https://therealsega87.github.io/minion-bang/assets/images/overkill-dialog.png" width="360"> | <img alt="The Groups and bands window splitting eleven goblins into two bands and one alone" src="https://therealsega87.github.io/minion-bang/assets/images/bands-window.png" width="420"> |
 | **Rings on the map** | **Band colors** |
-| <img alt="Red rings around the minions the overkill will drop" src="https://therealsega87.github.io/minion-bang/assets/images/overkill-map.png" width="300"> | <img alt="Goblin tokens with rings in two band colors" src="https://therealsega87.github.io/minion-bang/assets/images/bands-colors.png" width="420"> |
+| <img alt="Red rings around the minions the overkill will drop" src="https://therealsega87.github.io/minion-bang/assets/images/overkill-map.png" width="320"> | <img alt="Goblin tokens with rings in two band colors" src="https://therealsega87.github.io/minion-bang/assets/images/bands-colors.png" width="200"> |
 
 ## ✨ Features
 
@@ -123,5 +123,7 @@ Minion! is free. If it saves you time at the table, you can [buy me a coffee on 
 ## 📄 Credits and license
 
 *Flee, Mortals!* is published by MCDM Productions. This module contains no content from the book. It automates the rules and works with minions you create or import yourself.
+
+The previews use the [Desert Coast map by Dice Grimorium](https://dicegrimorium.com/) and token art by [Forgotten Adventures](https://www.forgotten-adventures.net/) included with the dnd5e system.
 
 Released under the [MIT License](LICENSE). The code of every version is on GitHub, and the 1.2.0 code lives in the `release-1.2.0` branch.

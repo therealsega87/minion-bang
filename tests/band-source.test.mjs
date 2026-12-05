@@ -107,6 +107,15 @@ const idsOf = list => list.map(t => t.id);
 
 {
   reset();
+  const numbered = token("Goblin");
+  numbered.actor.name = "Goblin (1)";
+  numbered.actor.isToken = true;
+  numbered.actor.token = { baseActor: { name: "Goblin" } };
+  check("an unlinked token numbered by Foundry is named after its stat block", groupByStatBlock([numbered])[0].name, "Goblin");
+}
+
+{
+  reset();
   const a = token("Goblin");
   const b = token("Goblin");
   tokenList.push(a, b);

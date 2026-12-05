@@ -1,5 +1,5 @@
 import { maximumForCr } from "../engine/band-maximums.js";
-import { challengeRatingOf, isMinionActor, statBlockKey } from "../minion-flags.js";
+import { challengeRatingOf, isMinionActor, statBlockKey, statBlockName } from "../minion-flags.js";
 import { currentMaximumsTable } from "../maximums-setting.js";
 
 function tokenImage(token) {
@@ -34,7 +34,7 @@ export function groupByStatBlock(tokens) {
     const key = statBlockKey(token.actor);
     if (!types.has(key)) {
       const cr = challengeRatingOf(token.actor);
-      types.set(key, { key, name: token.actor.name, cr, maximum: maximumForCr(cr, table), members: [] });
+      types.set(key, { key, name: statBlockName(token.actor) ?? token.name, cr, maximum: maximumForCr(cr, table), members: [] });
     }
     types.get(key).members.push({ id: token.id, name: token.name ?? token.actor.name, img: tokenImage(token) });
   }

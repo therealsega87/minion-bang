@@ -42,7 +42,7 @@
     </div>
     <div class="minion-bang-bands-body minion-bang-bands-columns" style="--minion-bang-columns: {{columns}}">
       {{#each rows}}
-      <span class="minion-bang-bands-member" data-member-row data-type="{{../index}}" data-member="{{id}}"><img src="{{img}}" alt="" width="24" height="24"> {{name}}</span>
+      <span class="minion-bang-bands-member" data-member-row data-type="{{../index}}" data-member="{{id}}"><img src="{{img}}" alt="" width="28" height="28"><span class="minion-bang-bands-member-name">{{name}}</span></span>
       {{#each cells}}
       <span class="minion-bang-bands-cell"><input type="radio" name="{{radio}}" value="{{value}}" data-assign data-type="{{typeIndex}}" data-member="{{memberId}}" {{#if checked}}checked{{/if}}></span>
       {{/each}}
