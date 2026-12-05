@@ -6,9 +6,9 @@ const model = (prefix, count, extra = {}) => createTypeModel({ key: prefix, name
 const throws = fn => { try { fn(); return "no throw"; } catch { return "throws"; } };
 
 const cases = [
-  ["the plan has a group for every band, with name, colour and members", () => buildApplyPlan([model("g", 7)]), { groups: [{ typeKey: "g", name: "G 1", color: "#e6194b", mode: null, captainId: "g1", memberIds: ["g1", "g2", "g3", "g4", "g5"] }, { typeKey: "g", name: "G 2", color: "#3cb44b", mode: null, captainId: "g6", memberIds: ["g6", "g7"] }], singles: [] }],
+  ["the plan has a group for every band, with name, colour and members", () => buildApplyPlan([model("g", 7)]), { groups: [{ typeKey: "g", name: "G 1", color: "#3a9bee", mode: null, captainId: "g1", memberIds: ["g1", "g2", "g3", "g4", "g5"] }, { typeKey: "g", name: "G 2", color: "#ee9b3a", mode: null, captainId: "g6", memberIds: ["g6", "g7"] }], singles: [] }],
   ["the creatures alone are listed apart", () => buildApplyPlan([model("g", 6)]).singles, ["g6"]],
-  ["several types are put together, in order", () => buildApplyPlan([model("g", 3), model("o", 4, { usedColors: ["#e6194b"] })]).groups.map(g => [g.typeKey, g.name, g.color]), [["g", "G 1", "#e6194b"], ["o", "O 1", "#3cb44b"]]],
+  ["several types are put together, in order", () => buildApplyPlan([model("g", 3), model("o", 4, { usedColors: ["#3a9bee"] })]).groups.map(g => [g.typeKey, g.name, g.color]), [["g", "G 1", "#3a9bee"], ["o", "O 1", "#ee9b3a"]]],
   ["a single creature type gives no group", () => buildApplyPlan([model("g", 1)]), { groups: [], singles: ["g1"] }],
   ["names are cleaned and colours follow the choice", () => { const m = setBandColor(renameBand(model("g", 3), 0, "  Archers "), 0, "#123456"); return buildApplyPlan([m]).groups[0]; }, { typeKey: "g", name: "Archers", color: "#123456", mode: null, captainId: "g1", memberIds: ["g1", "g2", "g3"] }],
   ["a hand-made composition is respected", () => buildApplyPlan([assignMember(assignMember(model("g", 9), "g1", 1), "g9", 0)]).groups.map(g => g.memberIds), [["g2", "g3", "g4", "g5", "g9"], ["g1", "g6", "g7", "g8"]]],

@@ -75,7 +75,8 @@ Diventa un **pannello laterale** a destra (accanto alla barra laterale di Foundr
   3. con i **tasti numerici** (1–9 per la banda, 0 per "Da soli") sulle schede selezionate.
 - **La selezione si sincronizza con la mappa** (idea per la fase 2: oggi il passaggio del mouse evidenzia il
   token; selezionare i token sulla mappa e vederli selezionati nella finestra è da fare).
-- Spostare in una banda piena non è permesso: la destinazione appare disattivata.
+- Spostare in una banda piena è permesso, come oggi: il conteggio diventa rosso e "Applica" si disattiva
+  finché le bande non tornano in ordine. (Idea da valutare: disattivare le destinazioni piene.)
 
 ### Messaggio in chat
 Da frase a **carta**: titolo "Overkill! Cadono N goblin", arma e danno, elenco dei caduti (bersaglio e overkill
@@ -92,16 +93,27 @@ solo dalla carta danni di Midi-QOL). Il pulsante è una funzione nuova, non solo
 ## Stato del lavoro nel branch `dev2.0`
 
 - [x] Roadmap e sorgenti dei mockup nel repository.
-- [ ] Finestra dell'overkill come pannello laterale, con ×N, barra del danno, casella di opportunità,
-      numeri, frecce di direzione, evidenziazione al passaggio del mouse e pulsante "Abbatti N".
-- [ ] Numeri sugli anelli dei candidati sulla mappa.
-- [ ] Finestra Gruppi e bande a colonne, con posti visibili, schede trascinabili, selezione multipla,
-      barra "Sposta in" e tasti numerici.
-- [ ] Impostazione dell'opacità dei pannelli e supporto del tema chiaro.
-- [ ] Nuova tavolozza delle bande (blu e arancio per prime) e numero di banda sui token.
+- [x] Finestra dell'overkill come pannello laterale a destra: ×N, barra del danno, casella di opportunità,
+      numeri, frecce di direzione, evidenziazione del token al passaggio del mouse, pulsante "Abbatti N".
+      (`templates/overkill-dialog.hbs`, `scripts/ui/overkill-dialog.js`, `scripts/engine/overkill-view.js`;
+      il payload ora porta `damage`, `excess`, `hpEach` e `bearing` di ogni candidato.)
+- [x] Numeri sugli anelli dei candidati sulla mappa (`scripts/ui/token-ring.js`, `scripts/ui/map-highlight.js`).
+- [x] Finestra Gruppi e bande a colonne: posti visibili, schede trascinabili, selezione multipla con barra
+      "Sposta in", tasti 1–9 e 0, pallini sulle schede come scorciatoia (sono i vecchi pulsanti di scelta,
+      quindi la logica e i test del modello non cambiano). Le impostazioni della banda stanno in un riquadro
+      richiudibile nella colonna. La scheda "bande già in combattimento" è rimasta come prima.
+- [x] Impostazione **Opacità dei pannelli** (client) e colori per il tema chiaro.
+- [x] Nuova tavolozza delle bande: blu `#3a9bee` e arancio `#ee9b3a` per prime, rosso e verde più avanti e mai
+      vicini. Vale solo per le bande nuove; quelle esistenti tengono il loro colore.
+- [ ] **Verifica in Foundry** (non ancora fatta: le finestre sono state controllate solo con un'anteprima
+      statica fuori da Foundry). Da controllare: posizione del pannello accanto alla barra laterale, caselle e
+      frecce (icone Font Awesome), etichetta del pulsante "Abbatti N" che si aggiorna, numeri sugli anelli
+      (testo PIXI), trascinamento tra colonne, tasti numerici, tema chiaro, opacità.
+- [ ] Numero della banda sui token (quadratino), oltre all'anello colorato.
 - [ ] Carta della chat con elenco dei caduti e pulsante "Annulla l'overkill".
 - [ ] Sincronizzazione tra selezione sulla mappa e selezione nella finestra delle bande.
-- [ ] Testi definitivi in inglese e italiano, guida aggiornata, anteprime nuove.
+- [ ] Restyling della scheda "bande già in combattimento" con lo stesso stile a colonne.
+- [ ] Testi definitivi, guida aggiornata, anteprime nuove, voce nel CHANGELOG.
 - [ ] Compatibilità con Foundry v15 (quando esce).
 
 (Le caselle si aggiornano a mano a ogni passo.)

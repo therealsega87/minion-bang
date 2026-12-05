@@ -1,5 +1,7 @@
+// Blue and orange first: they differ in lightness as well as hue, so the first two bands stay apart
+// for players who do not tell red from green. Red and green come later and never side by side.
 export const BAND_PALETTE = Object.freeze([
-  "#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4",
+  "#3a9bee", "#ee9b3a", "#911eb4", "#3cb44b", "#e6194b",
   "#42d4f4", "#f032e6", "#bfef45", "#fabed4", "#469990",
   "#9a6324", "#800000"
 ]);

@@ -175,7 +175,13 @@
       "ExistingHeader": "Bande già presenti nel combattimento. Il colore si può sempre cambiare. La modalità di iniziativa e il capitano si possono cambiare solo prima che la banda tiri l'iniziativa.",
       "ExistingLocked": "Questa banda ha già tirato l'iniziativa: modalità e capitano non si possono più cambiare.",
       "ExistingApplied": "Bande aggiornate: {count}.",
-      "ExistingFailed": "Minion!: le bande esistenti non si sono potute aggiornare. Controlla la console per i dettagli."
+      "ExistingFailed": "Minion!: le bande esistenti non si sono potute aggiornare. Controlla la console per i dettagli.",
+      "Settings": "Iniziativa e capitano",
+      "MoveTo": "Sposta in",
+      "KeyHint": "Seleziona dei minion e premi questo tasto per spostarli qui",
+      "SingleHint": "I minion qui agiscono nel proprio turno.",
+      "Help": "Trascina un minion in un'altra colonna, oppure cliccali e scegli dove vanno. I tasti 1–9 e 0 spostano quelli selezionati.",
+      "Selected": "{count} selezionati:"
     }
   }
 }

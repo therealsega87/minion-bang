@@ -39,8 +39,13 @@ export class FakeElement {
   }
 
   append(child) {
+    if (child.parent) child.parent.children = child.parent.children.filter(c => c !== child);
     this.children.push(child);
     child.parent = this;
+  }
+
+  get parentElement() {
+    return this.parent ?? null;
   }
 
   replaceChildren(...nodes) {

@@ -60,6 +60,7 @@ function modeOptions(model, bandIndex) {
 }
 
 const NO_COLOR = "#808080";
+const SINGLE_COLOR = "#79849b";
 
 function existingCaptainOptions(group) {
   const shown = shownCaptain(group);
@@ -109,10 +110,31 @@ export function buildContext(models, activeIndex, existing = null) {
       color: game.i18n.localize("MINIONBANG.Bands.Color"),
       captain: game.i18n.localize("MINIONBANG.Bands.Captain"),
       mode: game.i18n.localize("MINIONBANG.Bands.Mode"),
-      bandName: game.i18n.localize("MINIONBANG.Bands.BandName")
+      bandName: game.i18n.localize("MINIONBANG.Bands.BandName"),
+      settings: game.i18n.localize("MINIONBANG.Bands.Settings"),
+      moveTo: game.i18n.localize("MINIONBANG.Bands.MoveTo"),
+      keyHint: game.i18n.localize("MINIONBANG.Bands.KeyHint"),
+      singleHint: game.i18n.localize("MINIONBANG.Bands.SingleHint"),
+      help: game.i18n.localize("MINIONBANG.Bands.Help")
     },
     types: models.map((model, typeIndex) => {
       const evaluation = evaluateModel(model);
+      const singleLabel = game.i18n.localize("MINIONBANG.Bands.Single");
+      const bandLabel = bandIndex => model.names[bandIndex] || game.i18n.format("MINIONBANG.Bands.Band", { number: bandIndex + 1 });
+      const rows = model.members.map(member => ({
+        id: member.id,
+        name: member.name,
+        img: member.img,
+        typeIndex,
+        cells: [
+          ...model.expected.map((_, bandIndex) => ({ typeIndex, memberId: member.id, radio: `assign-${typeIndex}-${member.id}`, value: String(bandIndex), checked: model.assignment[member.id] === bandIndex, color: model.colors[bandIndex], title: bandLabel(bandIndex) })),
+          { typeIndex, memberId: member.id, radio: `assign-${typeIndex}-${member.id}`, value: "single", checked: model.assignment[member.id] === null, color: SINGLE_COLOR, title: singleLabel }
+        ]
+      }));
+      const captains = model.expected.map((_, bandIndex) => (effectiveMode(model, bandIndex) === INITIATIVE_MODES.CAPTAIN ? effectiveCaptain(model, bandIndex) : null));
+      const membersOf = band => rows
+        .filter(row => model.assignment[row.id] === band)
+        .map(row => ({ ...row, captain: band !== null && captains[band] === row.id }));
       return {
         index: typeIndex,
         name: model.name,
@@ -132,15 +154,30 @@ export function buildContext(models, activeIndex, existing = null) {
           actual: band.actual,
           expected: band.expected
         })),
-        rows: model.members.map(member => ({
-          id: member.id,
-          name: member.name,
-          img: member.img,
-          cells: [
-            ...model.expected.map((_, bandIndex) => ({ typeIndex, memberId: member.id, radio: `assign-${typeIndex}-${member.id}`, value: String(bandIndex), checked: model.assignment[member.id] === bandIndex })),
-            { typeIndex, memberId: member.id, radio: `assign-${typeIndex}-${member.id}`, value: "single", checked: model.assignment[member.id] === null }
-          ]
-        }))
+        rows,
+        bandColumns: [
+          ...evaluation.bands.map(band => ({
+            isBand: true,
+            index: band.index,
+            value: String(band.index),
+            key: band.index + 1,
+            typeIndex,
+            name: model.names[band.index],
+            color: model.colors[band.index],
+            captainOptions: captainOptions(model, band.index),
+            captainDisabled: effectiveMode(model, band.index) !== INITIATIVE_MODES.CAPTAIN,
+            modeOptions: modeOptions(model, band.index),
+            actual: band.actual,
+            expected: band.expected,
+            slots: Array.from({ length: band.expected }, (_, i) => ({ filled: i < band.actual })),
+            members: membersOf(band.index)
+          })),
+          { isBand: false, value: "single", typeIndex, color: SINGLE_COLOR, members: membersOf(null) }
+        ],
+        moveTargets: [
+          ...model.expected.map((_, bandIndex) => ({ typeIndex, value: String(bandIndex), label: bandLabel(bandIndex), color: model.colors[bandIndex] })),
+          { typeIndex, value: "single", label: singleLabel, color: SINGLE_COLOR }
+        ]
       };
     })
   };
@@ -172,6 +209,16 @@ export function refreshWindow(root, models, blockedText = "", existing = null) {
   for (const input of root.querySelectorAll("[data-band-name]")) {
     const band = evaluations[Number(input.dataset.type)]?.bands[Number(input.dataset.band)];
     if (band) input.classList.toggle("minion-bang-bad", !band.nameOk);
+  }
+  for (const slot of root.querySelectorAll("[data-slot]")) {
+    const band = evaluations[Number(slot.dataset.type)]?.bands[Number(slot.dataset.band)];
+    if (band) slot.classList?.toggle?.("filled", Number(slot.dataset.slotIndex) < band.actual);
+  }
+  for (const crown of root.querySelectorAll("[data-crown]")) {
+    const model = models[Number(crown.dataset.type)];
+    const band = model?.assignment[crown.dataset.member];
+    crown.hidden = !(model && band !== null && band !== undefined
+      && effectiveMode(model, band) === INITIATIVE_MODES.CAPTAIN && effectiveCaptain(model, band) === crown.dataset.member);
   }
   for (const select of root.querySelectorAll("[data-band-captain]")) {
     const typeIndex = Number(select.dataset.type);
@@ -257,17 +304,115 @@ function redrawRings(state) {
   }
 }
 
+const sameData = (element, key, value) => String(element.dataset?.[key]) === String(value);
+
+function findAll(root, selector, filters) {
+  return Array.from(root.querySelectorAll(selector)).filter(element => Object.entries(filters).every(([key, value]) => sameData(element, key, value)));
+}
+
+// A member card goes to the column of its band (or "Alone"), so the board shows where everyone is.
+export function placeCard(root, typeIndex, memberId, value) {
+  const card = findAll(root, "[data-member-card]", { type: typeIndex, member: memberId })[0];
+  const target = findAll(root, "[data-cards]", { type: typeIndex, band: value })[0];
+  if (!card || !target || card.parentElement === target || typeof target.append !== "function") return false;
+  target.append(card);
+  return true;
+}
+
+function assignTo(root, state, typeIndex, memberId, value) {
+  const band = value === "single" ? null : Number(value);
+  state.models[typeIndex] = assignMember(state.models[typeIndex], memberId, band);
+  for (const radio of findAll(root, "[data-assign]", { type: typeIndex, member: memberId })) radio.checked = radio.value === String(value);
+  placeCard(root, typeIndex, memberId, value);
+  refreshWindow(root, state.models, state.blockedText ?? "", state.existing);
+  redrawRings(state);
+}
+
+function selectionOf(state, typeIndex) {
+  state.selected ??= new Map();
+  if (!state.selected.has(typeIndex)) state.selected.set(typeIndex, new Set());
+  return state.selected.get(typeIndex);
+}
+
+export function refreshSelection(root, state) {
+  for (const card of root.querySelectorAll("[data-member-card]")) {
+    const chosen = selectionOf(state, Number(card.dataset.type)).has(card.dataset.member);
+    card.classList?.toggle?.("minion-bang-selected", chosen);
+  }
+  for (const bar of root.querySelectorAll("[data-selection-bar]")) {
+    const count = selectionOf(state, Number(bar.dataset.type)).size;
+    bar.hidden = count === 0;
+    const label = bar.querySelector?.("[data-selection-count]");
+    if (label) label.textContent = game.i18n.format("MINIONBANG.Bands.Selected", { count });
+  }
+}
+
+export function moveSelected(root, state, typeIndex, value) {
+  const chosen = [...selectionOf(state, typeIndex)];
+  for (const memberId of chosen) assignTo(root, state, typeIndex, memberId, value);
+  selectionOf(state, typeIndex).clear();
+  refreshSelection(root, state);
+  return chosen.length;
+}
+
+// Keys on the window: 1-9 move the selected members to that band, 0 to "Alone".
+export function keyTarget(key, bandCount) {
+  if (!/^[0-9]$/.test(String(key))) return null;
+  const number = Number(key);
+  if (number === 0) return "single";
+  return number <= bandCount ? String(number - 1) : null;
+}
+
 export function wireWindow(root, state) {
   state.hovered = null;
   for (const radio of root.querySelectorAll("[data-assign]")) {
     radio.addEventListener("change", () => {
-      const type = Number(radio.dataset.type);
-      const band = radio.value === "single" ? null : Number(radio.value);
-      state.models[type] = assignMember(state.models[type], radio.dataset.member, band);
-      refreshWindow(root, state.models, state.blockedText ?? "", state.existing);
-      redrawRings(state);
+      assignTo(root, state, Number(radio.dataset.type), radio.dataset.member, radio.value);
     });
   }
+  for (const card of root.querySelectorAll("[data-member-card]")) {
+    card.addEventListener("click", event => {
+      if (event?.target?.closest?.("input, label, button, select")) return;
+      const chosen = selectionOf(state, Number(card.dataset.type));
+      if (chosen.has(card.dataset.member)) chosen.delete(card.dataset.member);
+      else chosen.add(card.dataset.member);
+      refreshSelection(root, state);
+    });
+    card.addEventListener("dragstart", event => {
+      event?.dataTransfer?.setData?.("text/plain", JSON.stringify({ minionBang: true, type: card.dataset.type, member: card.dataset.member }));
+    });
+  }
+  for (const column of root.querySelectorAll("[data-column]")) {
+    column.addEventListener("dragover", event => {
+      event?.preventDefault?.();
+      column.classList?.add?.("minion-bang-drop");
+    });
+    column.addEventListener("dragleave", () => column.classList?.remove?.("minion-bang-drop"));
+    column.addEventListener("drop", event => {
+      event?.preventDefault?.();
+      column.classList?.remove?.("minion-bang-drop");
+      let data = null;
+      try { data = JSON.parse(event?.dataTransfer?.getData?.("text/plain") ?? ""); } catch { data = null; }
+      if (!data?.minionBang || String(data.type) !== String(column.dataset.type)) return;
+      const typeIndex = Number(column.dataset.type);
+      const chosen = selectionOf(state, typeIndex);
+      if (chosen.has(data.member) && chosen.size > 1) moveSelected(root, state, typeIndex, column.dataset.band);
+      else assignTo(root, state, typeIndex, data.member, column.dataset.band);
+    });
+  }
+  for (const button of root.querySelectorAll("[data-move-to]")) {
+    button.addEventListener("click", () => moveSelected(root, state, Number(button.dataset.type), button.dataset.value));
+  }
+  root.addEventListener?.("keydown", event => {
+    if (event?.target?.closest?.("input[type=text], select, textarea")) return;
+    const typeIndex = state.activeTab;
+    const model = state.models[typeIndex];
+    if (!model || selectionOf(state, typeIndex).size === 0) return;
+    const value = keyTarget(event?.key, model.expected.length);
+    if (value === null) return;
+    event?.preventDefault?.();
+    moveSelected(root, state, typeIndex, value);
+  });
   for (const input of root.querySelectorAll("[data-band-name]")) {
     input.addEventListener("input", () => {
       const type = Number(input.dataset.type);
@@ -279,6 +424,7 @@ export function wireWindow(root, state) {
     input.addEventListener("input", () => {
       const type = Number(input.dataset.type);
       state.models[type] = setBandColor(state.models[type], Number(input.dataset.band), input.value);
+      for (const column of findAll(root, "[data-column]", { type, band: input.dataset.band })) column.style?.setProperty?.("--minion-bang-band-color", input.value);
       redrawRings(state);
     });
   }
@@ -344,6 +490,7 @@ export function wireWindow(root, state) {
   }
   showTab(root, state.activeTab);
   refreshWindow(root, state.models, state.blockedText ?? "", state.existing);
+  refreshSelection(root, state);
   redrawRings(state);
 }
 
@@ -465,9 +612,9 @@ function createWindowClass() {
   return class BandsWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     static DEFAULT_OPTIONS = {
       id: "minion-bang-bands",
-      classes: ["minion-bang-bands-window"],
+      classes: ["minion-bang-bands-window", "minion-bang-panel"],
       window: { title: "MINIONBANG.Bands.Title", icon: "fa-solid fa-people-group", resizable: true },
-      position: { width: 760, height: "auto", top: 30 },
+      position: { width: 860, height: "auto", top: 30 },
       actions: {
         apply() {
           applyBands(this).catch(error => errorLog("The apply button failed:", error));

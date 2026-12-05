@@ -202,7 +202,7 @@ const type = (count, extra = {}) => ({ key: "gob", name: "Goblin Lackey", cr: 0.
   const [model] = win.buildModels([type(9)]);
   const context = win.buildContext([model], 0);
   const t = context.types[0];
-  check("the context has the labels", Object.keys(context.labels).sort(), ["apply", "bandName", "captain", "close", "color", "existingTab", "member", "mode", "single"]);
+  check("the context has the labels", Object.keys(context.labels).sort(), ["apply", "bandName", "captain", "close", "color", "existingTab", "help", "keyHint", "member", "mode", "moveTo", "settings", "single", "singleHint"]);
   check("the context has one tab per type, the first one active", [context.types.length, t.active], [1, true]);
   check("the header shows count, CR as a fraction and maximum", t.header, "MINIONBANG.Bands.Header|count=9,cr=1/4,maximum=5");
   check("the plan shows the sizes", t.plan, "MINIONBANG.Bands.Plan|sizes=5 + 4");
@@ -565,27 +565,27 @@ const type = (count, extra = {}) => ({ key: "gob", name: "Goblin Lackey", cr: 0.
 
 {
   reset();
-  const models = win.buildModels([type(9), type(3, { key: "orc", name: "Orc" })], [], ["#e6194b", "#4363d8"]);
-  check("new bands skip the colours of the bands already in the combat, across types too", models.map(m => m.colors), [["#3cb44b", "#f58231"], ["#911eb4"]]);
+  const models = win.buildModels([type(9), type(3, { key: "orc", name: "Orc" })], [], ["#3a9bee", "#911eb4"]);
+  check("new bands skip the colours of the bands already in the combat, across types too", models.map(m => m.colors), [["#ee9b3a", "#3cb44b"], ["#e6194b"]]);
 }
 
 {
   reset();
   addTokens(7);
-  addGroup("g1", "Alpha", { color: "#e6194b" });
-  addGroup("g2", "Beta", { color: "#3CB44B" });
+  addGroup("g1", "Alpha", { color: "#3a9bee" });
+  addGroup("g2", "Beta", { color: "#ee9b3a" });
   addGroup("g3", "Gamma", {});
   await win.openBandsWindow();
-  check("opening the window gives the new bands colours the existing bands do not use", rendered[0].models[0].colors, ["#4363d8", "#f58231"]);
+  check("opening the window gives the new bands colours the existing bands do not use", rendered[0].models[0].colors, ["#911eb4", "#3cb44b"]);
 }
 
 {
   reset();
   const models = win.buildModels([type(7), type(3, { key: "orc", name: "Orc" })]);
-  check("the colours continue from one type to the next", models.map(m => m.colors), [["#e6194b", "#3cb44b"], ["#4363d8"]]);
+  check("the colours continue from one type to the next", models.map(m => m.colors), [["#3a9bee", "#ee9b3a"], ["#911eb4"]]);
   const entries = win.ringEntries(models, "m6");
   check("a ring entry for every creature of every type", entries.length, 10);
-  check("the creatures of a band take its colour", entries.slice(0, 5).map(e => e.color), Array(5).fill("#e6194b"));
+  check("the creatures of a band take its colour", entries.slice(0, 5).map(e => e.color), Array(5).fill("#3a9bee"));
   check("the creatures alone are marked and neutral", [entries[4].single, entries[5].single], [false, false]);
   check("only the hovered creature is emphasised", entries.filter(e => e.emphasis).map(e => e.id), ["m6"]);
   check("nothing is emphasised without a hovered creature", win.ringEntries(models).some(e => e.emphasis), false);
@@ -602,12 +602,12 @@ const type = (count, extra = {}) => ({ key: "gob", name: "Goblin Lackey", cr: 0.
   const app = rendered[0];
   const ringsNow = () => tokenList.map(t => mapTokens.get(t.id).children.filter(g => !g.destroyed).map(g => g.style));
   check("opening the window draws one ring for every creature", ringsNow().map(r => r.length), Array(10).fill(1));
-  check("the rings have the colour of the band", ringsNow()[0][0].color, 0xe6194b);
+  check("the rings have the colour of the band", ringsNow()[0][0].color, 0x3a9bee);
 
   const colorInput = app.element.querySelectorAll("[data-band-color]")[0];
   colorInput.value = "#112233";
   colorInput.fire("input");
-  check("changing a colour redraws the rings of that band, once", [ringsNow()[0].length, ringsNow()[0][0].color, ringsNow()[5][0].color], [1, 0x112233, 0x3cb44b]);
+  check("changing a colour redraws the rings of that band, once", [ringsNow()[0].length, ringsNow()[0][0].color, ringsNow()[5][0].color], [1, 0x112233, 0xee9b3a]);
   check("the colour is kept in the model", app.models[0].colors[0], "#112233");
 
   const row = app.element.querySelectorAll("[data-member-row]")[2];
@@ -618,7 +618,7 @@ const type = (count, extra = {}) => ({ key: "gob", name: "Goblin Lackey", cr: 0.
 
   const radio = app.element.querySelectorAll("[data-assign]").find(r => r.dataset.member === tokenList[0].id && r.value === "1" && r.dataset.type === "0");
   radio.fire("change");
-  check("moving a creature to another band changes its ring", ringsNow()[0][0].color, 0x3cb44b);
+  check("moving a creature to another band changes its ring", ringsNow()[0][0].color, 0xee9b3a);
   const lone = app.element.querySelectorAll("[data-assign]").find(r => r.dataset.member === tokenList[0].id && r.value === "single" && r.dataset.type === "0");
   lone.fire("change");
   check("a creature alone gets the thin neutral ring", [ringsNow()[0][0].color, ringsNow()[0][0].width], [0x9e9e9e, 2]);
@@ -924,6 +924,75 @@ function ringMap(ids) {
 }
 
 {
+  reset();
+  check("keys: 1 is the first band, 0 is alone, a band that does not exist is nothing", [win.keyTarget("1", 2), win.keyTarget("2", 2), win.keyTarget("0", 2), win.keyTarget("3", 2), win.keyTarget("a", 2)], ["0", "1", "single", null, null]);
+
+  const models = win.buildModels([type(9)]);
+  const context = win.buildContext(models, 0);
+  const t = context.types[0];
+  check("2.0: one column per band and one for the minions alone", t.bandColumns.map(c => [c.isBand, c.value, c.members.length]), [[true, "0", 5], [true, "1", 4], [false, "single", 0]]);
+  check("2.0: the places of each band", t.bandColumns.slice(0, 2).map(c => c.slots.filter(slot => slot.filled).length + "/" + c.slots.length), ["5/5", "4/4"]);
+  check("2.0: the move targets are the bands and alone", t.moveTargets.map(m => m.value), ["0", "1", "single"]);
+
+  const root = new FakeElement({ tag: "root" });
+  const columns = {};
+  for (const column of t.bandColumns) {
+    const element = new FakeElement({ dataset: { column: "", type: "0", band: column.value } });
+    const cards = new FakeElement({ dataset: { cards: "", type: "0", band: column.value } });
+    element.append(cards);
+    root.append(element);
+    columns[column.value] = { element, cards };
+    for (const member of column.members) {
+      const card = new FakeElement({ dataset: { memberCard: "", memberRow: "", type: "0", member: member.id } });
+      cards.append(card);
+      for (const cell of member.cells) {
+        const radio = new FakeElement({ tag: "input", dataset: { assign: "", type: "0", member: cell.memberId } });
+        radio.value = cell.value;
+        radio.checked = cell.checked;
+        card.append(radio);
+      }
+    }
+  }
+  const bar = new FakeElement({ dataset: { selectionBar: "", type: "0" } });
+  bar.append(new FakeElement({ dataset: { selectionCount: "" } }));
+  root.append(bar);
+  const moveButton = new FakeElement({ tag: "button", dataset: { moveTo: "", type: "0", value: "single" } });
+  root.append(moveButton);
+  root.append(new FakeElement({ dataset: { globalStatus: "" } }));
+  root.append(new FakeElement({ tag: "button", dataset: { apply: "", action: "apply" } }));
+  const state = { models, activeTab: 0 };
+  win.wireWindow(root, state);
+  const card = id => root.querySelectorAll("[data-member-card]").find(c => c.dataset.member === id);
+  const columnOf = id => Object.entries(columns).find(([, c]) => c.cards.children.includes(card(id)))?.[0];
+
+  check("2.0: nothing selected, the bar is hidden", bar.hidden, true);
+  card("m1").fire("click");
+  card("m2").fire("click");
+  check("2.0: clicking cards selects them and shows the bar", [card("m1").classList.contains("minion-bang-selected"), bar.hidden, bar.children[0].textContent], [true, false, "MINIONBANG.Bands.Selected|count=2"]);
+  card("m2").fire("click");
+  check("2.0: clicking a selected card again unselects it", card("m2").classList.contains("minion-bang-selected"), false);
+
+  moveButton.fire("click");
+  check("2.0: the bar moves the selected minion alone, in the model and on the board", [state.models[0].assignment.m1, columnOf("m1")], [null, "single"]);
+  check("2.0: after the move nothing is selected", [bar.hidden, card("m1").classList.contains("minion-bang-selected")], [true, false]);
+
+  card("m1").fire("click");
+  root.listeners.keydown[0]({ key: "2", target: root, preventDefault() {} });
+  check("2.0: the key 2 moves the selected minion to the second band", [state.models[0].assignment.m1, columnOf("m1")], [1, "1"]);
+
+  const drop = columns["0"].element.listeners.drop[0];
+  drop({ preventDefault() {}, dataTransfer: { getData: () => JSON.stringify({ minionBang: true, type: "0", member: "m1" }) } });
+  check("2.0: dropping a card on a column moves it there", [state.models[0].assignment.m1, columnOf("m1")], [0, "0"]);
+  drop({ preventDefault() {}, dataTransfer: { getData: () => "not json" } });
+  drop({ preventDefault() {}, dataTransfer: { getData: () => JSON.stringify({ minionBang: true, type: "5", member: "m1" }) } });
+  check("2.0: a drop of something else, or from another type, changes nothing", state.models[0].assignment.m1, 0);
+  const radio = root.querySelectorAll("[data-assign]").find(r => r.dataset.member === "m3" && r.value === "1");
+  radio.checked = true;
+  radio.fire("change");
+  check("2.0: the small dots on a card still move it, and the card follows", [state.models[0].assignment.m3, columnOf("m3")], [1, "1"]);
+}
+
+{
   const template = readFileSync(new URL("../templates/bands-window.hbs", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles/minion-bang.css", import.meta.url), "utf8");
   for (const hook of ["data-existing-color", "data-existing-mode", "data-existing-captain", "data-band-mode", "data-band-captain", "data-band-color", "data-member-row", "data-assign", "data-band-name", "data-count", "data-status", "data-global-status", "data-apply", 'data-action="apply"', 'data-action="close"', "data-panel", "data-tab"]) {
@@ -933,23 +1002,22 @@ function ringMap(ids) {
   check("the existing bands have their own scrolling list and a row marker", template.includes("minion-bang-bands-list-existing") && template.includes("data-existing-row"), true);
   check("the existing tab and the lock note are read from the context", template.includes("labels.existingTab") && template.includes("existing.lockedTitle") && template.includes("data-existing-lock"), true);
   check("the existing list takes the free space and the names are cut with dots", /\.minion-bang-bands-list-existing\s*\{[^}]*flex:\s*1 1 auto[^}]*max-height:\s*none/.test(css) && /\.minion-bang-bands-existing-name\s*\{[^}]*text-overflow:\s*ellipsis/.test(css), true);
-  check("the template reads the labels of the context", ["labels.member", "labels.single", "labels.apply", "labels.close"].every(name => template.includes(name)), true);
+  check("the template reads the labels of the context", ["labels.single", "labels.apply", "labels.close", "labels.settings", "labels.moveTo", "labels.help"].every(name => template.includes(name)), true);
   check("the tab buttons do not depend on Foundry actions", template.includes('data-action="tab"'), false);
   check("a hidden panel stays hidden whatever the display rules", /\.minion-bang-bands-panel\[hidden\]\s*\{[^}]*display:\s*none\s*!important/.test(css), true);
-  check("the name and the two lists of a band share the row in three equal parts", /\.minion-bang-bands-band\s*\{[^}]*grid-template-columns:\s*4\.5rem 2\.5rem repeat\(3, minmax\(0, 1fr\)\) 3\.5rem/.test(css), true);
-check("the closed lists show the start of the text and open in full", /\.minion-bang-bands-band select\s*\{[^}]*text-overflow:\s*ellipsis/.test(css) || /\.minion-bang-bands-band input\[type="text"\],\s*\.minion-bang-bands-band select\s*\{[^}]*text-overflow:\s*ellipsis[^}]*white-space:\s*nowrap/.test(css), true);
-check("the titles of the three columns are above the list and do not scroll", template.indexOf("minion-bang-bands-list-head") > 0 && template.indexOf("minion-bang-bands-list-head") < template.indexOf('class="minion-bang-bands-list"'), true);
-    check("the header of the grid is outside the scrolling area", template.indexOf("minion-bang-bands-head") < template.indexOf("minion-bang-bands-body"), true);
+  check("the existing bands keep their table row", /\.minion-bang-bands-band\s*\{[^}]*grid-template-columns:\s*4\.5rem 2\.5rem repeat\(3, minmax\(0, 1fr\)\) 3\.5rem/.test(css), true);
   check("the header does not rely on sticky positioning", css.includes("position: sticky"), false);
   check("the window can use the whole screen height but never more, so the buttons stay in view", /\.minion-bang-bands-window\.application\s*\{[^}]*max-height:\s*calc\(100vh - 40px\)/.test(css), true);
   check("the window itself does not scroll, so the buttons stay in view", /\.minion-bang-bands-window \.window-content\s*\{[^}]*overflow:\s*hidden/.test(css), true);
-  check("the area with the creatures to assign takes the space left and scrolls", /\.minion-bang-bands-body\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow-y:\s*auto/.test(css), true);
-  check("the list of the bands has its own height limit and scrolls", /\.minion-bang-bands-list\s*\{[^}]*max-height:\s*30vh[^}]*overflow-y:\s*auto/.test(css), true);
   check("the panel and the container are flex columns that can shrink", [/\.minion-bang-bands\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column[^}]*min-height:\s*0/.test(css), /\.minion-bang-bands-panel\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column[^}]*min-height:\s*0/.test(css)], [true, true]);
-  check("the footer, the tabs, the column headers and the messages never shrink", /\.minion-bang-bands-footer,\s*\.minion-bang-bands-tabs,\s*\.minion-bang-bands-list-head,\s*\.minion-bang-bands-head,\s*\.minion-bang-bands-status,\s*\.minion-bang-bands-global\s*\{[^}]*flex:\s*0 0 auto/.test(css), true);
+  check("the footer, the tabs, the selection bar and the messages never shrink", /\.minion-bang-bands-footer,\s*\.minion-bang-bands-tabs,\s*\.minion-bang-bands-list-head,\s*\.minion-bang-bands-selection,\s*\.minion-bang-bands-status,\s*\.minion-bang-bands-global\s*\{[^}]*flex:\s*0 0 auto/.test(css), true);
   check("the old fixed height calculation is gone", css.includes("calc(100vh - 480px)"), false);
-  check("the template wraps the bands in the list that scrolls", template.indexOf("minion-bang-bands-list") > 0 && template.indexOf("minion-bang-bands-list") < template.indexOf("data-band-name"), true);
-  check("the header and the rows share the same columns", /\.minion-bang-bands-columns\s*\{[^}]*grid-template-columns:\s*2fr repeat\(var\(--minion-bang-columns\), 1fr\)/.test(css), true);
+  check("2.0: one column per band and one for the minions alone", ["data-column", "data-cards", "data-member-card", "{{#each bandColumns}}"].every(hook => template.includes(hook)), true);
+  check("2.0: the columns sit side by side and scroll sideways when there are many", /\.minion-bang-bands-board\s*\{[^}]*grid-auto-flow:\s*column[^}]*overflow-x:\s*auto/.test(css), true);
+  check("2.0: the cards of a column scroll on their own", /\.minion-bang-bands-cards\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow-y:\s*auto/.test(css), true);
+  check("2.0: the places of a band are drawn", template.includes("data-slot") && /\.minion-bang-bands-slot\.filled\s*\{/.test(css), true);
+  check("2.0: the cards can be dragged and there is a bar to move the selected ones", template.includes('draggable="true"') && template.includes("data-selection-bar") && template.includes("data-move-to"), true);
+  check("2.0: the band settings fold away in the column", template.includes("<details") && template.includes("data-band-mode") && template.includes("data-band-captain"), true);
   check("the wrong values are marked in red", css.includes(".minion-bang-bad"), true);
 }
 

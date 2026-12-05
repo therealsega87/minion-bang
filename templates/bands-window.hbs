@@ -1,4 +1,4 @@
-<div class="minion-bang-bands">
+<div class="minion-bang-bands" tabindex="-1">
   <nav class="minion-bang-bands-tabs">
     {{#each types}}
     <button type="button" data-tab="{{index}}" class="{{#if active}}active{{/if}}">{{name}}</button>
@@ -9,43 +9,59 @@
   </nav>
   {{#each types}}
   <section class="minion-bang-bands-panel" data-panel="{{index}}" {{#unless active}}hidden{{/unless}}>
-    <p class="minion-bang-bands-header">{{header}}</p>
-    <p class="minion-bang-bands-plan">{{plan}}</p>
-    <div class="minion-bang-bands-band minion-bang-bands-list-head">
-      <span></span>
-      <span></span>
-      <span>{{../labels.bandName}}</span>
-      <span>{{../labels.mode}}</span>
-      <span>{{../labels.captain}}</span>
-      <span></span>
-    </div>
-    <div class="minion-bang-bands-list">
-    {{#each bands}}
-    <div class="minion-bang-bands-band">
-      <span>{{label}}</span>
-      <input type="color" class="minion-bang-bands-color" title="{{../../labels.color}}" data-band-color data-type="{{typeIndex}}" data-band="{{index}}" value="{{color}}">
-      <input type="text" data-band-name data-type="{{typeIndex}}" data-band="{{index}}" value="{{name}}">
-      <select title="{{../../labels.mode}}" data-band-mode data-type="{{typeIndex}}" data-band="{{index}}">
-        {{#each modeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-      <select title="{{../../labels.captain}}" data-band-captain data-type="{{typeIndex}}" data-band="{{index}}" {{#if captainDisabled}}disabled{{/if}}>
-        {{#each captainOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-      <span data-count data-type="{{typeIndex}}" data-band="{{index}}">{{actual}} / {{expected}}</span>
-    </div>
-    {{/each}}
-    </div>
-    <div class="minion-bang-bands-head minion-bang-bands-columns" style="--minion-bang-columns: {{columns}}">
-      <span>{{../labels.member}}</span>
-      {{#each bands}}<span>{{label}}</span>{{/each}}
-      <span>{{../labels.single}}</span>
-    </div>
-    <div class="minion-bang-bands-body minion-bang-bands-columns" style="--minion-bang-columns: {{columns}}">
-      {{#each rows}}
-      <span class="minion-bang-bands-member" data-member-row data-type="{{../index}}" data-member="{{id}}"><img src="{{img}}" alt="" width="28" height="28"><span class="minion-bang-bands-member-name">{{name}}</span></span>
-      {{#each cells}}
-      <span class="minion-bang-bands-cell"><input type="radio" name="{{radio}}" value="{{value}}" data-assign data-type="{{typeIndex}}" data-member="{{memberId}}" {{#if checked}}checked{{/if}}></span>
+    <p class="minion-bang-bands-header">{{header}} <span class="minion-bang-bands-plan">{{plan}}</span></p>
+    <div class="minion-bang-bands-board" style="--minion-bang-columns: {{columns}}">
+      {{#each bandColumns}}
+      <div class="minion-bang-bands-column" data-column data-type="{{typeIndex}}" data-band="{{value}}" style="--minion-bang-band-color: {{color}}">
+        {{#if isBand}}
+        <div class="minion-bang-bands-column-head">
+          <input type="color" class="minion-bang-bands-color" title="{{../../labels.color}}" data-band-color data-type="{{typeIndex}}" data-band="{{index}}" value="{{color}}">
+          <input type="text" class="minion-bang-bands-name" aria-label="{{../../labels.bandName}}" data-band-name data-type="{{typeIndex}}" data-band="{{index}}" value="{{name}}">
+          <span class="minion-bang-bands-key" title="{{../../labels.keyHint}}">{{key}}</span>
+        </div>
+        <div class="minion-bang-bands-slots">
+          {{#each slots}}<span class="minion-bang-bands-slot{{#if filled}} filled{{/if}}" data-slot data-type="{{../typeIndex}}" data-band="{{../index}}" data-slot-index="{{@index}}"></span>{{/each}}
+          <span class="minion-bang-bands-count" data-count data-type="{{typeIndex}}" data-band="{{index}}">{{actual}} / {{expected}}</span>
+        </div>
+        <details class="minion-bang-bands-settings">
+          <summary>{{../../labels.settings}}</summary>
+          <label>{{../../labels.mode}}
+            <select data-band-mode data-type="{{typeIndex}}" data-band="{{index}}">
+              {{#each modeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select>
+          </label>
+          <label>{{../../labels.captain}}
+            <select data-band-captain data-type="{{typeIndex}}" data-band="{{index}}" {{#if captainDisabled}}disabled{{/if}}>
+              {{#each captainOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select>
+          </label>
+        </details>
+        {{else}}
+        <div class="minion-bang-bands-column-head">
+          <span class="minion-bang-bands-single-title">{{../../labels.single}}</span>
+          <span class="minion-bang-bands-key" title="{{../../labels.keyHint}}">0</span>
+        </div>
+        <p class="minion-bang-bands-single-hint">{{../../labels.singleHint}}</p>
+        {{/if}}
+        <div class="minion-bang-bands-cards" data-cards data-type="{{typeIndex}}" data-band="{{value}}">
+          {{#each members}}
+          <div class="minion-bang-bands-card" draggable="true" data-member-row data-member-card data-type="{{typeIndex}}" data-member="{{id}}">
+            <img src="{{img}}" alt="" width="30" height="30">
+            <span class="minion-bang-bands-member-name">{{name}}</span>
+            <i class="fa-solid fa-crown minion-bang-bands-crown" data-crown data-type="{{typeIndex}}" data-member="{{id}}" title="{{../../../labels.captain}}" {{#unless captain}}hidden{{/unless}}></i>
+            <span class="minion-bang-bands-move" role="radiogroup" aria-label="{{../../../labels.moveTo}}">
+              {{#each cells}}<label class="minion-bang-bands-dot" style="--minion-bang-dot-color: {{color}}" title="{{title}}"><input type="radio" name="{{radio}}" value="{{value}}" data-assign data-type="{{typeIndex}}" data-member="{{memberId}}" {{#if checked}}checked{{/if}}></label>{{/each}}
+            </span>
+          </div>
+          {{/each}}
+        </div>
+      </div>
       {{/each}}
+    </div>
+    <div class="minion-bang-bands-selection" data-selection-bar data-type="{{index}}" hidden>
+      <span data-selection-count></span>
+      {{#each moveTargets}}
+      <button type="button" data-move-to data-type="{{typeIndex}}" data-value="{{value}}" style="--minion-bang-dot-color: {{color}}"><span class="minion-bang-bands-dot-swatch"></span>{{label}}</button>
       {{/each}}
     </div>
     <p class="minion-bang-bands-status" data-status="{{index}}"></p>
@@ -82,7 +98,8 @@
   {{/if}}
   <p class="minion-bang-bands-global" data-global-status></p>
   <footer class="minion-bang-bands-footer">
-    <button type="button" data-action="apply" data-apply><i class="fa-solid fa-check"></i> {{labels.apply}}</button>
+    <span class="minion-bang-bands-help">{{labels.help}}</span>
     <button type="button" data-action="close"><i class="fa-solid fa-xmark"></i> {{labels.close}}</button>
+    <button type="button" class="minion-bang-primary" data-action="apply" data-apply><i class="fa-solid fa-check"></i> {{labels.apply}}</button>
   </footer>
 </div>

@@ -354,6 +354,8 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  gap: 0.4rem;
+  outline: none;
 }
 
 .minion-bang-bands-panel {
@@ -361,8 +363,275 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  gap: 0.4rem;
 }
 
+.minion-bang-bands-panel[hidden] {
+  display: none !important;
+}
+
+.minion-bang-bands-header,
+.minion-bang-bands-status,
+.minion-bang-bands-global {
+  margin: 0;
+}
+
+.minion-bang-bands-plan,
+.minion-bang-bands-help,
+.minion-bang-bands-single-hint {
+  color: var(--color-text-subtle, #899fad);
+  font-size: var(--font-size-13, 0.8125rem);
+}
+
+.minion-bang-bands-footer,
+.minion-bang-bands-tabs,
+.minion-bang-bands-list-head,
+.minion-bang-bands-selection,
+.minion-bang-bands-status,
+.minion-bang-bands-global {
+  flex: 0 0 auto;
+}
+
+/* The board: one column per band, then "Alone". Many bands scroll sideways. */
+.minion-bang-bands-board {
+  flex: 1 1 auto;
+  min-height: 12rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(170px, 1fr);
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.minion-bang-bands-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border, #302831);
+  border-top: 4px solid var(--minion-bang-band-color, #79849b);
+  border-radius: 6px;
+  background: rgb(48 40 49 / 0.35);
+}
+
+.theme-light .minion-bang-bands-column {
+  background: rgb(0 0 0 / 0.04);
+  border-color: #c9bfa9;
+  border-top-color: var(--minion-bang-band-color, #79849b);
+}
+
+.minion-bang-bands-column.minion-bang-drop {
+  outline: 2px dashed var(--color-warm-1, #ee9b3a);
+  outline-offset: -2px;
+}
+
+.minion-bang-bands-column-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.minion-bang-bands-color {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.minion-bang-bands-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: bold;
+}
+
+.minion-bang-bands-single-title {
+  flex: 1 1 auto;
+  font-weight: bold;
+}
+
+.minion-bang-bands-key {
+  flex: 0 0 auto;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #0b0a13;
+  background: var(--minion-bang-band-color, #79849b);
+}
+
+.minion-bang-bands-slots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.minion-bang-bands-slot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--minion-bang-band-color, #79849b);
+  box-sizing: border-box;
+}
+
+.minion-bang-bands-slot.filled {
+  background: var(--minion-bang-band-color, #79849b);
+}
+
+.minion-bang-bands-count {
+  margin-left: auto;
+  font-size: var(--font-size-13, 0.8125rem);
+  color: var(--color-text-subtle, #899fad);
+}
+
+.minion-bang-bands-settings summary {
+  cursor: pointer;
+  font-size: var(--font-size-13, 0.8125rem);
+  color: var(--color-text-subtle, #899fad);
+}
+
+.minion-bang-bands-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 0.3rem;
+  font-size: var(--font-size-12, 0.75rem);
+}
+
+.minion-bang-bands-settings select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.minion-bang-bands-cards {
+  flex: 1 1 auto;
+  min-height: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.minion-bang-bands-card {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--color-border, #302831);
+  border-radius: 6px;
+  background: rgb(11 10 19 / 0.5);
+  cursor: grab;
+}
+
+.theme-light .minion-bang-bands-card {
+  background: #f5efe3;
+  border-color: #d9cfbb;
+}
+
+.minion-bang-bands-card.minion-bang-selected {
+  border-color: var(--color-warm-1, #ee9b3a);
+  background: rgb(238 155 58 / 0.18);
+}
+
+.minion-bang-bands-card img {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  border: 2px solid var(--minion-bang-band-color, #79849b);
+  border-radius: 50%;
+}
+
+.minion-bang-bands-member-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-13, 0.8125rem);
+}
+
+.minion-bang-bands-crown {
+  color: var(--color-warm-1, #ee9b3a);
+}
+
+.minion-bang-bands-move {
+  display: none;
+  gap: 2px;
+}
+
+.minion-bang-bands-card:hover .minion-bang-bands-move,
+.minion-bang-bands-card:focus-within .minion-bang-bands-move {
+  display: flex;
+}
+
+.minion-bang-bands-dot {
+  display: flex;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--minion-bang-dot-color, #79849b);
+  cursor: pointer;
+}
+
+.minion-bang-bands-dot input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.minion-bang-bands-dot:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--color-text-primary, #dee9ed);
+}
+
+.minion-bang-bands-dot:has(input:focus-visible) {
+  outline: 2px solid var(--color-warm-1, #ee9b3a);
+}
+
+.minion-bang-bands-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--color-warm-1, #ee9b3a);
+  border-radius: 6px;
+  background: rgb(238 155 58 / 0.1);
+}
+
+.minion-bang-bands-selection[hidden] {
+  display: none !important;
+}
+
+.minion-bang-bands-selection [data-selection-count] {
+  flex: 1 1 auto;
+  font-weight: bold;
+}
+
+.minion-bang-bands-selection button {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.minion-bang-bands-dot-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--minion-bang-dot-color, #79849b);
+}
+
+/* The tab of the bands already in the combat keeps its table layout. */
 .minion-bang-bands-list {
   flex: 0 1 auto;
   max-height: 30vh;
@@ -380,26 +649,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.minion-bang-bands-header,
-.minion-bang-bands-plan,
-.minion-bang-bands-status,
-.minion-bang-bands-global {
-  margin: 0.2rem 0;
-}
-
-.minion-bang-bands-footer,
-.minion-bang-bands-tabs,
-.minion-bang-bands-list-head,
-.minion-bang-bands-head,
-.minion-bang-bands-status,
-.minion-bang-bands-global {
-  flex: 0 0 auto;
-}
-
-.minion-bang-bands-panel[hidden] {
-  display: none !important;
 }
 
 .minion-bang-bands-band {
@@ -425,58 +674,26 @@
   overflow: hidden;
 }
 
-.minion-bang-bands-columns {
-  display: grid;
-  grid-template-columns: 2fr repeat(var(--minion-bang-columns), 1fr);
-  align-items: center;
-}
-
-.minion-bang-bands-head {
-  margin-top: 0.5rem;
-  font-weight: bold;
-  text-align: center;
-  overflow: hidden;
-  scrollbar-gutter: stable;
-  border-bottom: 1px solid var(--color-light-5, #888);
-}
-
-.minion-bang-bands-body {
-  flex: 1 1 auto;
-  min-height: 5rem;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-
-.minion-bang-bands-cell {
-  text-align: center;
-}
-
-.minion-bang-bands-member {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 0.1rem 0;
-}
-
-.minion-bang-bands-member img {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  border: none;
-}
-
-.minion-bang-bands-member-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .minion-bang-bands-footer {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+}
+
+.minion-bang-bands-footer .minion-bang-bands-help {
+  flex: 1 1 auto;
+}
+
+.minion-bang-bands-footer button {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.minion-bang-bands-footer .minion-bang-primary {
+  background: var(--color-warm-1, #ee9b3a);
+  border-color: var(--color-warm-1, #ee9b3a);
+  color: #0b0a13;
+  font-weight: bold;
 }
 
 .minion-bang-bad {

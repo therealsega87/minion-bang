@@ -175,7 +175,13 @@
       "ExistingHeader": "Bands already in the combat. The color can always be changed. The initiative mode and the captain can only be changed before the band rolls initiative.",
       "ExistingLocked": "This band has already rolled initiative: the mode and the captain can no longer be changed.",
       "ExistingApplied": "Bands updated: {count}.",
-      "ExistingFailed": "Minion!: the existing bands could not be updated. See the console for details."
+      "ExistingFailed": "Minion!: the existing bands could not be updated. See the console for details.",
+      "Settings": "Initiative and captain",
+      "MoveTo": "Move to",
+      "KeyHint": "Select minions and press this key to move them here",
+      "SingleHint": "Minions here act on their own turn.",
+      "Help": "Drag a minion to another column, or click minions and choose where they go. Keys 1–9 and 0 move the selected ones.",
+      "Selected": "{count} selected:"
     }
   }
 }
