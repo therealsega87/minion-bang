@@ -80,6 +80,8 @@ jobs:
         run: node tests/group-walk.test.mjs
       - name: Stat block key
         run: node tests/minion-flags.test.mjs
+      - name: Overkill panel
+        run: node tests/overkill-view.test.mjs
       - name: Band turns
         run: node tests/band-turns.test.mjs
       - name: Turn synchronisation

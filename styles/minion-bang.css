@@ -1,59 +1,176 @@
+/* Minion! 2.0 panels: solid by default, the opacity comes from a client setting. */
+.application.minion-bang-panel {
+  --background: rgb(11 10 19 / var(--minion-bang-panel-opacity, 1));
+}
+
+.theme-light .application.minion-bang-panel,
+.application.minion-bang-panel.theme-light {
+  --background: rgb(235 227 210 / var(--minion-bang-panel-opacity, 1));
+}
+
+/* Overkill panel */
 .minion-bang-overkill-dialog {
-  max-width: 380px;
-  max-height: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 70vh;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-.minion-bang-overkill-dialog .minion-bang-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75em;
-  margin-bottom: 0.5em;
+.minion-bang-overkill-dialog p {
+  margin: 0;
 }
 
-.minion-bang-overkill-dialog .minion-bang-portrait {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--color-border-dark-tertiary, #444);
+.minion-bang-overkill-dialog .minion-bang-ok-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.minion-bang-overkill-dialog .minion-bang-ok-count {
   flex: 0 0 auto;
+  font-size: 1.9rem;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--color-warm-1, #ee9b3a);
+}
+
+.theme-light .minion-bang-overkill-dialog .minion-bang-ok-count {
+  color: #a85a12;
+}
+
+.minion-bang-overkill-dialog .minion-bang-ok-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.minion-bang-overkill-dialog .minion-bang-ok-damage,
+.minion-bang-overkill-dialog .minion-bang-ok-bar-legend,
+.minion-bang-overkill-dialog .minion-bang-distance {
+  color: var(--color-text-subtle, #899fad);
+  font-size: var(--font-size-13, 0.8125rem);
+}
+
+.minion-bang-overkill-dialog .minion-bang-ok-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.minion-bang-overkill-dialog .minion-bang-ok-bar-target {
+  background: var(--color-warm-2, #c9593f);
+}
+
+.minion-bang-overkill-dialog .minion-bang-ok-bar-overkill {
+  background: var(--color-warm-1, #ee9b3a);
+}
+
+.minion-bang-overkill-dialog .minion-bang-ok-bar-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: -0.35rem;
+}
+
+.minion-bang-overkill-dialog .minion-bang-opportunity {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-13, 0.8125rem);
+  color: var(--color-text-subtle, #899fad);
+}
+
+.minion-bang-overkill-dialog .minion-bang-limit {
+  font-weight: bold;
 }
 
 .minion-bang-overkill-dialog .minion-bang-candidate-list {
   list-style: none;
-  margin: 0.5em 0;
+  margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .minion-bang-overkill-dialog .minion-bang-candidate-list li {
-  padding: 0.2em 0;
+  border: 1px solid var(--color-border, #302831);
+  border-radius: 6px;
+  background: rgb(48 40 49 / 0.35);
+}
+
+.theme-light .minion-bang-overkill-dialog .minion-bang-candidate-list li {
+  background: rgb(0 0 0 / 0.04);
+  border-color: #c9bfa9;
+}
+
+.minion-bang-overkill-dialog .minion-bang-candidate-list li:has(input:checked) {
+  border-color: var(--color-warm-1, #ee9b3a);
+  background: rgb(238 155 58 / 0.12);
+}
+
+.minion-bang-overkill-dialog .minion-bang-candidate-list li:hover {
+  background: rgb(238 155 58 / 0.24);
 }
 
 .minion-bang-overkill-dialog .minion-bang-candidate-list label {
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.6rem;
+  min-height: 40px;
+  padding: 0 0.5rem;
   cursor: pointer;
 }
 
+.minion-bang-overkill-dialog .minion-bang-number {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #0b0a13;
+  background: var(--color-light-3, #c2daea);
+}
+
+.minion-bang-overkill-dialog li:has(input:checked) .minion-bang-number {
+  background: var(--color-warm-1, #ee9b3a);
+}
+
 .minion-bang-overkill-dialog .minion-bang-thumb {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   object-fit: cover;
-  border-radius: 3px;
+  border-radius: 50%;
+  border: none;
   flex: 0 0 auto;
 }
 
 .minion-bang-overkill-dialog .minion-bang-name {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.minion-bang-overkill-dialog .minion-bang-bearing {
+  flex: 0 0 auto;
+  color: var(--color-text-subtle, #899fad);
 }
 
 .minion-bang-overkill-dialog .minion-bang-distance {
-  color: var(--color-text-dark-secondary, #888);
-  font-size: 0.9em;
   flex: 0 0 auto;
+  min-width: 3em;
+  text-align: right;
 }
 
 .minion-bang-overkill-dialog .minion-bang-shortfall {
@@ -62,29 +179,25 @@
 }
 
 .minion-bang-overkill-dialog .minion-bang-empty {
-  color: var(--color-text-dark-secondary, #888);
+  color: var(--color-text-subtle, #888);
   font-style: italic;
-}
-
-.minion-bang-toggle.active i {
-  color: #ff3b30;
-}
-
-.minion-bang-overkill-dialog .minion-bang-opportunity {
-  display: flex;
-  gap: 1em;
-  margin: 0.25em 0 0.5em;
-}
-
-.minion-bang-overkill-dialog .minion-bang-limit {
-  margin: 0.5em 0 0;
-  font-weight: bold;
 }
 
 .minion-bang-overkill-dialog .minion-bang-candidates.minion-bang-locked {
   opacity: 0.4;
   filter: grayscale(1);
   pointer-events: none;
+}
+
+.minion-bang-overkill-window .form-footer button[data-action="confirm"] {
+  background: var(--color-warm-1, #ee9b3a);
+  border-color: var(--color-warm-1, #ee9b3a);
+  color: #0b0a13;
+  font-weight: bold;
+}
+
+.minion-bang-toggle.active i {
+  color: #ff3b30;
 }
 
 .minion-bang-card {

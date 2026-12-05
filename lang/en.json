@@ -27,6 +27,10 @@
         "Name": "Maximum band size",
         "Label": "Edit the table",
         "Hint": "The maximum number of creatures in a band for each challenge rating. The default is the table of the rules. Changing it affects game balance. Applies to the whole world."
+      },
+      "Opacity": {
+        "Name": "Panel opacity",
+        "Hint": "How see-through the Minion! panels are: 1 is solid, lower values let the map show through."
       }
     },
     "Flag": {
@@ -40,15 +44,19 @@
     "Overkill": {
       "Title": "Minion! - Overkill",
       "Intro": "<strong>{attacker}</strong> hits <strong>{target}</strong> with <strong>{weapon}</strong> and deals enough damage to involve other minions.",
-      "OpportunityQuestion": "Was this an opportunity attack?",
-      "OpportunityNo": "No",
-      "OpportunityYes": "Yes (no overkill)",
       "NoCandidates": "No other minion in range: overkill only affects the target already hit.",
       "Limit": "You can select at most {max} minion(s). Selected: {selected}.",
       "Locked": "Opportunity attacks cause no overkill. Press Confirm to close.",
       "Shortfall": "The excess damage would be enough for {count} more minion(s), but there are no others in range.",
       "Confirm": "Confirm",
-      "Cancel": "Cancel"
+      "Cancel": "Cancel",
+      "Damage": "{weapon} · {damage} damage, {excess} overkill",
+      "BarTarget": "{hp} to the target",
+      "BarOverkill": "{excess} overkill: up to {count} × {hp} HP",
+      "OpportunityCheck": "This was an opportunity attack (no overkill)",
+      "ConfirmCount": "Drop {count}",
+      "Bearing": "Direction from the attacker",
+      "CountTitle": "Up to {count} more minion(s)"
     },
     "Waiting": {
       "Text": "Waiting for <strong>{player}</strong> to resolve <strong>{attacker}</strong>'s overkill.",

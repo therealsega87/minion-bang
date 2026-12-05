@@ -1,6 +1,7 @@
 import { resolveMinionTrait, toHpInstruction } from "../engine/minion-trait.js";
 import { computeOverkill, proposeOverkillTargets } from "../engine/overkill.js";
 import { filterMeleeCandidates, filterRangedLineCandidates } from "../engine/geometry.js";
+import { bearingDegrees } from "../engine/overkill-view.js";
 import { clampSelection } from "../engine/selection-limit.js";
 import { requestOverkillConfirmation } from "../net/socket.js";
 import { MODULE_ID, debugLog, warnLog, errorLog, escapeHtml } from "../log.js";
@@ -311,12 +312,14 @@ function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDoc
   const otherEligible = byProximityToHit
     .filter(e => !proposedIds.has(e.id))
     .sort((a, b) => a.distance - b.distance);
+  const attackerCenter = tokenCenter(attackerToken);
   const withNames = list => list.map(c => {
     const token = others.find(o => o.id === c.id);
     return {
       id: c.id,
       uuid: token?.document?.uuid ?? null,
       distance: c.distance,
+      bearing: token ? bearingDegrees(attackerCenter, tokenCenter(token)) : null,
       name: token?.name ?? token?.actor?.name ?? c.id,
       img: token?.document?.texture?.src ?? token?.actor?.img ?? DEFAULT_IMAGE
     };
@@ -342,6 +345,9 @@ function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDoc
     proposed: withNames(proposed),
     others: withNames(otherEligible),
     distanceUnits: units,
+    damage: effectiveDamage,
+    excess,
+    hpEach: hpMax,
     shortfall,
     maxSelectable: additionalCount,
     autoSelect: autoSelectEnabled()

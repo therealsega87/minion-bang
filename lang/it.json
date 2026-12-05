@@ -27,6 +27,10 @@
         "Name": "Dimensione massima delle bande",
         "Label": "Modifica la tabella",
         "Hint": "Il numero massimo di creature di una banda per ogni grado di sfida. Il valore predefinito è la tabella delle regole. Modificarlo influisce sul bilanciamento del gioco. Vale per tutto il mondo."
+      },
+      "Opacity": {
+        "Name": "Opacità dei pannelli",
+        "Hint": "Quanto sono trasparenti i pannelli di Minion!: 1 è pieno, valori più bassi lasciano vedere la mappa sotto."
       }
     },
     "Flag": {
@@ -40,15 +44,19 @@
     "Overkill": {
       "Title": "Minion! - Overkill",
       "Intro": "<strong>{attacker}</strong> colpisce <strong>{target}</strong> con <strong>{weapon}</strong> e infligge danni sufficienti a coinvolgere altri minion.",
-      "OpportunityQuestion": "Era un attacco di opportunità?",
-      "OpportunityNo": "No",
-      "OpportunityYes": "Sì (nessun overkill)",
       "NoCandidates": "Nessun altro minion a portata: l'overkill riguarda solo il bersaglio già colpito.",
       "Limit": "Puoi selezionare al massimo {max} minion. Selezionati: {selected}.",
       "Locked": "Gli attacchi di opportunità non causano overkill. Premi Conferma per chiudere.",
       "Shortfall": "I danni in eccesso basterebbero per altri {count} minion, ma non ce ne sono altri a portata.",
       "Confirm": "Conferma",
-      "Cancel": "Annulla"
+      "Cancel": "Annulla",
+      "Damage": "{weapon} · {damage} danni, {excess} in overkill",
+      "BarTarget": "{hp} al bersaglio",
+      "BarOverkill": "{excess} in overkill: fino a {count} da {hp} PF",
+      "OpportunityCheck": "Era un attacco di opportunità (niente overkill)",
+      "ConfirmCount": "Abbatti {count}",
+      "Bearing": "Direzione dall'attaccante",
+      "CountTitle": "Fino a {count} minion in più"
     },
     "Waiting": {
       "Text": "In attesa che <strong>{player}</strong> risolva l'overkill di <strong>{attacker}</strong>.",

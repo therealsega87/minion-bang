@@ -1,15 +1,25 @@
 <div class="minion-bang-overkill-dialog">
-  <div class="minion-bang-header">
-    <img class="minion-bang-portrait" src="{{hitTokenImg}}" alt="{{hitTokenName}}">
-    <p>{{{introHtml}}}</p>
+  <div class="minion-bang-ok-summary">
+    <span class="minion-bang-ok-count" title="{{countTitle}}">×{{maxSelectable}}</span>
+    <div class="minion-bang-ok-summary-text">
+      <p class="minion-bang-ok-intro">{{{introHtml}}}</p>
+      {{#if damageText}}<p class="minion-bang-ok-damage">{{damageText}}</p>{{/if}}
+    </div>
   </div>
 
+  {{#if bar.show}}
+  <div class="minion-bang-ok-bar" aria-hidden="true">
+    <span class="minion-bang-ok-bar-target" style="flex-grow: {{bar.target}}"></span>
+    <span class="minion-bang-ok-bar-overkill" style="flex-grow: {{bar.overkill}}"></span>
+  </div>
+  <p class="minion-bang-ok-bar-legend"><span>{{barTargetText}}</span><span>{{barOverkillText}}</span></p>
+  {{/if}}
+
   {{#if askOpportunityAttack}}
-  <fieldset class="minion-bang-opportunity">
-    <legend>{{localize "MINIONBANG.Overkill.OpportunityQuestion"}}</legend>
-    <label><input type="radio" name="minion-bang-opportunity" value="no" checked> {{localize "MINIONBANG.Overkill.OpportunityNo"}}</label>
-    <label><input type="radio" name="minion-bang-opportunity" value="yes"> {{localize "MINIONBANG.Overkill.OpportunityYes"}}</label>
-  </fieldset>
+  <label class="minion-bang-opportunity">
+    <input type="checkbox" name="minion-bang-opportunity" value="yes">
+    {{localize "MINIONBANG.Overkill.OpportunityCheck"}}
+  </label>
   {{/if}}
 
   {{#if candidates.length}}
@@ -17,11 +27,13 @@
   <div class="minion-bang-candidates">
   <ul class="minion-bang-candidate-list">
     {{#each candidates}}
-    <li>
+    <li data-candidate="{{this.id}}">
       <label>
         <input type="checkbox" name="minion-bang-target" value="{{this.id}}" {{#if this.checked}}checked{{/if}}>
+        <span class="minion-bang-number">{{this.number}}</span>
         <img class="minion-bang-thumb" src="{{this.img}}" alt="">
         <span class="minion-bang-name">{{this.name}}</span>
+        {{#if this.hasBearing}}<i class="fa-solid fa-arrow-up minion-bang-bearing" style="rotate: {{this.bearing}}deg" title="{{../bearingTitle}}"></i>{{/if}}
         <span class="minion-bang-distance">{{this.distanceLabel}}</span>
       </label>
     </li>

@@ -18,7 +18,25 @@ class MaximumsMenu extends foundry.applications.api.ApplicationV2 {
   }
 }
 
+export function applyPanelOpacity(value) {
+  const opacity = Number.isFinite(Number(value)) ? Math.min(1, Math.max(0.6, Number(value))) : 1;
+  globalThis.document?.documentElement?.style?.setProperty?.("--minion-bang-panel-opacity", String(opacity));
+  return opacity;
+}
+
 export function registerSettings() {
+  game.settings.register(MODULE_ID, "panelOpacity", {
+    name: "MINIONBANG.Settings.Opacity.Name",
+    hint: "MINIONBANG.Settings.Opacity.Hint",
+    scope: "client",
+    config: true,
+    type: Number,
+    range: { min: 0.6, max: 1, step: 0.05 },
+    default: 1,
+    onChange: value => applyPanelOpacity(value)
+  });
+  applyPanelOpacity(game.settings.get(MODULE_ID, "panelOpacity"));
+
   game.settings.register(MODULE_ID, "debugLogging", {
     name: "MINIONBANG.Settings.Debug.Name",
     hint: "MINIONBANG.Settings.Debug.Hint",
