@@ -316,54 +316,88 @@ Non è grafica: è logica delle regole. Ha senso dopo la grafica della 2.0, oppu
 versione a sé (es. 2.2). Il primo passo utile e piccolo: trasformare le regole di oggi in un **profilo interno**
 senza cambiare nulla per l'utente. Fatto quello, aggiungere le opzioni diventa lavoro incrementale.
 
-## Idea: danni applicati dalla scheda in chat, senza bersagli
+## Idea: danni senza un attacco riconosciuto ("workflow simulato")
 
 ### Da dove viene
-Discord, 5 dicembre 2026, utente **Blaze**. I suoi giocatori non usano bene i bersagli di Foundry: tirano
-l'attacco e i danni dalla scheda in chat, e poi è **il GM** che applica i danni dalla scheda (pulsante o clic
-destro "Applica danni") ai token selezionati. Ha chiesto se Minion! funziona così, senza che i giocatori
-selezionino un bersaglio. Risposta data: idea per una funzione futura.
+Discord, 5 dicembre 2026, utente **Blaze** (nel gruppo di Midi-QOL, quindi lo usa). I suoi giocatori non usano
+bene i bersagli di Foundry: tirano l'attacco e i danni dalla scheda in chat, e poi è **il GM** che applica i
+danni dalla scheda (pulsante o clic destro "Applica danni") ai token selezionati. Ha chiesto se Minion!
+funziona così. Il proprietario aggiunge che capita anche, più raramente, di applicare danni ai nemici senza
+passare da Midi-QOL, o di **modificare a mano i PF** di un minion.
 
 ### Cosa succede oggi (dal codice della 1.7.1, da verificare in Foundry)
 - Minion! sa *chi* ha attaccato e *con cosa* solo dal flusso di Midi-QOL: `damage-capture.js` legge
   `midi-qol.DamageRollComplete`, che elenca i **bersagli** dell'attacco. Se l'attacco non aveva bersagli, per
   quel token non c'è nessun attacco registrato.
-- Se i danni arrivano senza i dati di Midi-QOL (es. modifica a mano dei PF, o un'applicazione che non passa da
-  Midi), `applyMinionDamage` **ignora del tutto** il minion: prende i danni normali (messaggio di debug
-  "hit point change without Midi-QOL damage data").
-- Se i danni passano da Midi ma senza un attacco registrato per quel token, l'origine diventa "altro danno":
-  il minion cade solo se il danno raggiunge i suoi PF massimi, e **non c'è overkill** (non si sa chi ha
-  attaccato né da dove).
-- In pratica, per il tavolo di Blaze: un colpo di spada da 5 danni su un minion da 7 PF **non** lo fa cadere,
-  mentre per *Flee, Mortals!* dovrebbe.
+- Danni senza i dati di Midi-QOL (applicazione di dnd5e, modifica a mano dei PF): `applyMinionDamage`
+  **ignora del tutto** il minion, che prende i danni normali ("hit point change without Midi-QOL damage data").
+- Danni da Midi-QOL ma senza un attacco registrato per quel token: l'origine diventa "altro danno", il minion
+  cade solo se il danno raggiunge i suoi PF massimi e **non c'è overkill**.
+- Per il tavolo di Blaze: un colpo di spada da 5 danni su un minion da 7 PF **non** lo fa cadere, mentre per
+  *Flee, Mortals!* dovrebbe.
 
-### Cosa vorremmo
-1. **La regola del minion vale anche così**: se i danni applicati vengono da un messaggio in chat di un attacco
-   (tiro per colpire o tiro salvezza), Minion! legge l'attacco **dal messaggio** e non dai bersagli.
-   L'attaccante è chi ha "parlato" nel messaggio (speaker / attore del messaggio).
-2. **L'overkill passa al giocatore giusto**: quando il GM applica i danni, la finestra dell'overkill si apre
-   al giocatore proprietario dell'attaccante (come oggi), così il GM applica e il giocatore sceglie chi cade.
-   Il GM può sempre scegliere al suo posto.
-3. Un **comando manuale** di riserva: dal menu del token o dalla scheda in chat, "Tratta come colpo di minion"
-   (fa cadere il minion e apre l'overkill), per i casi in cui l'attacco non si riesce a ricostruire.
+### L'idea
+Il cuore del modulo non dipende da Midi-QOL: Midi-QOL serve solo a **raccogliere** tre cose (chi ha colpito,
+con che tipo di colpo, quanti danni). Se mancano, Minion! le **chiede al GM** con una finestra, costruisce gli
+stessi dati "a mano" e li fa passare per il percorso di sempre (regola del minion, overkill, finestra al
+giocatore, annulla). È un **workflow simulato** che parte dal punto dei danni.
 
-### Domande aperte
-- **Blaze usa Midi-QOL?** Oggi Midi-QOL è obbligatorio. Chi applica i danni a mano dalla scheda spesso gioca
-  con dnd5e "puro". Se la risposta è no, la vera richiesta è **funzionare senza Midi-QOL**, leggendo i messaggi
-  di dnd5e: lavoro più grande, ma apre il modulo a molti più tavoli. Va chiesto prima di progettare.
-- Come si riconosce che un'applicazione di danni viene da *quel* messaggio? dnd5e 6.x passa informazioni
-  sull'origine all'applicazione dei danni: va verificato cosa arriva in `dnd5e.preApplyDamage`.
-- Geometria dell'overkill: serve il token dell'attaccante sulla scena. Se il messaggio ha solo l'attore (nessun
-  token), niente overkill automatico o si chiede quale token.
-- Un colpo applicato due volte (doppio clic del GM): non deve far cadere due volte né aprire due finestre.
+### Quando si apre la finestra
+Solo se il token che perde PF è un **minion** (un PG o un nemico normale: non succede nulla) e i PF
+**scendono** (cure e annullamenti non contano). Tre casi:
+1. danni applicati senza Midi-QOL (applicazione di dnd5e dalla scheda in chat, HUD del token);
+2. danni passati da Midi-QOL ma senza un attacco registrato per quel token (il caso di Blaze);
+3. **modifica a mano dei PF** del minion (scheda, HUD).
+
+### La finestra (al GM)
+- **Chi ha colpito**: i token dei personaggi nello scontro, con preselezionato quello di cui è il turno.
+- **Che colpo era**: attacco con arma / attacco con incantesimo / tiro salvezza fallito / tiro salvezza
+  superato / altro. Default sensato (attacco con arma).
+- **Danni**: già compilati con la differenza di PF.
+- **Annulla**: applica la modifica così com'è, come oggi (una correzione dei PF che non è un colpo).
+- Con la conferma: il minion cade secondo le regole e, se è un attacco con arma, l'overkill si apre al
+  giocatore scelto (il GM può sempre scegliere al suo posto, come oggi).
+
+### Come farla (note tecniche)
+- **Due punti di ingresso**: `dnd5e.preApplyDamage` (casi 1 e 2) e `preUpdateActor` sulla diminuzione di
+  `system.attributes.hp.value` (caso 3). Va verificato quali modifiche passano da dove: in dnd5e anche il
+  campo PF dell'HUD del token potrebbe passare da `applyDamage`.
+- **Il blocco non può aspettare la finestra**: gli hook devono rispondere subito. Si **blocca** la modifica
+  (`return false`), si apre la finestra, poi si applica il risultato con un aggiornamento separato marcato da
+  un'opzione di Minion! (per non riaprire la finestra su sé stesso). Se il GM annulla o chiude, si riapplica
+  la modifica originale, sempre marcata.
+- **Più minion insieme** (es. *palla di fuoco* dalla scheda su 5 token): dnd5e li applica uno per volta.
+  Raccogliere le applicazioni arrivate insieme (stesso momento / stesso messaggio) e aprire **una** finestra
+  per tutto il gruppo, con l'elenco dei minion colpiti.
+- I dati costruiti devono avere la stessa forma di quelli di `damage-capture.js` (`damage`, `attack` con
+  `attackerTokenUuid`, `hasAttackRoll`, `hasSavingThrow`, `actionType`…), così il resto del codice non cambia.
+- Overkill: serve il token dell'attaccante sulla scena; scegliendo tra i token dello scontro c'è per forza.
+  Per la portata serve anche l'arma: senza, si usa la portata in mischia standard o si chiede l'arma.
+- Un colpo applicato due volte (doppio clic) non deve far cadere due volte né aprire due finestre.
+
+### Fasi
+1. **Finestra semplice** (funziona sempre): chi, che colpo, danni, Annulla.
+2. **Proposta automatica**: Minion! precompila dall'ultimo messaggio d'attacco in chat (chi l'ha tirato,
+   arma o incantesimo, quale arma) e il GM conferma soltanto.
+
+### Impostazioni
+- On/off della finestra (mondo).
+- Su quali casi: solo danni dalla scheda / anche modifiche a mano dei PF.
+- Solo in combattimento o sempre (predefinito: solo in combattimento, per non disturbare fuori dagli scontri).
+
+### Rischi
+- **Fastidio**: se si apre troppo spesso la disattivano tutti. Per questo: solo minion, solo PF che scendono,
+  Annulla sempre a portata, impostazioni per i casi.
+- Altri moduli che modificano i PF (rigenerazione, danni continui automatici) aprirebbero la finestra:
+  riconoscerli dove possibile, altrimenti "Annulla" e l'impostazione.
 
 ### Legame con le "regole libere"
-Diventa una voce delle regole: **"Da dove leggere l'attacco"**: solo bersagli (oggi) / anche dalla scheda in
-chat / chiedi al GM.
+Diventa una voce delle regole: **"Danni senza attacco riconosciuto"**: ignora (oggi) / chiedi al GM /
+tratta come "altro danno".
 
 ### Quando farla
-Prima delle regole libere: è un problema reale di un utente, ed è più piccola. Ha senso subito dopo la grafica
-della 2.0 (o dentro la 2.0 se la verifica su dnd5e 6.x mostra che i dati ci sono già).
+Prima delle regole libere: è un problema reale di un utente, riusa tutto il motore ed è più piccola.
+Subito dopo la grafica della 2.0.
 
 ## Idee scartate o rimandate
 - **Pannelli traslucidi / effetto vetro** come predefinito: poco leggibili, soprattutto sul tema chiaro.
