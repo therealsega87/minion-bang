@@ -2,14 +2,24 @@
 
 ## 1.7.0
 
-Minion! for dnd5e 6.1. It installs on Foundry 14.367 or later with dnd5e 6.1.x and Midi-QOL 14.7.2 or later. On dnd5e 5.3 keep 1.6.1.
+Minion! for dnd5e 6.1. Requires Foundry 14.367 or later, dnd5e 6.1.x and Midi-QOL 14.7.2 or later.
 
-- Runs on dnd5e 6.1.2, Midi-QOL 14.7.2 and Foundry 14.371. Midi-QOL 14.7.2 is required because earlier 14.7 releases marked every identical unlinked creature as defeated when one of them dropped to 0 hit points, which is exactly how minions are placed.
-- Fix: minions are matched to their stat block through the actor the tokens were made from, not through the token's name. Tokens renamed by hand or numbered by Foundry ("Goblin (2)") were each treated as a different stat block, so the overkill found no other minions to drop and the bands were never formed. Minions that come from a compendium, such as those of *Flee, Mortals!*, were not affected.
-- Fix: a band made automatically is named after the stat block ("Goblin"), not after its first token.
-- Damage that doesn't come from an attack no longer writes a warning to the console about the missing attack: there is simply no overkill.
-- Ready for Midi-QOL 14.8, which hands out TokenDocuments instead of canvas tokens. Minion! reads both and no longer triggers Midi-QOL's deprecation warning.
-- From 1.7.0-dev.1: in the average, highest, lowest and median modes every band member rolls its own initiative again.
+> [!IMPORTANT]
+> **Still on dnd5e 5.3?** Keep [Minion! 1.6.1](https://github.com/therealsega87/minion-bang/releases/tag/v1.6.1): 1.7 won't run there.
+> **Moving your world to dnd5e 6?** Back it up first: the migration can't be undone.
+> After updating, everyone at the table reloads with **Ctrl+F5**.
+
+### What's new since 1.6.1
+
+- **dnd5e 6.1 support.** Tested on Foundry 14.371, dnd5e 6.1.2 and Midi-QOL 14.7.2. Midi-QOL 14.7.2 is required: earlier 14.7 releases marked every identical unlinked creature as defeated when one of them dropped to 0 HP, which is exactly how minions are placed.
+- **Fix: renamed tokens.** Minions are now matched to their stat block through the actor they were made from, not the token's name. Tokens renamed by hand or numbered by Foundry ("Goblin (2)") were treated as different creatures, so overkill found no other minions to drop and bands never formed. Minions from a compendium, such as those of *Flee, Mortals!*, were not affected.
+- **Fix: band names.** A band made automatically is named after the stat block ("Goblin"), not after its first token.
+- **Fix: initiative modes.** In the average, highest, lowest and median modes every band member rolls its own initiative again; dnd5e 6 rolled once and copied that roll to everyone. Captain mode was not affected.
+- **Quieter console.** Damage that doesn't come from an attack no longer logs a warning about the missing attack: there is simply no overkill.
+- **Ready for Midi-QOL 14.8**, which hands out TokenDocuments instead of canvas tokens. Minion! reads both and no longer triggers Midi-QOL's deprecation warning.
+
+### Known
+
 - Combat Stats hasn't been tested on dnd5e 6 yet.
 
 ## 1.7.0-dev.1
