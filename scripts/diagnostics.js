@@ -1,6 +1,10 @@
 import { runEngineSelfTests } from "./engine/self-test.js";
 import { getRecentLogs, MODULE_ID, MODULE_TITLE } from "./log.js";
+import { describeVersions } from "./version-gate.js";
 import { describeGroupsStatus, SCI_MODULE_ID } from "./groups-status.js";
+import { describeGroupSavesStatus } from "./adapters/group-saves.js";
+import { describeRules } from "./minion-rules-setting.js";
+import { currentUnattributedOptions } from "./unattributed-setting.js";
 import { maximumsTableIsCustom } from "./maximums-setting.js";
 
 const MCDM_MODULE_ID = "mcdm-flee-mortals-where-evil-lives";
@@ -8,21 +12,25 @@ const MCDM_MODULE_ID = "mcdm-flee-mortals-where-evil-lives";
 function gatherVersions() {
   return {
     "Minion! version": game.modules.get(MODULE_ID)?.version ?? "unknown",
+    "Version check": describeVersions(),
     "Foundry VTT version": game.version,
     "Game system": `${game.system.id} ${game.system.version}`,
     "Midi-QOL active": game.modules.get("midi-qol")?.active ?? false,
     "Midi-QOL version": game.modules.get("midi-qol")?.version ?? "n/a",
     "socketlib active": game.modules.get("socketlib")?.active ?? false,
     "socketlib version": game.modules.get("socketlib")?.version ?? "n/a",
+    "DAE version": game.modules.get("dae")?.version ?? "n/a",
+    "libWrapper version": game.modules.get("lib-wrapper")?.version ?? "n/a",
     "Flee, Mortals! module active": game.modules.get(MCDM_MODULE_ID)?.active ?? false,
     "Squad Combat Initiative active": game.modules.get(SCI_MODULE_ID)?.active ?? false,
-    "Shared turns and bands status": describeGroupsStatus()
+    "Shared turns and bands status": describeGroupsStatus(),
+    "Group saving throws status": describeGroupSavesStatus()
   };
 }
 
 function gatherSettings() {
   const settings = {};
-  const entries = [["Debug logging", "debugLogging"], ["Preselect the proposed minions", "autoSelectProposal"], ["Shared turns and bands", "groupsEnabled"], ["Group initiative mode", "groupInitiativeMode"]];
+  const entries = [["Debug logging", "debugLogging"], ["Preselect the proposed minions", "autoSelectProposal"], ["Shared turns and bands", "groupsEnabled"], ["Group initiative mode", "groupInitiativeMode"], ["Group saving throws", "groupSavesMode"]];
   for (const [label, key] of entries) {
     try {
       settings[label] = game.settings.get(MODULE_ID, key);
@@ -35,6 +43,8 @@ function gatherSettings() {
   } catch {
     settings["Maximum band table"] = "unavailable";
   }
+  settings["Minion rules"] = describeRules();
+  settings["Damage without an attack"] = JSON.stringify(currentUnattributedOptions());
   return settings;
 }
 

@@ -1,7 +1,10 @@
-import { resolveMinionTrait, toHpInstruction } from "./minion-trait.js";
+import { PROFILES, resolveHit } from "./minion-rules.js";
 import { computeOverkill, proposeOverkillTargets } from "./overkill.js";
 import { filterMeleeCandidates, filterRangedLineCandidates } from "./geometry.js";
 import { applySelectionChange, clampSelection } from "./selection-limit.js";
+
+const hit = (origin, effectiveDamage, hpMax, rules = PROFILES.fleeMortals, hitsTaken = 0) =>
+  resolveHit({ rules, origin, effectiveDamage, hpMax, hitsTaken }).action;
 
 function deepEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
@@ -21,44 +24,38 @@ export function runEngineSelfTests() {
 
   check(
     "attackHit with 1 damage kills the minion",
-    () => resolveMinionTrait({ origin: "attackHit", effectiveDamage: 1, hpMax: 6 }).dies,
-    true
+    () => hit("attackHit", 1, 6),
+    "falls"
   );
 
   check(
     "failedSave with 2 damage on hpMax 8 kills the minion",
-    () => resolveMinionTrait({ origin: "failedSave", effectiveDamage: 2, hpMax: 8 }).dies,
-    true
+    () => hit("failedSave", 2, 8),
+    "falls"
   );
 
   check(
     "otherEffect, 5 damage on hpMax 6, minion survives",
-    () => resolveMinionTrait({ origin: "otherEffect", effectiveDamage: 5, hpMax: 6 }).dies,
-    false
+    () => hit("otherEffect", 5, 6),
+    "unharmed"
   );
 
   check(
     "otherEffect, 6 damage on hpMax 6 (threshold), minion dies",
-    () => resolveMinionTrait({ origin: "otherEffect", effectiveDamage: 6, hpMax: 6 }).dies,
-    true
+    () => hit("otherEffect", 6, 6),
+    "falls"
   );
 
   check(
     "attackHit with 0 effective damage (total immunity), minion survives",
-    () => resolveMinionTrait({ origin: "attackHit", effectiveDamage: 0, hpMax: 6 }).dies,
-    false
+    () => hit("attackHit", 0, 6),
+    "unharmed"
   );
 
   check(
-    "dies -> instruction to write 0/0",
-    () => toHpInstruction(resolveMinionTrait({ origin: "attackHit", effectiveDamage: 5, hpMax: 6 })),
-    { cancel: false, hpValue: 0, hpTemp: 0 }
-  );
-
-  check(
-    "survives -> instruction to cancel the update",
-    () => toHpInstruction(resolveMinionTrait({ origin: "otherEffect", effectiveDamage: 3, hpMax: 6 })),
-    { cancel: true }
+    "sturdy minions: the first hit is taken, the second drops it",
+    () => [hit("attackHit", 5, 6, PROFILES.sturdy), hit("attackHit", 5, 6, PROFILES.sturdy, 1)],
+    ["hit", "falls"]
   );
 
   check(

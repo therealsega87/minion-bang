@@ -1,3 +1,5 @@
+import { currentRules } from "../minion-rules-setting.js";
+
 const NON_DAMAGE_TYPES = new Set(["healing", "temphp"]);
 const PASSES = ["default", "other", "bonus"];
 
@@ -45,10 +47,19 @@ function buildAttackDetails(workflow) {
   };
 }
 
-function sumDamage(damages) {
-  return (damages ?? [])
-    .filter(d => !NON_DAMAGE_TYPES.has(d.type))
-    .reduce((total, d) => total + (Number(d.value) || 0), 0);
+// The damage as rolled, before resistances: Midi-QOL works on the same list from here to its last step.
+const rolledValues = new WeakMap();
+
+// The damage that counts for the minion rules. Rules that ignore resistances and immunities take it as rolled,
+// with only the saving throw applied.
+function sumDamage(damages, options, rules) {
+  const rolled = rules.traitsFirst ? null : rolledValues.get(damages);
+  const saveMultiplier = options?.midi?.saved ? Number(options.midi.saveMultiplier ?? 1) : 1;
+  return (damages ?? []).reduce((total, damage, index) => {
+    if (NON_DAMAGE_TYPES.has(damage.type) || rules.excludedTypes.includes(damage.type)) return total;
+    const value = rolled ? rolled[index] * saveMultiplier : damage.value;
+    return total + (Number(value) || 0);
+  }, 0);
 }
 
 function sumOfType(damages, type) {
@@ -70,6 +81,10 @@ export function registerDamageCapture() {
     }
   });
 
+  Hooks.on("midi-qol.dnd5ePreCalculateDamage", (actor, damages) => {
+    if (Array.isArray(damages)) rolledValues.set(damages, damages.map(damage => damage.value));
+  });
+
   Hooks.on("midi-qol.dnd5eCalculateDamage", (actor, damages, options) => {
     const uuid = options?.midi?.targetUuid;
     if (!uuid) return;
@@ -89,7 +104,7 @@ export function registerDamageCapture() {
       passesByTarget.set(uuid, entry);
     }
 
-    entry.payload.damage[PASSES[entry.pass]] = sumDamage(damages);
+    entry.payload.damage[PASSES[entry.pass]] = sumDamage(damages, options, currentRules());
     entry.payload.healing += sumOfType(damages, "healing");
     entry.payload.tempHp += sumOfType(damages, "temphp");
     entry.pass += 1;

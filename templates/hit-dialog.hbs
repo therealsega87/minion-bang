@@ -1,0 +1,37 @@
+<div class="minion-bang-form minion-bang-hit-dialog">
+  <p>{{localize "MINIONBANG.Unattributed.Intro"}}{{#if itemName}} <strong>{{itemName}}</strong>{{/if}}</p>
+  <label class="minion-bang-field">
+    <span>{{localize "MINIONBANG.Unattributed.Attacker"}}</span>
+    <select data-hit-attacker>
+      <option value="" {{#if noAttacker}}selected{{/if}}>{{localize "MINIONBANG.Unattributed.NoAttacker"}}</option>
+      {{#each attackers}}
+      <option value="{{tokenUuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+      {{/each}}
+    </select>
+  </label>
+  {{#if several}}
+  <label class="minion-bang-field">
+    <span>{{localize "MINIONBANG.Unattributed.All"}}</span>
+    <select data-hit-all>
+      {{#if mixedKinds}}<option value="" selected>-</option>{{/if}}
+      {{#each allKinds}}
+      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+  </label>
+  {{/if}}
+  <ul class="minion-bang-hit-rows">
+    {{#each rows}}
+    <li>
+      <img class="minion-bang-thumb" src="{{img}}" alt="">
+      <span class="minion-bang-name">{{name}}</span>
+      <input type="number" data-hit-damage min="0" step="1" value="{{damage}}" aria-label="{{localize "MINIONBANG.Unattributed.Damage"}}">
+      <select data-hit-kind aria-label="{{localize "MINIONBANG.Unattributed.KindLabel"}}">
+        {{#each kinds}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+      </select>
+    </li>
+    {{/each}}
+  </ul>
+</div>

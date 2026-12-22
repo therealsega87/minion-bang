@@ -3,7 +3,7 @@
   <a href="https://github.com/therealsega87/minion-bang/releases/latest"><img alt="Downloads of the latest version" src="https://img.shields.io/github/downloads/therealsega87/minion-bang/latest/module.zip?style=flat-square&label=latest%20version"></a>
   <a href="https://forge-vtt.com/bazaar"><img alt="Forge installs" src="https://img.shields.io/badge/dynamic/json?label=Forge%20installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fminion-bang&style=flat-square&colorB=4aa94a"></a>
   <a href="https://github.com/therealsega87/minion-bang/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/therealsega87/minion-bang?style=flat-square&label=release"></a>
-  <img alt="Foundry VTT 14" src="https://img.shields.io/badge/Foundry%20VTT-14-orange?style=flat-square">
+  <img alt="Foundry VTT 13 and 14" src="https://img.shields.io/badge/Foundry%20VTT-13%20%7C%2014-orange?style=flat-square">
   <img alt="D&D 5e" src="https://img.shields.io/badge/D%26D-5e-red?style=flat-square">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
   <br>
@@ -15,7 +15,7 @@
 # 💀 Minion!
 
 > [!NOTE]
-> **Minion! 1.7 is for dnd5e 6.1.** On dnd5e 5.3 keep [Minion! 1.6.1](https://github.com/therealsega87/minion-bang/releases/tag/v1.6.1) and don't update it: 1.7 won't run there. Back up your world before you move it to dnd5e 6: it can't be undone.
+> **One Minion! for dnd5e 5.3 and 6.1**, on Foundry 13 and 14. Each needs its own Midi-QOL and DAE: see the [requirements](#-requirements). Back up your world before you move it to dnd5e 6: it can't be undone.
 
 > Minions should die like minions. Minion! drops them on the first hit, lets a big swing carry on through the crowd, and turns a horde of thirty goblins into a handful of turns.
 
@@ -54,13 +54,21 @@ Minion! brings the minion rules of MCDM's *Flee, Mortals!* to Foundry VTT for D&
 - Opportunity attacks never cause overkill: when an attack comes outside the attacker's turn, the dialog asks.
 - While the player decides, the GM can wait, decide for them or cancel. Every overkill ends with a message in the chat.
 - Undo the attack from Midi-QOL's damage card, and every minion it took down stands up again.
+- Forgot to target? Apply the damage from the chat card: Minion! asks the GM who hit, then goes on as usual.
+
+### 🎛️ Your own rules (optional)
+
+- The rules of *Flee, Mortals!* are the default. The **Minion rules** window has two more profiles, and every rule can be changed.
+- Make minions take two hits, let spell attacks cause overkill, keep the overkill inside the band, or let Minion! pick the targets.
+- With more than one hit, the token shows how many the minion has taken.
 
 ### 👥 Shared turns and bands (optional)
 
 - Minions of the same kind share one initiative and one turn, split into bands of up to 5, 8 or 10 by challenge rating.
 - Drop eleven goblins on the map, click **Groups and bands**, and Minion! proposes two bands of five and one goblin alone. Rename them, recolor them, pick a captain, and one click adds them all to the combat.
 - Each band takes one place in the initiative order. Pass the turn, and Minion! moves it through every member, then on to the next creature.
-- Every player sees each band's color on the map.
+- One saving throw can count for up to five minions of a band, or for the whole band (off by default).
+- Every player sees each band's color on the map, and how many of its minions still stand in the combat tracker.
 - Even with no setup, minions of the same kind that join a combat before anyone rolls initiative are grouped on their own.
 
 ## 🤝 Better together: Combat Stats
@@ -97,12 +105,18 @@ The [first fight walkthrough](https://therealsega87.github.io/minion-bang/gettin
 
 ## 🧩 Requirements
 
-| Package | Version |
-|---|---|
-| Foundry VTT | 14.367 or later |
-| dnd5e | 6.1.x |
-| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 14.7.2 or later. If Foundry's package browser doesn't offer it, install it from the manifest link on the Midi-QOL page. |
-| [socketlib](https://foundryvtt.com/packages/socketlib) | any version for your Foundry |
+| | Foundry 13 | Foundry 14, dnd5e 5.3 | Foundry 14, dnd5e 6.1 |
+|---|---|---|---|
+| Foundry VTT | 13.351 or later | 14.368 or later | 14.367 or later |
+| dnd5e | 5.3.3 | 5.3.3 | 6.1.x |
+| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 13.0.74 or later | 14.0.21 or later | 14.7.2 or later |
+| [DAE](https://foundryvtt.com/packages/dae) | 13.0.31 or later | 14.0.19 or later | 14.6.11 or later |
+| [socketlib](https://foundryvtt.com/packages/socketlib) | 1.1.0 or later | 1.1.0 or later | 1.1.0 or later |
+| [libWrapper](https://foundryvtt.com/packages/lib-wrapper) | 1.12 or later | 1.12 or later | 1.12 or later |
+
+If Foundry's package browser doesn't offer the right Midi-QOL or DAE, install it from the manifest link on its page.
+
+Minion! checks these versions when the world loads. If one doesn't match, it stays inactive, changes nothing and shows the GM what to fix. Your bands, rules and settings are kept.
 
 You don't need the *Flee, Mortals!* module. If it's installed, Minion! recognizes its minions automatically.
 

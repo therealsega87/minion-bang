@@ -369,3 +369,115 @@
 .minion-bang-bad {
   color: var(--color-level-error, #d04040);
 }
+
+.minion-bang-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.minion-bang-form-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  max-height: min(62vh, 640px);
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.minion-bang-form .minion-bang-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 0.75em;
+  margin: 0.2em 0;
+}
+
+.minion-bang-form .minion-bang-check {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 0.4em;
+}
+
+.minion-bang-form .minion-bang-check input[type="checkbox"] {
+  flex: none;
+}
+
+.minion-bang-form .minion-bang-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.1em 0.75em;
+}
+
+.minion-bang-form summary {
+  cursor: pointer;
+}
+
+.minion-bang-hit-dialog .minion-bang-hit-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.minion-bang-hit-dialog .minion-bang-hit-rows li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 64px minmax(0, 1.3fr);
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.2em 0;
+}
+
+.minion-bang-hit-dialog .minion-bang-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border: none;
+}
+
+.minion-bang-band-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 0.5em;
+  vertical-align: middle;
+}
+
+.minion-bang-band-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--minion-bang-band-color, currentColor);
+}
+
+.minion-bang-band-status i.up {
+  background: var(--minion-bang-band-color, currentColor);
+}
+
+.minion-bang-band-status i.down {
+  opacity: 0.55;
+}
+
+.minion-bang-explain ul {
+  margin: 0.25em 0 0;
+  padding-left: 1.2em;
+}
+
+.minion-bang-versions table {
+  margin: 0;
+}
+
+.minion-bang-versions th,
+.minion-bang-versions td {
+  padding: 0.3em 0.5em;
+  text-align: left;
+}
+
+.minion-bang-versions tr.bad th,
+.minion-bang-versions tr.bad td {
+  background: rgba(190, 40, 40, 0.3);
+  font-weight: bold;
+}

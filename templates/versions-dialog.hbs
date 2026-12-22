@@ -1,0 +1,24 @@
+<div class="minion-bang-form minion-bang-versions">
+  <p>{{#if compatible}}{{localize "MINIONBANG.Versions.Active"}}{{else}}<strong>{{localize "MINIONBANG.Versions.Inactive"}}</strong>{{/if}}</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{localize "MINIONBANG.Versions.Component"}}</th>
+        <th scope="col">{{localize "MINIONBANG.Versions.Installed"}}</th>
+        <th scope="col">{{localize "MINIONBANG.Versions.Needed"}}</th>
+        <th scope="col">{{localize "MINIONBANG.Versions.Result"}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each rows}}
+      <tr class="{{#if good}}good{{else}}bad{{/if}}">
+        <th scope="row">{{name}}</th>
+        <td>{{installed}}</td>
+        <td>{{needed}}</td>
+        <td>{{state}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{#unless compatible}}<p>{{localize "MINIONBANG.Versions.WhatToDo"}}</p>{{/unless}}
+</div>

@@ -74,6 +74,24 @@ jobs:
         run: node tests/auto-groups.test.mjs
       - name: Group initiative in the combat
         run: node tests/group-initiative-adapter.test.mjs
+      - name: Group saving throw rules
+        run: node tests/group-saves.test.mjs
+      - name: Group saving throws in Midi-QOL
+        run: node tests/group-saves-adapter.test.mjs
+      - name: Versions Minion! works with
+        run: node tests/versions.test.mjs
+      - name: Inactive with other versions
+        run: node tests/inactive.test.mjs
+      - name: Minion rules
+        run: node tests/minion-rules.test.mjs
+      - name: Minion rules in play
+        run: node tests/minion-rules-flow.test.mjs
+      - name: Minion rules window
+        run: node tests/rules-dialog.test.mjs
+      - name: Damage without an attack
+        run: node tests/unattributed-damage.test.mjs
+      - name: Band status in the tracker
+        run: node tests/band-status-ui.test.mjs
       - name: Maximum table dialog
         run: node tests/maximums-dialog.test.mjs
       - name: Band walk rules

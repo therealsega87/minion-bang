@@ -1,5 +1,6 @@
 import { MODULE_ID, debugLog, warnLog, escapeHtml } from "../log.js";
 import { DEATH_FLAG } from "./minion-kill-hook.js";
+import { HITS_PATH, hitsOf, withoutHit } from "./hit-count.js";
 
 export const OVERKILL_FLAG = "overkill";
 
@@ -59,9 +60,8 @@ export async function recordOverkill(hitTokenUuid, record) {
   debugLog(`${actor.name}: overkill remembered for undo (${record.victims.length} minions).`);
 }
 
-export async function undoOverkill(hitDocument, hitActor, capture) {
+export async function undoOverkill(hitDocument, hitActor, attackId) {
   const record = hitActor.getFlag?.(MODULE_ID, OVERKILL_FLAG);
-  const attackId = capture?.attack?.attackId ?? null;
   if (!record || !attackId || record.attackId !== attackId) {
     await standUp([hitDocument]);
     return 0;
@@ -71,13 +71,21 @@ export async function undoOverkill(hitDocument, hitActor, capture) {
     const document = fromUuidSync(victim.tokenUuid);
     const actor = document?.actor;
     if (!actor) continue;
+    if (victim.hitOnly) {
+      if (hitsOf(actor).includes(attackId)) await actor.update({ [HITS_PATH]: withoutHit(actor, attackId) });
+      continue;
+    }
     if ((actor.system?.attributes?.hp?.value ?? 0) > 0) continue;
     if (actor.getFlag(MODULE_ID, DEATH_FLAG) !== victim.deathId) {
       debugLog(`${document.name}: killed again since the overkill, left down.`);
       continue;
     }
     try {
-      await actor.update({ "system.attributes.hp.value": victim.hp, "system.attributes.hp.temp": victim.temp ?? 0 });
+      await actor.update({
+        "system.attributes.hp.value": victim.hp,
+        "system.attributes.hp.temp": victim.temp ?? 0,
+        ...(hitsOf(actor).length > 0 ? { [HITS_PATH]: withoutHit(actor, attackId) } : {})
+      });
     } catch (error) {
       warnLog(`${document.name} could not stand up again after the undo:`, error);
       continue;
