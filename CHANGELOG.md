@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.8.0
+
+Group saving throws, minion rules you can change, damage applied without a target, the state of each band in the tracker, and Foundry 13 again.
+
+### Foundry 13 and dnd5e 5.3
+
+- **Minion! runs on Foundry 13 again, and on dnd5e 5.3**, with the same features as on dnd5e 6.1. On Foundry 13 it needs dnd5e 5.3.3 and Midi-QOL 13.0.74 or later. On Foundry 14 with dnd5e 5.3.3 it needs Midi-QOL 14.0.21 or later. On dnd5e 6.1 nothing changes: Foundry 14.367 and Midi-QOL 14.7.2 or later.
+- **New: a version check when the world loads.** If Foundry, dnd5e, Midi-QOL, DAE, socketlib or libWrapper is a version Minion! doesn't work with, or a module is missing or off, Minion! stays inactive and shows the GM what to fix. Bands, rules and settings are kept.
+- With a newer version nobody has tried yet, it works and tells the GM once.
+- **Versions** in the module settings shows the check at any time.
+
+### Before you update
+
+- **Update Midi-QOL and DAE first**, to the versions in the [requirements](https://github.com/therealsega87/minion-bang#-requirements). With older ones Minion! stays inactive and tells you. If you come from 1.6.1, this is the version for you: you can stay on dnd5e 5.3.
+- The minion rules don't change until you change them: the default is still *Flee, Mortals!*.
+- Damage the GM applies by hand from a chat card now follows the minion rules too. If the attack didn't target the minion, a window asks who hit, during a combat. You can turn this off in the module settings.
+- After updating, everyone at the table reloads with **Ctrl+F5**.
+
+### Group saving throws
+
+- **New: one saving throw for several minions of a band.** The world setting **Group saving throws** is off by default. It has two modes: one roll for up to 5 minions, the optional rule of *Flee, Mortals!*, or one roll for the whole band.
+- Only the minions the effect targets count, and only in combat, with **Shared turns and bands** on.
+- Minions in different circumstances roll separately: advantage or disadvantage, cover, a bonus or penalty to the save, an automatic failure.
+- Every minion keeps its own row on Midi-QOL's card, with the shared result.
+- Saves repeated at the end of a turn stay individual, because each minion makes them in its own turn.
+- It needs Midi-QOL's automatic saving throw check: when that is off, the GM is told.
+- If a future Midi-QOL changes the step Minion! relies on, every minion rolls its own save again and the GM is told.
+
+### Minion rules ([#12](https://github.com/therealsega87/minion-bang/issues/12))
+
+- **New: the Minion rules window** in the module settings. Three ready-made profiles (*Flee, Mortals!*, generous, sturdy) or your own rules, for the whole world.
+- For each kind of damage (attack, failed save, successful save, anything else) choose whether the minion falls, falls only if the damage reaches its hit point maximum, takes no damage or takes ordinary damage.
+- Minions can take up to 5 hits before they fall. The token shows the hits taken, such as 1/2, and the count ends with the combat. A minion reached by an overkill takes one hit.
+- Overkill: which attacks give it, which minions it reaches, how far, how many, whether opportunity attacks give it, and who chooses. It can also be automatic.
+- Damage types that never drop a minion, and an option that makes any hit count even when the minion is immune.
+- An optional chat message says why a minion fell or didn't.
+
+### Damage without an attack ([#13](https://github.com/therealsega87/minion-bang/issues/13))
+
+- **New:** when the GM applies damage from a chat card to a minion the attack didn't target, a window asks who hit and how. The attacker and the kind of hit are filled in from the card. Confirm, and the minion rules and the overkill apply as usual.
+- If the attack did target the minion and the GM applies the damage by hand, with Midi-QOL's automatic damage off, nothing is asked: the minion rules and the overkill simply apply.
+- It works from the damage tray of the card and from **Apply damage** in the right-click menu of the message.
+- Several minions hit together share one window.
+- It can also watch hit points edited by hand, on the sheet or on the token's bar (off by default), or decide without asking.
+
+### Bands in the combat tracker ([#4](https://github.com/therealsega87/minion-bang/issues/4))
+
+- **New:** each band shows how many of its minions are still standing, with a dot for each one in the band's color. Players count only the minions they can see.
+
 ## 1.7.1
 
 Two fixes to the **Groups and bands** window. Same requirements as 1.7.0: Foundry 14.367 or later, dnd5e 6.1.x and Midi-QOL 14.7.2 or later.

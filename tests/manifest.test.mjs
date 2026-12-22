@@ -26,8 +26,8 @@ check("the latest CHANGELOG section is the manifest version", changelog.match(/^
 check("the download URL matches the version", manifest.download, `https://github.com/${repo}/releases/download/v${manifest.version}/module.zip`);
 check("the manifest URL points to the latest release", manifest.manifest, `https://github.com/${repo}/releases/latest/download/module.json`);
 const dnd5e = manifest.relationships.systems.find(x => x.id === "dnd5e")?.compatibility ?? {};
-check("this release declares dnd5e 6.1 only", [dnd5e.minimum, dnd5e.maximum], ["6.1.0", "6.1.99"]);
-check("Midi-QOL 14.7.2 or later is required", manifest.relationships.requires.find(x => x.id === "midi-qol")?.compatibility?.minimum, "14.7.2");
+check("dnd5e from 5.3.3 to 6.1", [dnd5e.minimum, dnd5e.maximum], ["5.3.3", "6.1.99"]);
+check("Midi-QOL 13.0.74 or later is required (the exact versions are checked in the game)", manifest.relationships.requires.find(x => x.id === "midi-qol")?.compatibility?.minimum, "13.0.74");
 check("the compatibility minimum is set", typeof manifest.compatibility?.minimum, "string");
 check("Foundry 15 is excluded until it is tested", manifest.compatibility?.maximum, "14");
 check("socket is enabled", manifest.socket, true);

@@ -15,6 +15,16 @@
         "Label": "Run Diagnostics",
         "Hint": "Runs a self-test of the module's rules engine and lets you download a report to share when asking for help."
       },
+      "Rules": {
+        "Name": "Minion rules",
+        "Label": "Change the rules",
+        "Hint": "When a minion falls, how many hits it takes, what gives overkill and to whom. The default is the rules of Flee, Mortals!."
+      },
+      "Unattributed": {
+        "Name": "Damage without an attack",
+        "Label": "Choose what to do",
+        "Hint": "What Minion! does when a minion takes damage from a chat card without having been targeted, or when its hit points are edited by hand."
+      },
       "Groups": {
         "Name": "Shared turns and bands",
         "Hint": "Groups the minions of the same stat block under one initiative and lets the GM split them into bands. Not compatible with Squad Combat Initiative: turn that module off first."
@@ -23,10 +33,19 @@
         "Name": "Initiative of the groups",
         "Hint": "How the initiative of a group is decided. With \"One roll per group\" a single roll counts for the whole group: the captain's, in the bands that have one. With the other modes every member rolls and the group takes the average, the highest, the lowest or the median of the rolls (averages round up). Applies only when \"Shared turns and bands\" is on. Each band made with the \"Groups and bands\" window can have its own mode and captain."
       },
+      "GroupSaves": {
+        "Name": "Group saving throws",
+        "Hint": "One saving throw for several minions of the same band when the same effect targets them. \"Up to 5 minions\" is the optional rule of Flee, Mortals!. With \"The whole band\" everyone saves or everyone fails, even in bands of 8 or 10. Minions in different circumstances (restrained, behind cover, with a bonus) roll separately. Works only in combat and when \"Shared turns and bands\" is on."
+      },
       "Maximums": {
         "Name": "Maximum band size",
         "Label": "Edit the table",
         "Hint": "The maximum number of creatures in a band for each challenge rating. The default is the table of the rules. Changing it affects game balance. Applies to the whole world."
+      },
+      "Versions": {
+        "Name": "Versions",
+        "Label": "Check the versions",
+        "Hint": "Shows which versions of Foundry, dnd5e and the required modules are installed, and whether Minion! works with them."
       }
     },
     "Flag": {
@@ -61,7 +80,8 @@
       "ManyMore": "<strong>{attacker}</strong> lands an overkill! Besides <strong>{target}</strong>, {count} more enemies fall.",
       "NoOverkill": "<strong>{attacker}</strong> decided not to overkill.",
       "NoOverkillConfirmed": "<strong>{attacker}</strong> pressed Confirm but chose no minion: no overkill.",
-      "OverkillUndone": "<strong>{attacker}</strong>'s overkill is undone: {count} minion(s) stand up again."
+      "OverkillUndone": "<strong>{attacker}</strong>'s overkill is undone: {count} minion(s) stand up again.",
+      "OverkillHits": "The overkill also hits {count} more minions, which hold on (they need {needed} hits)."
     },
     "Notify": {
       "SceneNotViewed": "Minion! overkill skipped: the GM is not viewing the scene where the attack happened.",
@@ -86,6 +106,14 @@
       "highest": "Highest roll",
       "lowest": "Lowest roll",
       "median": "Median of all the members"
+    },
+    "GroupSaves": {
+      "off": "Off: every minion rolls",
+      "five": "One roll for up to 5 minions (Flee, Mortals!)",
+      "band": "One roll for the whole band",
+      "Unavailable": "Minion!: group saving throws don't work with this version of Midi-QOL. Every minion rolls its own saving throw.",
+      "NeedsBands": "Minion!: group saving throws start working when \"Shared turns and bands\" is on.",
+      "NeedsMidiSaves": "Minion!: group saving throws need Midi-QOL to check the saves. Turn on \"Auto check Saves\" in its workflow settings."
     },
     "GroupCard": {
       "Title": "{group} rolls for Initiative!",
@@ -168,6 +196,186 @@
       "ExistingLocked": "This band has already rolled initiative: the mode and the captain can no longer be changed.",
       "ExistingApplied": "Bands updated: {count}.",
       "ExistingFailed": "Minion!: the existing bands could not be updated. See the console for details."
+    },
+    "Rules": {
+      "Title": "Minion! - Minion rules",
+      "Intro": "Choose a ready-made profile or change the single rules. They apply from the next hit, for the whole world.",
+      "Save": "Save",
+      "Cancel": "Cancel",
+      "Saved": "Minion rules saved. Profile: {profile}.",
+      "NotSaved": "Not saved: see the console.",
+      "Corrupt": "Minion!: the saved minion rules are not valid. The rules of Flee, Mortals! are used.",
+      "FallTitle": "When a minion falls",
+      "OverkillTitle": "Overkill",
+      "ChatTitle": "Chat",
+      "Profile": {
+        "Label": "Profile",
+        "fleeMortals": "Flee, Mortals! (default)",
+        "generous": "Generous: spell attacks and opportunity attacks give overkill too",
+        "sturdy": "Sturdy minions: 2 hits, overkill only in melee",
+        "custom": "Custom"
+      },
+      "attackHit": {
+        "Label": "Hit by an attack",
+        "falls": "It falls",
+        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
+        "normal": "Ordinary damage"
+      },
+      "failedSave": {
+        "Label": "Fails a saving throw",
+        "falls": "It falls",
+        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
+        "normal": "Ordinary damage"
+      },
+      "savedSave": {
+        "Label": "Succeeds on a saving throw",
+        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
+        "unharmed": "It takes nothing",
+        "falls": "It falls",
+        "normal": "Ordinary damage"
+      },
+      "otherEffect": {
+        "Label": "Any other damage",
+        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
+        "unharmed": "It takes nothing",
+        "falls": "It falls",
+        "normal": "Ordinary damage"
+      },
+      "hits": {
+        "Label": "Hits needed to fall",
+        "Hint": "Counts the hits that would make it fall. The count shows on the token and is cleared at the end of the combat. Each minion reached by an overkill takes one hit."
+      },
+      "traitsFirst": {
+        "Label": "Resistances and immunities count first"
+      },
+      "excludedTypes": {
+        "Label": "Damage types that don't count",
+        "Hint": "Damage of the checked types never affects a minion."
+      },
+      "overkillSources": {
+        "Label": "What gives overkill",
+        "mwak": "Melee weapon attacks",
+        "rwak": "Ranged weapon attacks",
+        "msak": "Melee spell attacks",
+        "rsak": "Ranged spell attacks"
+      },
+      "overkillTargets": {
+        "Label": "Who it passes to",
+        "sameStatBlock": "Same stat block",
+        "band": "Same band (same stat block when there is no band)",
+        "anyMinion": "Any minion"
+      },
+      "overkillReach": {
+        "Label": "How far it reaches",
+        "weapon": "The reach or short range of the attack",
+        "nearTarget": "One square around the hit minion",
+        "unlimited": "The whole scene"
+      },
+      "overkillCount": {
+        "Label": "How many more fall",
+        "ceil": "Excess damage ÷ hit points, rounded up",
+        "floor": "Excess damage ÷ hit points, rounded down",
+        "one": "One",
+        "all": "All the ones in range"
+      },
+      "opportunity": {
+        "Label": "Opportunity attacks",
+        "never": "No overkill (Minion! asks)",
+        "allowed": "Overkill as usual"
+      },
+      "chooser": {
+        "Label": "Who chooses",
+        "player": "The player who attacked",
+        "gm": "The GM",
+        "auto": "Nobody: the nearest ones"
+      },
+      "explain": {
+        "Label": "Explain in the chat which rule decided",
+        "off": "No",
+        "gm": "Only to the GM",
+        "everyone": "To everyone"
+      }
+    },
+    "Unattributed": {
+      "Title": "Minion! - Who hit?",
+      "Intro": "A minion is taking damage from an attack Minion! doesn't know about.",
+      "Attacker": "Who hit",
+      "NoAttacker": "Nobody, or unknown (no overkill)",
+      "All": "Same hit for all",
+      "Damage": "Damage",
+      "KindLabel": "Kind of hit",
+      "Confirm": "Apply the minion rules",
+      "Leave": "Leave the damage as it was",
+      "UnknownWeapon": "an unknown weapon",
+      "Failed": "Minion!: the damage to {name} could not be applied. See the console.",
+      "Kind": {
+        "weaponAttack": "Weapon attack",
+        "spellAttack": "Spell attack",
+        "failedSave": "Failed saving throw",
+        "savedSave": "Successful saving throw",
+        "other": "Other damage"
+      },
+      "SettingsIntro": "Minion! learns who hit from the targets of the attack. Choose what to do when a minion takes damage without having been targeted.",
+      "Option": {
+        "chatCard": "Damage applied from a chat card",
+        "manualEdit": "Hit points edited by hand (sheet, token bar)",
+        "action": "What Minion! does",
+        "moment": "When",
+        "fallback": "If the GM closes the window",
+        "preselected": "Hit preselected when the card doesn't say"
+      },
+      "Choice": {
+        "ask": "Asks the GM",
+        "auto": "Decides from the card, without asking",
+        "off": "Nothing",
+        "combat": "Only in combat",
+        "always": "Always",
+        "asBefore": "The damage stays as it was",
+        "other": "Counts as \"any other damage\""
+      }
+    },
+    "BandStatus": {
+      "Label": "Standing: {standing} of {total}"
+    },
+    "Explain": {
+      "Title": "Minion rules",
+      "Origin": {
+        "attackHit": "hit by an attack",
+        "failedSave": "failed saving throw",
+        "savedSave": "successful saving throw",
+        "otherEffect": "other damage"
+      },
+      "NoDamage": "{name} takes nothing: no damage got through ({origin}).",
+      "Normal": "{name} takes {damage} ordinary damage ({origin}).",
+      "RuleUnharmed": "{name} takes nothing: {origin}.",
+      "ReachesMax": "{name} falls: {origin}, {damage} damage on {max} maximum hit points.",
+      "BelowMax": "{name} takes nothing: {origin}, {damage} damage on {max} maximum hit points.",
+      "RuleFalls": "{name} falls: {origin}.",
+      "LastHit": "{name} falls: hit {hits} of {needed} ({origin}).",
+      "TakesHit": "{name} holds on: hit {hits} of {needed} ({origin})."
+    },
+    "Versions": {
+      "Title": "Minion! - Versions",
+      "InactiveTitle": "Minion! is inactive",
+      "Active": "All the versions are fine: Minion! is active.",
+      "Inactive": "Minion! is installed but does nothing in this world: some versions don't match.",
+      "WhatToDo": "Fix the rows marked in red and reload the page. Your bands, rules and settings are kept.",
+      "Component": "Component",
+      "Installed": "Installed",
+      "Needed": "Needed",
+      "Result": "Result",
+      "Range": "from {min}, below {below}",
+      "Close": "Close",
+      "Untested": "Minion! works, but hasn't been tested yet with: {list}.",
+      "State": {
+        "ok": "OK",
+        "untested": "OK, newer than tested",
+        "old": "Too old",
+        "new": "Too new",
+        "missing": "Not installed",
+        "off": "Not enabled",
+        "wrong": "Another game system"
+      }
     }
   }
 }

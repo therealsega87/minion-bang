@@ -3,7 +3,7 @@ import { computeGroupInitiative } from "../scripts/engine/group-initiative.js";
 import { maximumForCr } from "../scripts/engine/band-maximums.js";
 import { proposeBands } from "../scripts/engine/band-split.js";
 
-const FILES = ["group-initiative", "band-maximums", "band-split", "group-plan", "group-walk", "band-window-model", "band-colors", "band-apply", "token-color-plan", "band-captain", "existing-bands"];
+const FILES = ["group-initiative", "band-maximums", "band-split", "group-plan", "group-walk", "band-window-model", "band-colors", "band-apply", "token-color-plan", "band-captain", "existing-bands", "group-saves", "band-status"];
 const FORBIDDEN = [
   [/minion/i, "mentions minions"],
   [/\bimport\b(?![^\n]*from "\.\/(?:band-(?:split|colors|window-model)|group-initiative)\.js")/, "imports another file"],

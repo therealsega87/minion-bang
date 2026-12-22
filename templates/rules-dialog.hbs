@@ -1,0 +1,68 @@
+<div class="minion-bang-form minion-bang-rules">
+  <p>{{localize "MINIONBANG.Rules.Intro"}}</p>
+  <label class="minion-bang-field">
+    <span>{{localize "MINIONBANG.Rules.Profile.Label"}}</span>
+    <select data-profile>
+      {{#each profiles}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </label>
+  <div class="minion-bang-form-scroll">
+    <fieldset>
+      <legend>{{localize "MINIONBANG.Rules.FallTitle"}}</legend>
+      {{#each fall}}
+      <label class="minion-bang-field">
+        <span>{{label}}</span>
+        <select data-rule="{{name}}">
+          {{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+      {{/each}}
+      <label class="minion-bang-field">
+        <span>{{localize "MINIONBANG.Rules.hits.Label"}}</span>
+        <select data-rule="hits">
+          {{#each hits}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+        </select>
+      </label>
+      <p class="hint">{{localize "MINIONBANG.Rules.hits.Hint"}}</p>
+      <label class="minion-bang-check">
+        <input type="checkbox" data-rule-traits {{#if traitsFirst}}checked{{/if}}>
+        <span>{{localize "MINIONBANG.Rules.traitsFirst.Label"}}</span>
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>{{localize "MINIONBANG.Rules.OverkillTitle"}}</legend>
+      <span>{{localize "MINIONBANG.Rules.overkillSources.Label"}}</span>
+      <div class="minion-bang-checks">
+        {{#each sources}}
+        <label class="minion-bang-check"><input type="checkbox" data-rule-list="overkillSources" value="{{value}}" {{#if checked}}checked{{/if}}> <span>{{label}}</span></label>
+        {{/each}}
+      </div>
+      {{#each overkill}}
+      <label class="minion-bang-field">
+        <span>{{label}}</span>
+        <select data-rule="{{name}}">
+          {{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+      {{/each}}
+    </fieldset>
+    <details>
+      <summary>{{localize "MINIONBANG.Rules.excludedTypes.Label"}}</summary>
+      <p class="hint">{{localize "MINIONBANG.Rules.excludedTypes.Hint"}}</p>
+      <div class="minion-bang-checks">
+        {{#each types}}
+        <label class="minion-bang-check"><input type="checkbox" data-rule-list="excludedTypes" value="{{value}}" {{#if checked}}checked{{/if}}> <span>{{label}}</span></label>
+        {{/each}}
+      </div>
+    </details>
+    <fieldset>
+      <legend>{{localize "MINIONBANG.Rules.ChatTitle"}}</legend>
+      <label class="minion-bang-field">
+        <span>{{explain.label}}</span>
+        <select data-rule="explain">
+          {{#each explain.choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+    </fieldset>
+  </div>
+</div>

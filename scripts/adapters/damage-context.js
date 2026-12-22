@@ -1,5 +1,6 @@
-import { resolveMinionTrait, toHpInstruction } from "../engine/minion-trait.js";
-import { computeOverkill, proposeOverkillTargets } from "../engine/overkill.js";
+import { givesOverkill, overkillAllowance, resolveHit } from "../engine/minion-rules.js";
+import { proposeOverkillTargets } from "../engine/overkill.js";
+import { currentRules } from "../minion-rules-setting.js";
 import { filterMeleeCandidates, filterRangedLineCandidates } from "../engine/geometry.js";
 import { clampSelection } from "../engine/selection-limit.js";
 import { requestOverkillConfirmation } from "../net/socket.js";
@@ -10,6 +11,10 @@ import { updateWithKillCredit } from "./combat-stats-credit.js";
 import { isRealDeath } from "../engine/minion-kill.js";
 import { DEATH_FLAG_PATH, expectMinionDeath, newDeathId } from "./minion-kill-hook.js";
 import { recordOverkill, undoOverkill } from "./overkill-undo.js";
+import { HITS_PATH, hitsOf, withoutHit } from "./hit-count.js";
+import { explainHit } from "./rule-messages.js";
+import { interceptDamage, markHandled, originMessageUuid } from "./unattributed-damage.js";
+import { bandOf } from "./band-lookup.js";
 
 const DEFAULT_IMAGE = "icons/svg/mystery-man.svg";
 
@@ -31,7 +36,7 @@ function classifyOrigin(capture, options) {
   const saved = options?.midi?.saved === true;
   let origin = "otherEffect";
   if (attack?.hasAttackRoll) origin = "attackHit";
-  else if (attack?.hasSavingThrow) origin = saved ? "otherEffect" : "failedSave";
+  else if (attack?.hasSavingThrow) origin = saved ? "savedSave" : "failedSave";
   debugLog(`Classification: activity ${attack?.activityType ?? "unknown"}, `
     + `attack roll ${attack?.hasAttackRoll === true}, saving throw ${attack?.hasSavingThrow === true}, `
     + `saved ${saved} -> ${origin}.`);
@@ -54,10 +59,6 @@ function raisesHitPoints(actor, updates) {
   const next = updates?.["system.attributes.hp.value"];
   const current = actor.system?.attributes?.hp?.value;
   return Number.isFinite(next) && Number.isFinite(current) && next > current;
-}
-
-function isWeaponAttack(context) {
-  return context?.actionType === "mwak" || context?.actionType === "rwak";
 }
 
 const UNIT_ALIASES = {
@@ -106,9 +107,21 @@ function concealmentReason(token) {
   return excludingStatus(token);
 }
 
-function findSameStatBlockCandidates(hitToken, hitActor, excludedUuids = []) {
+// Which other minions the rules let the overkill reach, wherever they stand.
+function candidateFilter(rules, hitToken, hitActor) {
+  if (rules.overkillTargets === "anyMinion") return () => true;
+  if (rules.overkillTargets === "band") {
+    const band = bandOf(hitToken.document);
+    if (band) return token => bandOf(token.document)?.id === band.id;
+    debugLog("The hit minion has no band: the overkill passes to its stat block.");
+  }
   const key = statBlockKey(hitActor);
-  if (!key || !canvas.tokens) return [];
+  return token => key !== null && statBlockKey(token.actor) === key;
+}
+
+function findCandidates(rules, hitToken, hitActor, excludedUuids = []) {
+  if (!canvas.tokens) return [];
+  const allowed = candidateFilter(rules, hitToken, hitActor);
   const excluded = new Set(excludedUuids);
   const concealed = [];
   const found = canvas.tokens.placeables.filter(t => {
@@ -118,7 +131,7 @@ function findSameStatBlockCandidates(hitToken, hitActor, excludedUuids = []) {
     if (t.document?.combatant?.isDefeated) return false;
     if ((t.actor.system?.attributes?.hp?.value ?? 0) <= 0) return false;
     if (!isMinionActor(t.actor)) return false;
-    if (statBlockKey(t.actor) !== key) return false;
+    if (!allowed(t)) return false;
     const reason = concealmentReason(t);
     if (reason) {
       concealed.push(`${t.id} (${reason})`);
@@ -162,12 +175,37 @@ function rangedCandidatesForToken(attackerToken, hitToken, otherTokens) {
   });
 }
 
+function documentOf(actor, options) {
+  return (options?.midi?.targetUuid && fromUuidSync(options.midi.targetUuid))
+    || actor.token
+    || canvas.tokens?.placeables.find(t => t.actor?.uuid === actor.uuid)?.document
+    || null;
+}
+
+function attackIdOf(capture, options) {
+  return capture?.attack?.attackId ?? originMessageUuid(options);
+}
+
+// Midi-QOL 14.7 says when its damage card is undoing an attack. Before that, an undo is a negative amount from an
+// attack this minion already took, writing hit points that aren't lower than now.
+function isUndo(actor, amount, updates, options, attackId) {
+  if (options?.midiUndo !== undefined) return options.midiUndo === true;
+  if (!(amount < 0) || !attackId || !hitsOf(actor).includes(attackId)) return false;
+  return !(updates?.["system.attributes.hp.value"] < (actor.system?.attributes?.hp?.value ?? 0));
+}
+
 export function applyMinionDamage(actor, amount, updates, options) {
   if (!isMinionActor(actor)) return;
 
   const capture = capturedData(options);
-  if (!capture) {
-    debugLog(`${actor.name}: hit point change without Midi-QOL damage data (likely a manual edit), ignored.`);
+  const attackId = attackIdOf(capture, options);
+  const undoing = isUndo(actor, amount, updates, options, attackId);
+
+  // A hit that only counted changed no hit points: undoing it takes it off the count.
+  if (undoing && !raisesHitPoints(actor, updates) && attackId && hitsOf(actor).includes(attackId)) {
+    updates[HITS_PATH] = withoutHit(actor, attackId);
+    debugLog(`${actor.name}: hit undone, ${updates[HITS_PATH].length} left.`);
+    markHandled(actor);
     return;
   }
 
@@ -178,17 +216,38 @@ export function applyMinionDamage(actor, amount, updates, options) {
   }
 
   if (raisesHitPoints(actor, updates)) {
+    if (!capture && !attackId) {
+      debugLog(`${actor.name}: hit points raised without Midi-QOL damage data (likely a manual edit), ignored.`);
+      return;
+    }
     debugLog(`${actor.name}: this update raises the hit points (undo or healing), left untouched.`);
     if ((actor.system?.attributes?.hp?.value ?? 0) <= 0) {
-      const document = (options?.midi?.targetUuid && fromUuidSync(options.midi.targetUuid))
-        ?? canvas.tokens?.placeables.find(t => t.actor?.uuid === actor.uuid)?.document ?? null;
-      Promise.resolve().then(() => undoOverkill(document, actor, capture))
+      if (hitsOf(actor).length > 0) updates[HITS_PATH] = undoing ? withoutHit(actor, attackId) : [];
+      Promise.resolve().then(() => undoOverkill(documentOf(actor, options), actor, attackId))
         .catch(err => errorLog("Error while undoing the overkill:", err));
     }
     return;
   }
 
-  const alreadyDown = (actor.system?.attributes?.hp?.value ?? 0) <= 0;
+  if (!capture) {
+    const answer = interceptDamage({ actor, tokenDocument: documentOf(actor, options), amount, updates, options, apply: applyCapture });
+    if (answer === "wait") return false;
+    if (!answer) {
+      debugLog(`${actor.name}: damage without an attack Minion! knows about, ordinary damage.`);
+      markHandled(actor);
+      return;
+    }
+    return applyCapture({ actor, capture: answer.capture, updates, options: answer.options });
+  }
+  return applyCapture({ actor, capture, updates, options });
+}
+
+// Applies the minion rules to one hit. Writes the result in "updates"; false: the minion takes nothing.
+export function applyCapture({ actor, capture, updates, options }) {
+  const rules = currentRules();
+  const hpMax = actor.system.attributes.hp.max;
+  const hpNow = actor.system?.attributes?.hp?.value ?? 0;
+  const alreadyDown = hpNow <= 0;
   const effectiveDamage = computeEffectiveDamage(capture);
   if (effectiveDamage === 0 && ((capture.healing ?? 0) > 0 || (capture.tempHp ?? 0) > 0)) {
     debugLog(`${actor.name}: healing or temporary hit points with no damage, update left untouched.`);
@@ -196,58 +255,65 @@ export function applyMinionDamage(actor, amount, updates, options) {
   }
 
   const origin = classifyOrigin(capture, options);
-
-  const trait = resolveMinionTrait({ origin, effectiveDamage, hpMax });
-  const instruction = toHpInstruction(trait);
-
+  const taken = hitsOf(actor);
+  const result = resolveHit({ rules, origin, effectiveDamage, hpMax, hitsTaken: taken.length });
   debugLog(`${actor.name}: origin ${origin}, effective damage ${effectiveDamage}, max HP ${hpMax}, `
-    + `${trait.dies ? "dies" : "survives"}.`);
-  debugLog(trait.reason);
+    + `hits taken ${taken.length} of ${rules.hits} -> ${result.action} (${result.why}).`);
+  if (!alreadyDown) explainHit({ rules, actor, origin, result, effectiveDamage, hpMax, attack: capture.attack });
+  if (result.action === "unharmed") return false;
+  markHandled(actor);
 
-  if (instruction.cancel) {
-    debugLog("Update cancelled: the minion takes no damage.");
-  } else {
-    updates["system.attributes.hp.value"] = instruction.hpValue;
-    updates["system.attributes.hp.temp"] = instruction.hpTemp;
-    const record = killRecord(capture.attack?.attackerTokenUuid, capture.attack?.attackerName);
-    updates[`flags.${MODULE_ID}.killedBy`] = record;
-    if (isRealDeath(actor.system?.attributes?.hp?.value, instruction.hpValue)) updates[DEATH_FLAG_PATH] = newDeathId();
-    debugLog(`Hit points set to 0, ${describeKill(record)}.`);
+  const hitDocument = documentOf(actor, options);
+  if (result.action === "normal") {
+    if (!alreadyDown && updates["system.attributes.hp.value"] <= 0) recordDeath({ actor, updates, hitDocument, attack: capture.attack });
+    return;
+  }
+  const attackId = capture.attack?.attackId ?? foundry.utils.randomID();
+  if (result.action === "hit") {
+    if (alreadyDown) return false;
+    updates["system.attributes.hp.value"] = hpNow;
+    updates["system.attributes.hp.temp"] = actor.system.attributes.hp.temp ?? 0;
+    updates[HITS_PATH] = [...taken, attackId];
+    return;
   }
 
-  const hitDocument = (options?.midi?.targetUuid && fromUuidSync(options.midi.targetUuid))
-    ?? canvas.tokens?.placeables.find(t => t.actor?.uuid === actor.uuid)?.document
-    ?? null;
-  if (!instruction.cancel && hitDocument) Promise.resolve().then(() => markDefeated(hitDocument));
-
-  if (instruction.cancel) return false;
-
-  if (updates[DEATH_FLAG_PATH]) {
-    expectMinionDeath(updates[DEATH_FLAG_PATH], { tokenDocument: hitDocument, cause: "direct", attack: capture.attack ?? null });
-  }
+  updates["system.attributes.hp.value"] = 0;
+  updates["system.attributes.hp.temp"] = 0;
+  if (rules.hits > 1) updates[HITS_PATH] = [...taken, attackId];
+  recordDeath({ actor, updates, hitDocument, attack: capture.attack });
   if (alreadyDown) {
     debugLog(`${actor.name} was already at 0 hit points: no overkill.`);
     return;
   }
-  const overkill = prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDocument);
+  const overkill = prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMax, hitDocument });
   if (overkill) enqueueOverkill(overkill.decidingUserId, overkill.payload, capture.attack);
 }
 
-function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDocument) {
+function recordDeath({ actor, updates, hitDocument, attack }) {
+  const record = killRecord(attack?.attackerTokenUuid, attack?.attackerName);
+  updates[`flags.${MODULE_ID}.killedBy`] = record;
+  debugLog(`Hit points set to 0, ${describeKill(record)}.`);
+  if (hitDocument) Promise.resolve().then(() => markDefeated(hitDocument));
+  if (!isRealDeath(actor.system?.attributes?.hp?.value, 0)) return;
+  updates[DEATH_FLAG_PATH] = newDeathId();
+  expectMinionDeath(updates[DEATH_FLAG_PATH], { tokenDocument: hitDocument, cause: "direct", attack: attack ?? null });
+}
+
+function prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMax, hitDocument }) {
   const context = capture.attack;
   if (!context) {
     debugLog("No attack details for this target (damage applied without an attack): no overkill.");
     return null;
   }
 
-  if (!isWeaponAttack(context)) {
-    debugLog(`No overkill: the attack isn't mwak/rwak (actionType: ${context.actionType ?? "unknown"}).`);
+  if (!context.hasAttackRoll || !givesOverkill(rules, context.actionType)) {
+    debugLog(`No overkill: the rules don't give it to this kind of hit (actionType: ${context.actionType ?? "unknown"}).`);
     return null;
   }
 
-  const { excess, additionalCount } = computeOverkill(effectiveDamage, hpMax);
-  if (additionalCount === 0) {
-    debugLog("No overkill: damage matches the hit point maximum exactly, no excess.");
+  const { excess, additionalCount: allowance } = overkillAllowance(rules, effectiveDamage, hpMax);
+  if (allowance === 0) {
+    debugLog("No overkill: not enough excess damage.");
     return null;
   }
 
@@ -271,34 +337,14 @@ function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDoc
     return null;
   }
 
-  const others = findSameStatBlockCandidates(hitToken, actor, context.targetUuids);
+  const others = findCandidates(rules, hitToken, actor, context.targetUuids);
   const excludedTargets = (context.targetUuids ?? []).filter(u => u !== hitDocument.uuid);
   if (excludedTargets.length) debugLog(`Other targets of the same attack, excluded: ${excludedTargets.join(", ")}.`);
-  debugLog(`Same stat block on the scene: ${listOrNone(others.map(o => o.id))}.`);
+  debugLog(`Minions the rules allow on the scene (${rules.overkillTargets}): ${listOrNone(others.map(o => o.id))}.`);
 
   const units = canvas.scene?.grid?.units || "ft";
-  let eligible = [];
-  if (context.actionType === "mwak") {
-    const reach = toSceneUnits(context.reach ?? 5, context.reach != null ? context.rangeUnits : "ft");
-    debugLog(`Overkill geometry: ${context.attackerName}, ${context.itemName}, mode ${context.attackMode ?? "default"}, `
-      + `mwak, reach ${reach} ${units}.`);
-    const measured = meleeCandidatesForToken(attackerToken, others);
-    debugLog(`Distance from the attacker: ${listOrNone(measured.map(c => `${c.id} ${round1(c.distanceFromAttacker)}`))}.`);
-    eligible = filterMeleeCandidates(measured, reach);
-  } else {
-    const shortRange = toSceneUnits(context.rangeValue, context.rangeUnits);
-    if (!Number.isFinite(shortRange)) {
-      warnLog("Ranged overkill detected but the weapon's short range is unknown.");
-      return null;
-    }
-    const lineWidth = canvas.scene?.grid?.distance ?? 5;
-    debugLog(`Overkill geometry: ${context.attackerName}, ${context.itemName}, mode ${context.attackMode ?? "default"}, `
-      + `rwak, short range ${shortRange} ${units}, line width ${lineWidth} ${units}.`);
-    const measured = rangedCandidatesForToken(attackerToken, hitToken, others);
-    const positions = measured.map(c => `${c.id} ${round1(c.alongLine)} / ${round1(c.perpendicular)}`);
-    debugLog(`Position along / off the line: ${listOrNone(positions)}.`);
-    eligible = filterRangedLineCandidates(measured, shortRange, lineWidth);
-  }
+  const eligible = candidatesInReach({ rules, context, attackerToken, hitToken, others, units });
+  if (!eligible) return null;
   debugLog(`In range: ${listOrNone(eligible.map(c => c.id))}.`);
 
   const byProximityToHit = eligible.map(c => {
@@ -306,6 +352,7 @@ function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDoc
     return { id: c.id, distance: token ? tokenDistance(hitToken, token) : Infinity };
   });
   debugLog(`Distance from the hit minion: ${listOrNone(byProximityToHit.map(c => `${c.id} ${round1(c.distance)}`))}.`);
+  const additionalCount = Number.isFinite(allowance) ? allowance : eligible.length;
   const { proposed, shortfall } = proposeOverkillTargets(byProximityToHit, additionalCount);
   const proposedIds = new Set(proposed.map(p => p.id));
   const otherEligible = byProximityToHit
@@ -327,18 +374,23 @@ function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDoc
   if (eligible.length === 0) return null;
 
   const attackerActor = attackerToken.actor;
-  const decidingUserId = resolveDecidingUserId(attackerActor);
-  const opportunity = opportunityAttackQuestion(attackerToken.document);
+  const decidingUserId = rules.chooser === "gm" ? null : resolveDecidingUserId(attackerActor);
+  const opportunity = rules.opportunity === "allowed"
+    ? { ask: false, reason: "the rules allow the overkill on opportunity attacks" }
+    : opportunityAttackQuestion(attackerToken.document);
   debugLog(`Opportunity attack question: ${opportunity.ask ? "asked" : "not asked"} (${opportunity.reason}).`);
   const payload = {
     askOpportunityAttack: opportunity.ask,
+    // An opportunity attack may give no overkill: somebody has to answer, even when the choice is automatic.
+    automatic: rules.chooser === "auto" && !opportunity.ask,
+    hitsNeeded: rules.hits,
     killRecord: killRecord(context.attackerTokenUuid, context.attackerName),
     attackId: context.attackId ?? null,
     hitTokenUuid: hitDocument.uuid,
     attackerName: attackerActor?.name ?? game.i18n.localize("MINIONBANG.Unknown"),
     hitTokenName: hitToken.name,
     hitTokenImg: hitToken.document?.texture?.src ?? hitToken.actor?.img ?? DEFAULT_IMAGE,
-    weaponName: context.itemName,
+    weaponName: context.itemName ?? game.i18n.localize("MINIONBANG.Unattributed.UnknownWeapon"),
     proposed: withNames(proposed),
     others: withNames(otherEligible),
     distanceUnits: units,
@@ -348,6 +400,35 @@ function prepareOverkill(actor, capture, options, effectiveDamage, hpMax, hitDoc
   };
 
   return { decidingUserId, payload };
+}
+
+// Null when the reach is needed but unknown.
+function candidatesInReach({ rules, context, attackerToken, hitToken, others, units }) {
+  if (rules.overkillReach === "unlimited") return others.map(t => ({ id: t.id, distance: tokenDistance(hitToken, t) }));
+  if (rules.overkillReach === "nearTarget") {
+    const reach = canvas.scene?.grid?.distance ?? 5;
+    debugLog(`Overkill geometry: within ${reach} ${units} of the hit minion.`);
+    return others.map(t => ({ id: t.id, distance: tokenDistance(hitToken, t) })).filter(c => c.distance <= reach);
+  }
+  const what = `${context.attackerName}, ${context.itemName}, mode ${context.attackMode ?? "default"}, ${context.actionType}`;
+  if (context.actionType === "mwak" || context.actionType === "msak") {
+    const reach = toSceneUnits(context.reach ?? 5, context.reach != null ? context.rangeUnits : "ft");
+    debugLog(`Overkill geometry: ${what}, reach ${reach} ${units}.`);
+    const measured = meleeCandidatesForToken(attackerToken, others);
+    debugLog(`Distance from the attacker: ${listOrNone(measured.map(c => `${c.id} ${round1(c.distanceFromAttacker)}`))}.`);
+    return filterMeleeCandidates(measured, reach);
+  }
+  const shortRange = toSceneUnits(Number(context.rangeValue ?? NaN), context.rangeUnits);
+  if (!Number.isFinite(shortRange) || shortRange <= 0) {
+    warnLog("Ranged overkill detected but the weapon's short range is unknown.");
+    return null;
+  }
+  const lineWidth = canvas.scene?.grid?.distance ?? 5;
+  debugLog(`Overkill geometry: ${what}, short range ${shortRange} ${units}, line width ${lineWidth} ${units}.`);
+  const measured = rangedCandidatesForToken(attackerToken, hitToken, others);
+  const positions = measured.map(c => `${c.id} ${round1(c.alongLine)} / ${round1(c.perpendicular)}`);
+  debugLog(`Position along / off the line: ${listOrNone(positions)}.`);
+  return filterRangedLineCandidates(measured, shortRange, lineWidth);
 }
 
 let overkillQueue = Promise.resolve();
@@ -378,7 +459,9 @@ async function announceNoOverkill(payload, emptyConfirm) {
 }
 
 async function runOverkillConfirmation(decidingUserId, payload, attack) {
-  const answer = await requestOverkillConfirmation(decidingUserId, payload);
+  const answer = payload.automatic
+    ? { selectedIds: payload.proposed.map(c => c.id), opportunityAttack: false }
+    : await requestOverkillConfirmation(decidingUserId, payload);
   if (!answer || typeof answer !== "object") {
     debugLog(`Overkill cancelled: ${payload.attackerName} decided not to overkill.`);
     await announceNoOverkill(payload, false);
@@ -401,7 +484,10 @@ async function runOverkillConfirmation(decidingUserId, payload, attack) {
   if (excess.length) {
     warnLog(`${answer.selectedIds.length} minions selected but the limit is ${limit}: ignored ${excess.join(", ")}.`);
   }
+  const hitsNeeded = payload.hitsNeeded ?? 1;
+  const hitId = payload.attackId ?? foundry.utils.randomID();
   const killedNames = [];
+  const woundedNames = [];
   const failedNames = [];
   const victims = [];
   for (const id of accepted) {
@@ -413,6 +499,14 @@ async function runOverkillConfirmation(decidingUserId, payload, attack) {
       debugLog(`${candidate.name} (${id}) is already down, skipped.`);
       continue;
     }
+    const taken = hitsOf(minion);
+    if (taken.length + 1 < hitsNeeded) {
+      await minion.update({ [HITS_PATH]: [...taken, hitId] });
+      debugLog(`${candidate.name} (${id}): overkill hit ${taken.length + 1} of ${hitsNeeded}.`);
+      woundedNames.push(candidate.name);
+      victims.push({ tokenUuid: candidate.uuid, hitOnly: true });
+      continue;
+    }
     const deathId = newDeathId();
     const before = { tokenUuid: candidate.uuid, deathId, hp: minion.system.attributes.hp.value, temp: minion.system.attributes.hp.temp ?? 0 };
     expectMinionDeath(deathId, { tokenDocument: document, cause: "overkill", attack });
@@ -421,7 +515,8 @@ async function runOverkillConfirmation(decidingUserId, payload, attack) {
         "system.attributes.hp.value": 0,
         "system.attributes.hp.temp": 0,
         [`flags.${MODULE_ID}.killedBy`]: payload.killRecord,
-        [DEATH_FLAG_PATH]: deathId
+        [DEATH_FLAG_PATH]: deathId,
+        ...(hitsNeeded > 1 ? { [HITS_PATH]: [...taken, hitId] } : {})
       }));
     } catch (error) {
       errorLog(`${candidate.name} (${id}) could not be downed by the overkill:`, error);
@@ -441,6 +536,10 @@ async function runOverkillConfirmation(decidingUserId, payload, attack) {
     ui.notifications?.error(game.i18n.format("MINIONBANG.Notify.OverkillFailed", { names: failedNames.join(", ") }));
   }
 
+  if (woundedNames.length > 0) {
+    const text = game.i18n.format("MINIONBANG.Chat.OverkillHits", { count: woundedNames.length, needed: hitsNeeded });
+    await ChatMessage.create({ content: `<p>${text}</p>` });
+  }
   debugLog(`Overkill confirmed: ${killedNames.length} more down, ${describeKill(payload.killRecord)}.`);
 
   if (killedNames.length > 0) {

@@ -1,0 +1,14 @@
+<div class="minion-bang-form">
+  <p>{{localize "MINIONBANG.Unattributed.SettingsIntro"}}</p>
+  {{#each cases}}
+  <label class="minion-bang-check"><input type="checkbox" data-option="{{name}}" {{#if checked}}checked{{/if}}> <span>{{label}}</span></label>
+  {{/each}}
+  {{#each fields}}
+  <label class="minion-bang-field">
+    <span>{{label}}</span>
+    <select data-option="{{name}}">
+      {{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </label>
+  {{/each}}
+</div>

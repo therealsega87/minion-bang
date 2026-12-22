@@ -28,9 +28,12 @@ const activeModules = new Set(["minion-bang"]);
 const notifications = [];
 globalThis.ui = { notifications: { warn: (text, options) => notifications.push({ text, options }) } };
 
+const versions = { "midi-qol": "14.7.4", dae: "14.6.13", socketlib: "1.1.4", "lib-wrapper": "1.13.5.1" };
 globalThis.game = {
+  version: "14.371",
+  system: { id: "dnd5e", version: "6.1.2" },
   user: { isGM: false },
-  modules: { get: id => (id === "minion-bang" ? minionModule : { active: activeModules.has(id) }) },
+  modules: { get: id => (id === "minion-bang" ? minionModule : { version: versions[id], active: id in versions || activeModules.has(id) }) },
   settings: {
     get: (module, key) => settingValues[key] ?? false,
     register: (module, key, data) => { registered[key] = { module, ...data }; },
@@ -85,7 +88,10 @@ check("settings: preselection is a world setting, on by default", [registered.au
 check("settings: preselection is shown in the configuration", registered.autoSelectProposal?.config, true);
 check("settings: shared turns and bands is a world setting, off by default", [registered.groupsEnabled?.scope, registered.groupsEnabled?.default, registered.groupsEnabled?.type === Boolean, registered.groupsEnabled?.config], ["world", false, true, true]);
 check("settings: the group initiative mode is a world choice, one roll per group by default", [registered.groupInitiativeMode?.scope, registered.groupInitiativeMode?.default, registered.groupInitiativeMode?.type === String, Object.keys(registered.groupInitiativeMode?.choices ?? {})], ["world", "captain", true, ["captain", "average", "highest", "lowest", "median"]]);
+check("settings: group saving throws are a world choice, off by default", [registered.groupSavesMode?.scope, registered.groupSavesMode?.default, registered.groupSavesMode?.config, Object.keys(registered.groupSavesMode?.choices ?? {})], ["world", "off", true, ["off", "five", "band"]]);
 check("settings: the maximum table is stored for the world, hidden, empty means default", [registered.maximumsTable?.scope, registered.maximumsTable?.config, registered.maximumsTable?.default, registered.maximumsTable?.type === String], ["world", false, "", true]);
+check("settings: rules and damage without an attack are stored for the world, hidden, empty means default", ["minionRules", "damageWithoutAttack"].map(key => [registered[key]?.scope, registered[key]?.config, registered[key]?.default]), [["world", false, ""], ["world", false, ""]]);
+check("settings: their menus are for the GM only", ["menu:editRules", "menu:editUnattributed"].map(key => [registered[key]?.restricted, typeof registered[key]?.type]), [[true, "function"], [true, "function"]]);
 check("settings: the maximum table menu is for the GM only", [registered["menu:editMaximums"]?.restricted, typeof registered["menu:editMaximums"]?.type], [true, "function"]);
 check("settings: the diagnostics menu is registered", "menu:runDiagnostics" in registered, true);
 const api = minionModule.api;
@@ -104,9 +110,9 @@ check("player: no Token HUD hook registered", handlers.has("renderTokenHUD"), fa
 check("player: the initiative grouping key of dnd5e 6 is wrapped on every client", FakeCombatant.prototype.getInitiativeGroupingKey.minionBangWrapped, true);
 check("player: no grouping hook; only the turn synchronisation and token colour hooks", [(handlers.get("createCombatant") ?? []).length, (handlers.get("updateCombatant") ?? []).length, (handlers.get("createCombatantGroup") ?? []).length, (handlers.get("updateCombatantGroup") ?? []).length, (handlers.get("deleteCombatantGroup") ?? []).length], [1, 2, 2, 2, 2]);
 
-check("player: no bands button hook, the api has no bands window but keeps isMinion", [handlers.has("renderCombatTracker"), typeof minionModule.api?.openBandsWindow, typeof minionModule.api?.isMinion], [false, "undefined", "function"]);
-check("player: no minion death watch, but the previous hit points travel with its updates", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [1, 1]);
-check("player: the ring repair watches hit points and the Dead status", [(handlers.get("updateActor") ?? []).length, (handlers.get("createActiveEffect") ?? []).length, (handlers.get("deleteActiveEffect") ?? []).length], [1, 1, 1]);
+check("player: only the band status is drawn in the tracker, the api has no bands window but keeps isMinion", [(handlers.get("renderCombatTracker") ?? []).length, typeof minionModule.api?.openBandsWindow, typeof minionModule.api?.isMinion], [1, "undefined", "function"]);
+check("player: no minion death watch, but the previous hit points travel with its updates", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [3, 1]);
+check("player: the ring repair and the tracker watch hit points and the Dead status", [(handlers.get("updateActor") ?? []).length, (handlers.get("createActiveEffect") ?? []).length, (handlers.get("deleteActiveEffect") ?? []).length], [3, 2, 2]);
 check("player: no band turn hooks, only the colour one on the end of a combat", [handlers.has("updateCombat"), (handlers.get("deleteCombat") ?? []).length], [false, 1]);
 
 minionModule.api.custom = "kept";
@@ -116,11 +122,11 @@ check("GM: the version is written to the console", consoleLines.some(l => l.incl
 check("GM: the damage hook is registered", (handlers.get("dnd5e.preApplyDamage") ?? []).length, 1);
 check("GM: the Token HUD hook is registered", (handlers.get("renderTokenHUD") ?? []).length, 1);
 check("GM: the grouping hook, the group initiative hook and the turn synchronisation hooks are registered", [(handlers.get("createCombatant") ?? []).length, (handlers.get("updateCombatant") ?? []).length, (handlers.get("createCombatantGroup") ?? []).length, (handlers.get("updateCombatantGroup") ?? []).length, (handlers.get("deleteCombatantGroup") ?? []).length], [2, 3, 2, 3, 2]);
-check("GM: the band turn hooks are registered, a player has none", [(handlers.get("updateCombat") ?? []).length, (handlers.get("deleteCombat") ?? []).length], [1, 2]);
-check("GM: the bands button hook is registered and the api opens the window", [(handlers.get("renderCombatTracker") ?? []).length, typeof minionModule.api?.openBandsWindow], [1, "function"]);
+check("GM: the band turn hooks are registered, a player has none", [(handlers.get("updateCombat") ?? []).length, (handlers.get("deleteCombat") ?? []).length], [1, 3]);
+check("GM: the bands button hook is registered and the api opens the window", [(handlers.get("renderCombatTracker") ?? []).length, typeof minionModule.api?.openBandsWindow], [2, "function"]);
 check("GM: the api keeps isMinion and the schema version next to the bands window", [typeof minionModule.api?.isMinion, minionModule.api?.minionKillSchemaVersion], ["function", 1]);
-check("GM: the minion death watch is registered next to the ring repair", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [2, 1]);
-check("GM: the ring repair watches the Dead status too", [(handlers.get("createActiveEffect") ?? []).length, (handlers.get("deleteActiveEffect") ?? []).length], [1, 1]);
+check("GM: the minion death watch is registered next to the ring repair", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [4, 2]);
+check("GM: the ring repair and the tracker watch the Dead status too", [(handlers.get("createActiveEffect") ?? []).length, (handlers.get("deleteActiveEffect") ?? []).length], [2, 2]);
 check("the captaincy is passed on by the GM only (the colours are everybody's)", [(handlers.get("deleteCombatant") ?? []).length], [2]);
 check("every client watches the changes to colour the tokens", [handlers.has("canvasReady"), handlers.has("updateToken"), handlers.has("deleteCombatant")], [true, true, true]);
 check("the line also reaches the diagnostics buffer", getRecentLogs().some(l => l.level === "info" && l.text.includes("9.9.9")), true);

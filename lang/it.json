@@ -15,6 +15,16 @@
         "Label": "Esegui Diagnostica",
         "Hint": "Esegue un autotest del motore delle regole del modulo e permette di scaricare un report da condividere quando si chiede aiuto."
       },
+      "Rules": {
+        "Name": "Regole dei minion",
+        "Label": "Modifica le regole",
+        "Hint": "Quando cade un minion, quanti colpi servono, cosa dà overkill e a chi passa. Il valore iniziale sono le regole di Flee, Mortals!."
+      },
+      "Unattributed": {
+        "Name": "Danni senza un attacco",
+        "Label": "Scegli cosa fare",
+        "Hint": "Cosa fa Minion! quando un minion prende danni da una carta in chat senza essere stato bersagliato, o quando i suoi punti ferita vengono modificati a mano."
+      },
       "Groups": {
         "Name": "Turni condivisi e bande",
         "Hint": "Raggruppa i minion dello stesso stat block sotto un'unica iniziativa e permette al GM di dividerli in bande. Non è compatibile con Squad Combat Initiative: disattiva prima quel modulo."
@@ -23,10 +33,19 @@
         "Name": "Iniziativa dei gruppi",
         "Hint": "Come si decide l'iniziativa di un gruppo. Con \"Un tiro per gruppo\" un solo tiro vale per tutto il gruppo: quello del capitano, nelle bande che ne hanno uno. Con le altre modalità tira ogni membro e il gruppo prende la media, il tiro più alto, il più basso o la mediana dei tiri (le medie si arrotondano per eccesso). Vale solo se \"Turni condivisi e bande\" è attivo. Ogni banda creata con la finestra \"Gruppi e bande\" può avere una propria modalità e un proprio capitano."
       },
+      "GroupSaves": {
+        "Name": "Tiri salvezza di gruppo",
+        "Hint": "Un solo tiro salvezza per più minion della stessa banda quando lo stesso effetto li bersaglia. \"Fino a 5 minion\" è la regola opzionale di Flee, Mortals!. Con \"Tutta la banda\" si salvano tutti o falliscono tutti, anche nelle bande da 8 o 10. I minion in condizioni diverse (trattenuti, dietro copertura, con un bonus) tirano a parte. Funziona solo in combattimento e con \"Turni condivisi e bande\" attivo."
+      },
       "Maximums": {
         "Name": "Dimensione massima delle bande",
         "Label": "Modifica la tabella",
         "Hint": "Il numero massimo di creature di una banda per ogni grado di sfida. Il valore predefinito è la tabella delle regole. Modificarlo influisce sul bilanciamento del gioco. Vale per tutto il mondo."
+      },
+      "Versions": {
+        "Name": "Versioni",
+        "Label": "Controlla le versioni",
+        "Hint": "Mostra quali versioni di Foundry, dnd5e e dei moduli richiesti sono installate, e se Minion! funziona con queste."
       }
     },
     "Flag": {
@@ -61,7 +80,8 @@
       "ManyMore": "<strong>{attacker}</strong> mette a segno un overkill! Oltre a <strong>{target}</strong>, cadono altri {count} nemici.",
       "NoOverkill": "<strong>{attacker}</strong> ha deciso di non fare un overkill.",
       "NoOverkillConfirmed": "<strong>{attacker}</strong> ha premuto Conferma ma non ha scelto nessun minion: nessun overkill.",
-      "OverkillUndone": "L'overkill di <strong>{attacker}</strong> è annullato: si rialzano {count} minion."
+      "OverkillUndone": "L'overkill di <strong>{attacker}</strong> è annullato: si rialzano {count} minion.",
+      "OverkillHits": "L'overkill colpisce anche altri {count} minion, che resistono (servono {needed} colpi)."
     },
     "Notify": {
       "SceneNotViewed": "Overkill di Minion! saltato: il GM non sta guardando la scena in cui è avvenuto l'attacco.",
@@ -86,6 +106,14 @@
       "highest": "Tiro più alto",
       "lowest": "Tiro più basso",
       "median": "Mediana di tutti i membri"
+    },
+    "GroupSaves": {
+      "off": "Disattivati: tira ogni minion",
+      "five": "Un tiro ogni 5 minion al massimo (Flee, Mortals!)",
+      "band": "Un tiro per tutta la banda",
+      "Unavailable": "Minion!: i tiri salvezza di gruppo non funzionano con questa versione di Midi-QOL. Ogni minion tira il proprio tiro salvezza.",
+      "NeedsBands": "Minion!: i tiri salvezza di gruppo funzionano solo con \"Turni condivisi e bande\" attivo.",
+      "NeedsMidiSaves": "Minion!: per i tiri salvezza di gruppo serve \"Controllo Automatico dei Tiri Salvezza\" di Midi-QOL. Attivalo nelle impostazioni del suo workflow."
     },
     "GroupCard": {
       "Title": "{group} tira l'Iniziativa!",
@@ -168,6 +196,186 @@
       "ExistingLocked": "Questa banda ha già tirato l'iniziativa: modalità e capitano non si possono più cambiare.",
       "ExistingApplied": "Bande aggiornate: {count}.",
       "ExistingFailed": "Minion!: le bande esistenti non si sono potute aggiornare. Controlla la console per i dettagli."
+    },
+    "Rules": {
+      "Title": "Minion! - Regole dei minion",
+      "Intro": "Scegli un profilo pronto o cambia le singole regole. Valgono dal colpo successivo, per tutto il mondo.",
+      "Save": "Salva",
+      "Cancel": "Annulla",
+      "Saved": "Regole dei minion salvate. Profilo: {profile}.",
+      "NotSaved": "Non salvate: controlla la console.",
+      "Corrupt": "Minion!: le regole dei minion salvate non sono valide. Vengono usate quelle di Flee, Mortals!.",
+      "FallTitle": "Quando cade un minion",
+      "OverkillTitle": "Overkill",
+      "ChatTitle": "Chat",
+      "Profile": {
+        "Label": "Profilo",
+        "fleeMortals": "Flee, Mortals! (predefinito)",
+        "generous": "Generoso: overkill anche con incantesimi d'attacco e attacchi di opportunità",
+        "sturdy": "Minion robusti: 2 colpi, overkill solo in mischia",
+        "custom": "Personalizzato"
+      },
+      "attackHit": {
+        "Label": "Colpito da un attacco",
+        "falls": "Cade",
+        "atMax": "Cade se il danno raggiunge i suoi punti ferita massimi, altrimenti niente",
+        "normal": "Danni normali"
+      },
+      "failedSave": {
+        "Label": "Fallisce un tiro salvezza",
+        "falls": "Cade",
+        "atMax": "Cade se il danno raggiunge i suoi punti ferita massimi, altrimenti niente",
+        "normal": "Danni normali"
+      },
+      "savedSave": {
+        "Label": "Supera un tiro salvezza",
+        "atMax": "Cade se il danno raggiunge i suoi punti ferita massimi, altrimenti niente",
+        "unharmed": "Non subisce nulla",
+        "falls": "Cade",
+        "normal": "Danni normali"
+      },
+      "otherEffect": {
+        "Label": "Qualsiasi altro danno",
+        "atMax": "Cade se il danno raggiunge i suoi punti ferita massimi, altrimenti niente",
+        "unharmed": "Non subisce nulla",
+        "falls": "Cade",
+        "normal": "Danni normali"
+      },
+      "hits": {
+        "Label": "Colpi necessari per cadere",
+        "Hint": "Conta i colpi che lo farebbero cadere. Il conteggio si vede sul token e si azzera a fine combattimento. Ogni minion raggiunto da un overkill subisce un colpo."
+      },
+      "traitsFirst": {
+        "Label": "Resistenze e immunità contano prima"
+      },
+      "excludedTypes": {
+        "Label": "Tipi di danno che non contano",
+        "Hint": "I danni dei tipi spuntati non hanno mai effetto su un minion."
+      },
+      "overkillSources": {
+        "Label": "Cosa dà overkill",
+        "mwak": "Attacchi con arma in mischia",
+        "rwak": "Attacchi con arma a distanza",
+        "msak": "Attacchi con incantesimo in mischia",
+        "rsak": "Attacchi con incantesimo a distanza"
+      },
+      "overkillTargets": {
+        "Label": "A chi passa",
+        "sameStatBlock": "Stesso stat block",
+        "band": "Stessa banda (stesso stat block se non c'è una banda)",
+        "anyMinion": "Qualsiasi minion"
+      },
+      "overkillReach": {
+        "Label": "Fin dove arriva",
+        "weapon": "Portata o gittata corta dell'attacco",
+        "nearTarget": "Una casella attorno al minion colpito",
+        "unlimited": "Tutta la scena"
+      },
+      "overkillCount": {
+        "Label": "Quanti altri ne cadono",
+        "ceil": "Danni in eccesso ÷ punti ferita, per eccesso",
+        "floor": "Danni in eccesso ÷ punti ferita, per difetto",
+        "one": "Uno",
+        "all": "Tutti quelli a portata"
+      },
+      "opportunity": {
+        "Label": "Attacchi di opportunità",
+        "never": "Niente overkill (Minion! lo chiede)",
+        "allowed": "Overkill normale"
+      },
+      "chooser": {
+        "Label": "Chi sceglie",
+        "player": "Il giocatore che ha attaccato",
+        "gm": "Il GM",
+        "auto": "Nessuno: i più vicini"
+      },
+      "explain": {
+        "Label": "Spiega in chat quale regola ha deciso",
+        "off": "No",
+        "gm": "Solo al GM",
+        "everyone": "A tutti"
+      }
+    },
+    "Unattributed": {
+      "Title": "Minion! - Chi ha colpito?",
+      "Intro": "Un minion sta subendo danni da un attacco che Minion! non conosce.",
+      "Attacker": "Chi ha colpito",
+      "NoAttacker": "Nessuno, o non si sa (niente overkill)",
+      "All": "Stesso colpo per tutti",
+      "Damage": "Danni",
+      "KindLabel": "Tipo di colpo",
+      "Confirm": "Applica le regole dei minion",
+      "Leave": "Lascia i danni come sono",
+      "UnknownWeapon": "un'arma sconosciuta",
+      "Failed": "Minion!: non è stato possibile applicare i danni a {name}. Controlla la console.",
+      "Kind": {
+        "weaponAttack": "Attacco con arma",
+        "spellAttack": "Attacco con incantesimo",
+        "failedSave": "Tiro salvezza fallito",
+        "savedSave": "Tiro salvezza superato",
+        "other": "Altro danno"
+      },
+      "SettingsIntro": "Minion! capisce chi ha colpito dai bersagli dell'attacco. Scegli cosa fare quando un minion subisce danni senza essere stato bersagliato.",
+      "Option": {
+        "chatCard": "Danni applicati da una carta in chat",
+        "manualEdit": "Punti ferita modificati a mano (scheda, barra del token)",
+        "action": "Cosa fa Minion!",
+        "moment": "Quando",
+        "fallback": "Se il GM chiude la finestra",
+        "preselected": "Colpo già scelto quando la carta non lo dice"
+      },
+      "Choice": {
+        "ask": "Chiede al GM",
+        "auto": "Decide dalla carta, senza chiedere",
+        "off": "Niente",
+        "combat": "Solo in combattimento",
+        "always": "Sempre",
+        "asBefore": "I danni restano come sono",
+        "other": "Valgono come \"qualsiasi altro danno\""
+      }
+    },
+    "BandStatus": {
+      "Label": "In piedi: {standing} su {total}"
+    },
+    "Explain": {
+      "Title": "Regole dei minion",
+      "Origin": {
+        "attackHit": "colpito da un attacco",
+        "failedSave": "tiro salvezza fallito",
+        "savedSave": "tiro salvezza superato",
+        "otherEffect": "altro danno"
+      },
+      "NoDamage": "{name} non subisce nulla: nessun danno è passato ({origin}).",
+      "Normal": "{name} subisce {damage} danni normali ({origin}).",
+      "RuleUnharmed": "{name} non subisce nulla: {origin}.",
+      "ReachesMax": "{name} cade: {origin}, {damage} danni su {max} punti ferita massimi.",
+      "BelowMax": "{name} non subisce nulla: {origin}, {damage} danni su {max} punti ferita massimi.",
+      "RuleFalls": "{name} cade: {origin}.",
+      "LastHit": "{name} cade: colpo {hits} di {needed} ({origin}).",
+      "TakesHit": "{name} resiste: colpo {hits} di {needed} ({origin})."
+    },
+    "Versions": {
+      "Title": "Minion! - Versioni",
+      "InactiveTitle": "Minion! è inattivo",
+      "Active": "Le versioni vanno tutte bene: Minion! è attivo.",
+      "Inactive": "Minion! è installato, ma in questo mondo non fa nulla: alcune versioni non corrispondono.",
+      "WhatToDo": "Sistema le righe in rosso e ricarica la pagina. Bande, regole e impostazioni restano salvate.",
+      "Component": "Componente",
+      "Installed": "Installata",
+      "Needed": "Richiesta",
+      "Result": "Esito",
+      "Range": "dalla {min}, sotto la {below}",
+      "Close": "Chiudi",
+      "Untested": "Minion! funziona, ma non è ancora stato provato con: {list}.",
+      "State": {
+        "ok": "OK",
+        "untested": "OK, più nuova di quella provata",
+        "old": "Troppo vecchia",
+        "new": "Troppo nuova",
+        "missing": "Non installato",
+        "off": "Non attivo",
+        "wrong": "Altro sistema di gioco"
+      }
     }
   }
 }
