@@ -7,6 +7,9 @@ When a player character's weapon attack deals more damage than a minion's hit po
   <figcaption>The attack, the overkill dialog and the minions that fall.</figcaption>
 </figure>
 
+!!! note "These are the default rules"
+    This page describes *Flee, Mortals!*. Who gives overkill, how far it goes and who chooses can all [change](minion-rules.md#overkill).
+
 ## When overkill happens
 
 All of these must be true:

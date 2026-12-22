@@ -2,14 +2,25 @@
 
 ## Required
 
-| Package | Version |
-|---|---|
-| Foundry VTT | 13 or 14 (verified on 14.368) |
-| dnd5e | 5.3.2 to 5.3.x (verified on 5.3.3) |
-| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 13.0.64 or later on Foundry 13, 14.0.11 or later on Foundry 14 (verified on 14.0.16) |
-| [socketlib](https://foundryvtt.com/packages/socketlib) | any version for your Foundry |
+| | Foundry 13 | Foundry 14, dnd5e 5.3 | Foundry 14, dnd5e 6.1 |
+|---|---|---|---|
+| Foundry VTT | 13.351 or later | 14.368 or later | 14.367 or later |
+| dnd5e | 5.3.3 | 5.3.3 | 6.1.x |
+| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 13.0.74 or later | 14.0.21 or later | 14.7.2 or later |
+| [DAE](https://foundryvtt.com/packages/dae) | 13.0.31 or later | 14.0.19 or later | 14.6.11 or later |
+| [socketlib](https://foundryvtt.com/packages/socketlib) | 1.1.0 or later | 1.1.0 or later | 1.1.0 or later |
+| [libWrapper](https://foundryvtt.com/packages/lib-wrapper) | 1.12 or later | 1.12 or later | 1.12 or later |
 
-Midi-QOL depends on DAE and libWrapper. Foundry offers to install them along with it.
+Tested with Foundry 13.351, dnd5e 5.3.3 and Midi-QOL 13.0.74; Foundry 14.371, dnd5e 5.3.3 and Midi-QOL 14.0.21; Foundry 14.371, dnd5e 6.1.2 and Midi-QOL 14.7.4.
+
+## The version check
+
+When the world loads, Minion! checks the versions of Foundry, dnd5e, Midi-QOL, DAE, socketlib and libWrapper.
+
+- **Something doesn't match, or a module is missing or off:** Minion! stays enabled but does nothing, and a window shows the GM which line to fix. It comes back at every load until everything matches. Bands, rules and settings are kept.
+- **A newer version nobody has tried yet:** Minion! works, and tells the GM once.
+
+**Configure Settings → Minion! → Versions** shows the check at any time.
 
 ## Works with
 
@@ -28,7 +39,7 @@ Midi-QOL depends on DAE and libWrapper. Foundry offers to install them along wit
 ## Not supported
 
 - Overkill or the Minion trait without Midi-QOL.
-- dnd5e 5.4 and later. Minion! will follow once those versions, and the modules it depends on, are out and tested.
+- dnd5e 5.4, 6.0, and 6.2 or later. Minion! will follow new versions once they, and the modules it depends on, are out and tested.
 - Scenes measured in meters haven't been tested.
 
 ## After you update another module

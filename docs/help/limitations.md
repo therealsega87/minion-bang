@@ -3,7 +3,8 @@
 ## Overkill and the Minion trait
 
 - Minion! needs Midi-QOL, because it works from the damage Midi-QOL calculates.
-- Overkill reads the attack's action type: only melee and ranged weapon attacks (`mwak`, `rwak`) qualify. Spell attacks (`msak`, `rsak`) still trigger the Minion trait.
+- Overkill reads the attack's action type: by default only melee and ranged weapon attacks (`mwak`, `rwak`) qualify. Spell attacks (`msak`, `rsak`) still trigger the Minion trait, and can give overkill with your [own rules](../table/minion-rules.md).
+- When several damage trays belong to one attack, each one applied by hand is a separate damage.
 - The GM must be viewing the scene of the attack. If not, the minion hit still drops, but no overkill is offered.
 - Damage added after the attack by on-demand automations (CPR, GPS and similar modules) doesn't count towards overkill.
 - Scenes measured in meters haven't been tested.

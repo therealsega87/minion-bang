@@ -90,11 +90,14 @@ nav:
       - table/index.md
       - The Minion trait: table/minion-trait.md
       - Overkill: table/overkill.md
+      - Damage applied by hand: table/manual-damage.md
+      - Your own minion rules: table/minion-rules.md
       - Shared turns and bands:
           - bands/index.md
           - Setting up bands: bands/setup.md
           - Initiative and captains: bands/initiative.md
           - Turns: bands/turns.md
+          - Group saving throws: bands/saving-throws.md
           - Colors on the map: bands/colors.md
           - Bands already in combat: bands/existing.md
       - What happens when: table/edge-cases.md

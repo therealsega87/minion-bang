@@ -2,6 +2,9 @@
 
 A minion has hit points, but the rules treat almost any damage as lethal. Minion! applies the trait every time Midi-QOL applies damage to a minion.
 
+!!! note "These are the default rules"
+    This page describes *Flee, Mortals!*. You can [change every rule](minion-rules.md).
+
 ## What takes a minion down
 
 | What happened | Result |
@@ -35,4 +38,4 @@ The undo button on Midi-QOL's damage card puts the minion back on its feet, with
 
 ## When Minion! stays out of it
 
-Minion! acts only on damage Midi-QOL calculated. If you change a minion's hit points by hand, for example by typing on the sheet, the trait doesn't apply.
+If you change a minion's hit points by hand, for example by typing on the sheet, the trait doesn't apply unless you [ask for it](manual-damage.md#hit-points-edited-by-hand). Damage applied from a chat card does follow the rules: see [Damage applied by hand](manual-damage.md).

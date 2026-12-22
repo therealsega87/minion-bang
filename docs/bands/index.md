@@ -9,8 +9,10 @@ The feature is optional and **off by default**. In *Flee, Mortals!*, minions of 
 1. **Before the fight:** the minions are split into bands, automatically or by you. See [Setting up bands](setup.md).
 2. **At the initiative roll:** each band rolls once, usually through its captain. See [Initiative and captains](initiative.md).
 3. **During the fight:** each band holds one place in the tracker, and the turn moves through its members. See [Turns](turns.md).
-4. **On the map:** each band has a color that every player sees. See [Colors on the map](colors.md).
-5. **Changes:** you can recolor [bands already in combat](existing.md), and change their captain and initiative mode until they roll.
+4. **In the tracker:** each band shows how many of its minions still stand, for example **5/8**, with a dot for each one.
+5. **When they save together:** the minions of a band can share one saving throw. See [Group saving throws](saving-throws.md).
+6. **On the map:** each band has a color that every player sees. See [Colors on the map](colors.md).
+7. **Changes:** you can recolor [bands already in combat](existing.md), and change their captain and initiative mode until they roll.
 
 ## Turning it on
 

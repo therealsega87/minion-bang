@@ -10,7 +10,7 @@ No. Minion! works from the damage Midi-QOL calculates.
 
 ## Which Foundry versions does it support?
 
-Foundry 13 and 14. See [Compatibility](../reference/compatibility.md) for the other requirements.
+Foundry 13 and 14, with dnd5e 5.3 or 6.1. Each needs its own Midi-QOL: see [Compatibility](../reference/compatibility.md).
 
 ## Do my players have to do anything?
 
@@ -18,11 +18,23 @@ Only reload after an update. They attack as usual, and a player gets the overkil
 
 ## Can a monster or an NPC cause overkill?
 
-No. Only weapon attacks by player characters cause overkill. The [Minion trait](../table/minion-trait.md) applies to attacks from anyone.
+No. Only attacks by player characters cause overkill. The [Minion trait](../table/minion-trait.md) applies to attacks from anyone.
 
 ## Does overkill work with spells?
 
-No, only with weapon attacks.
+Not by default. Choose the **Generous** profile, or check the spell attacks, in the [minion rules](../table/minion-rules.md).
+
+## Can minions take more than one hit?
+
+Yes, up to five. See [Your own minion rules](../table/minion-rules.md#when-a-minion-falls).
+
+## Can a band make one saving throw?
+
+Yes. See [Group saving throws](../bands/saving-throws.md).
+
+## Why does Minion! ask me who hit?
+
+The damage came from an attack that hadn't targeted the minion. Target it before attacking, or change what happens in [Damage applied by hand](../table/manual-damage.md#the-options).
 
 ## Why does the GM see a waiting window?
 
