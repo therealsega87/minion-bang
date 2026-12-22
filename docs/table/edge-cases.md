@@ -1,6 +1,6 @@
 # What happens when
 
-Unusual situations, one line each.
+Unusual situations, one line each, with the default [minion rules](minion-rules.md).
 
 ## Attacks and damage
 
@@ -15,7 +15,9 @@ Unusual situations, one line each.
 | One attack hits several targets | Each target is handled on its own, and none of them is offered as an extra minion. |
 | A minion already at 0 hit points is hit again | No new death is recorded and no overkill starts. |
 | Someone applies the damage with the button on Midi-QOL's damage card | Same as when Midi-QOL applies it on its own. |
-| Someone edits a minion's hit points by hand | The Minion trait doesn't apply. |
+| The GM applies the damage by hand from the chat, and the attack had targeted the minion | Same as when Midi-QOL applies it. |
+| The same, but nobody had targeted the minion | In combat, Minion! [asks the GM who hit](manual-damage.md). |
+| Someone edits a minion's hit points by hand | The Minion trait doesn't apply, unless you [turn that on](manual-damage.md#hit-points-edited-by-hand). |
 
 ## Overkill
 

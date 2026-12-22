@@ -2,14 +2,19 @@
 
 ## Requirements
 
-| Package | Version |
-|---|---|
-| Foundry VTT | 13 or 14 |
-| dnd5e | 5.3.2 to 5.3.x |
-| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 13.0.64 or later on Foundry 13, 14.0.11 or later on Foundry 14 |
-| [socketlib](https://foundryvtt.com/packages/socketlib) | any version for your Foundry |
+| | Foundry 13 | Foundry 14, dnd5e 5.3 | Foundry 14, dnd5e 6.1 |
+|---|---|---|---|
+| Foundry VTT | 13.351 or later | 14.368 or later | 14.367 or later |
+| dnd5e | 5.3.3 | 5.3.3 | 6.1.x |
+| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 13.0.74 or later | 14.0.21 or later | 14.7.2 or later |
+| [DAE](https://foundryvtt.com/packages/dae) | 13.0.31 or later | 14.0.19 or later | 14.6.11 or later |
+| [socketlib](https://foundryvtt.com/packages/socketlib) | 1.1.0 or later | 1.1.0 or later | 1.1.0 or later |
+| [libWrapper](https://foundryvtt.com/packages/lib-wrapper) | 1.12 or later | 1.12 or later | 1.12 or later |
 
 Midi-QOL depends on DAE and libWrapper. Foundry offers to install them along with it.
+
+!!! warning "The right Midi-QOL for your dnd5e"
+    Midi-QOL and DAE have a separate release for each column of the table. If Foundry's package browser doesn't offer the one you need, install it from the manifest link on its page. When a version doesn't match, Minion! stays inactive and [tells you which one](../reference/compatibility.md#the-version-check).
 
 Minion! reads the damage Midi-QOL calculates, so Midi-QOL is required. [Compatibility](../reference/compatibility.md) covers the other modules.
 
@@ -23,7 +28,7 @@ Minion! reads the damage Midi-QOL calculates, so Midi-QOL is required. [Compatib
     ```
 
 3. Click **Install**.
-4. Open your world and enable **Minion!**, **Midi-QOL** and **socketlib** in **Manage Modules**.
+4. Open your world and enable **Minion!**, **Midi-QOL**, **DAE**, **socketlib** and **libWrapper** in **Manage Modules**.
 
 ## Optional modules
 

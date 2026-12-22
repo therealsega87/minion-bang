@@ -43,15 +43,19 @@ It runs on top of Midi-QOL, so your players attack the way they always do.
 
 **Overkill.** When a player character's weapon attack deals more damage than a minion's hit point maximum, the extra damage takes down more minions of the same kind within reach. The attacking player chooses which ones fall. [Read more](table/overkill.md).
 
-**Shared turns and bands.** Minions of the same kind share one initiative and one turn, split into bands. The GM sets up the bands in one window, and the turn moves through each band on its own. This part is optional and off by default. [Read more](bands/index.md).
+**Shared turns and bands.** Minions of the same kind share one initiative and one turn, split into bands. The GM sets up the bands in one window, and the turn moves through each band on its own. They can also [share their saving throws](bands/saving-throws.md). This part is optional and off by default. [Read more](bands/index.md).
+
+**Your own rules.** Minions that take two hits, overkill from spells, overkill that stays inside the band: every rule can be changed. [Read more](table/minion-rules.md).
 
 ## Requirements
 
-| Package | Version |
-|---|---|
-| Foundry VTT | 13 or 14 |
-| dnd5e | 5.3.2 to 5.3.x |
-| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 13.0.64 or later on Foundry 13, 14.0.11 or later on Foundry 14 |
-| [socketlib](https://foundryvtt.com/packages/socketlib) | any version for your Foundry |
+| | Foundry 13 | Foundry 14, dnd5e 5.3 | Foundry 14, dnd5e 6.1 |
+|---|---|---|---|
+| Foundry VTT | 13.351 or later | 14.368 or later | 14.367 or later |
+| dnd5e | 5.3.3 | 5.3.3 | 6.1.x |
+| [Midi-QOL](https://foundryvtt.com/packages/midi-qol) | 13.0.74 or later | 14.0.21 or later | 14.7.2 or later |
+| [DAE](https://foundryvtt.com/packages/dae) | 13.0.31 or later | 14.0.19 or later | 14.6.11 or later |
+| [socketlib](https://foundryvtt.com/packages/socketlib) | 1.1.0 or later | 1.1.0 or later | 1.1.0 or later |
+| [libWrapper](https://foundryvtt.com/packages/lib-wrapper) | 1.12 or later | 1.12 or later | 1.12 or later |
 
 You don't need the *Flee, Mortals!* module. If it's installed, Minion! recognizes its minions automatically. See the [installation steps](getting-started/installation.md).

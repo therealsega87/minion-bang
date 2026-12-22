@@ -6,20 +6,25 @@ Start at the top. The first item fixes more problems than all the others combine
 
 After an update, a normal reload can keep the old files in the browser cache, and the windows behave like the previous version. Ask every player to press ++ctrl+f5++. To see which version a browser runs, look for the line Minion! writes in the console (++f12++) when the world loads.
 
+## "Minion! is inactive"
+
+A version doesn't match. The window names it: update or enable what is marked in red, then reload. Midi-QOL and DAE have a separate release for each version of dnd5e, so check the [compatibility table](../reference/compatibility.md) before you install one.
+
 ## A minion doesn't drop
 
 1. **Is the actor a minion?** Open the sheet, go to **Special Traits** and look at the **Minion** box. Minions from the *Flee, Mortals!* module count even with the box unchecked. See [Marking minions](../getting-started/marking-minions.md).
 2. **Is the token unlinked?** An unlinked token has its own copy of the actor. Mark it with the skull button in its Token HUD.
-3. **Did Midi-QOL apply the damage?** Minion! only acts on damage Midi-QOL calculates. Typing new hit points on the sheet doesn't trigger the trait.
+3. **Did the damage come from a chat card?** Typing new hit points on the sheet doesn't trigger the trait, unless you [turn that on](../table/manual-damage.md#hit-points-edited-by-hand).
 4. **Was it "other" damage?** A saving throw the minion succeeded on, *magic missile* or an aura only kills when the damage reaches the minion's hit point maximum. See [The Minion trait](../table/minion-trait.md).
 5. **Is it immune?** An immune minion takes no damage and stays up.
+6. **Did someone change the rules?** Check **Minion rules** in the settings, and turn on **Explain in the chat which rule decided**.
 
 ## No overkill dialog
 
 All of these must be true:
 
 - the attacker is a **player character**, and its token is on the scene;
-- the attack is a **weapon attack**;
+- the attack is a **weapon attack**, unless you changed the [minion rules](../table/minion-rules.md);
 - the damage is higher than the minion's hit point maximum;
 - another minion of the same kind is in range;
 - it isn't an opportunity attack;

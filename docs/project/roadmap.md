@@ -4,7 +4,7 @@ Nothing here has a date.
 
 ## Next
 
-- **Band status in the tracker.** A count next to each band showing how many members are still standing.
+- **A new look.** The overkill dialog and the Groups and bands window, redesigned.
 - **Newer dnd5e and Midi-QOL.** Minion! follows them once they are released and tested.
 
 ## Version 2.0
@@ -15,7 +15,6 @@ Nothing here has a date.
 ## Later
 
 - A view of the bands for players.
-- Minions that take more than one hit.
-- One saving throw for a whole band.
+- Choosing the overkill directly on the map.
 
 Have an idea? Open an [issue on GitHub](https://github.com/therealsega87/minion-bang/issues) or write on [Discord](https://discord.com/users/688483231531532323). The more people ask for something, the sooner it moves up.

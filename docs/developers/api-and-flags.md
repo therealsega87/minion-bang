@@ -2,11 +2,19 @@
 
 ## API
 
-`isMinion` and `minionKillSchemaVersion` are available on every client from the `init` hook. `openBandsWindow` is added at `ready`, for the GM only.
+`active`, `isMinion` and `minionKillSchemaVersion` are available on every client from the `init` hook. `openBandsWindow` is added at `ready`, for the GM only.
 
 ```js
 const api = game.modules.get("minion-bang").api;
 ```
+
+### active
+
+```js
+api.active;
+```
+
+`false` when the [version check](../reference/compatibility.md#the-version-check) keeps Minion! inactive: it then calls no hook and changes nothing. Before 1.8.0 it doesn't exist.
 
 ### isMinion
 
@@ -62,6 +70,10 @@ Each death also gets its own id, the same as the hook's `eventId`:
 ```js
 actor.getFlag("minion-bang", "deathId");
 ```
+
+### Hits taken {#hits}
+
+With [rules](../table/minion-rules.md) that need more than one hit, `actor.getFlag("minion-bang", "hits")` is the list of the attacks that have hit the minion. It's cleared at the end of the combat.
 
 ### Bands {#band-flags}
 

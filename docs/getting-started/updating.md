@@ -7,6 +7,12 @@ After every update, **everyone at the table** reloads the page with ++ctrl+f5++.
 !!! warning "Use Ctrl+F5, not F5"
     A normal reload can keep the old files in the browser cache. The windows then behave like the previous version, and bugs that were already fixed seem to come back.
 
+## Coming from an older version
+
+Update **Midi-QOL and DAE first**, to the versions in [Compatibility](../reference/compatibility.md). With older ones Minion! stays inactive and shows the GM what to update. Your bands, rules and settings are kept.
+
+From 1.8.0 Minion! runs on dnd5e 5.3 and 6.1, so you don't have to move your world to dnd5e 6 to update it. If you do move it, back it up first: it can't be undone.
+
 ## Check which version is running
 
 When the world loads, Minion! writes its version in the browser console (++f12++). If a player reports something odd, ask for that line first. A browser still running the old version is behind many strange reports.

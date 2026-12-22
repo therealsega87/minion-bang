@@ -20,6 +20,10 @@ If the tracker is set to skip defeated combatants, Minion! skips them as well.
 
 If the turn can't move through every member, the GM gets a notification, and the console has the details.
 
+## Who still stands
+
+Next to each band the tracker shows how many of its minions are still standing, for example **5/8**, with one dot for each minion in the band's color. Players count only the minions they can see.
+
 ## Order in the tracker
 
 Every client rebuilds the turn order after each change to the groups, so everyone sees the same order.
