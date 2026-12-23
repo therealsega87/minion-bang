@@ -190,7 +190,7 @@ export function wrapTypedInitiative() {
 
 // The mark travels with the update: the GM who types may not be the one who looks after the bands.
 export function markTyped(combatant, changes, options) {
-  if (!typing.has(combatant.id) || typeof changes?.initiative !== "number" || !options || typeof options !== "object") return;
+  if (!typing.has(combatant.id) || changes?.initiative === undefined || !options || typeof options !== "object") return;
   options[MODULE_ID] = { ...(options[MODULE_ID] ?? {}), typedInitiative: true };
 }
 
@@ -267,8 +267,12 @@ async function completeGroup(combat, groupId) {
   if (typedValues.has(groupId)) {
     const value = typedValues.get(groupId);
     typedValues.delete(groupId);
-    await keepTyped(group, value);
-    return;
+    if (value !== null) {
+      await keepTyped(group, value);
+      return;
+    }
+    // The GM emptied the field: the band goes back to its rolls.
+    await releaseInitiative(group);
   }
   if (readGroupFlag(group, TYPED_FLAG) === true) {
     const value = readGroupFlag(group, LOCK_FLAG);
@@ -388,11 +392,13 @@ export function registerGroupInitiative() {
   Hooks.on("deleteCombatant", combatant => passCaptaincySafely(combatant));
   Hooks.on("updateCombatant", (combatant, changes, options) => {
     if (changes?.defeated === true) passCaptaincySafely(combatant);
-    if (changes?.initiative === undefined || changes.initiative === null) return;
+    if (changes?.initiative === undefined) return;
     const groupId = combatant._source?.group;
+    const byHand = options?.[MODULE_ID]?.typedInitiative === true;
+    if (byHand) typing.delete(combatant.id);
     if (!groupId) return;
-    if (options?.[MODULE_ID]?.typedInitiative === true) {
-      typing.delete(combatant.id);
+    if (changes.initiative === null && !(byHand && readGroupFlag(combatant.parent?.groups?.get(groupId), TYPED_FLAG) === true)) return;
+    if (byHand) {
       // Only the active GM uses it: kept elsewhere, it would come back if that GM became the active one.
       if (groupsActive() && isActiveGm()) typedValues.set(groupId, changes.initiative);
     } else if (ownRolls.has(groupId)) return;

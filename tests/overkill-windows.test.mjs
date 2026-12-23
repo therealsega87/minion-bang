@@ -1,7 +1,7 @@
 import { answers, chat, check, dialogs, finish, hpOf, makeToken, midiUse, newFight, notices, pause, settings, startCombat } from "./helpers/fight.mjs";
 import { applyMinionDamage, registerOverkillWatch } from "../scripts/adapters/damage-context.js";
 import { registerDamageCapture } from "../scripts/adapters/damage-capture.js";
-import { initSocket } from "../scripts/net/socket.js";
+import { STILL_OPEN_MS, initSocket } from "../scripts/net/socket.js";
 
 game.modules.get = () => ({ active: true });
 registerDamageCapture();
@@ -30,7 +30,8 @@ const nearest = window => ({ selectedIds: window.data.candidates.filter(c => c.c
 // The other client: "player" says how it behaves.
 let handlersOfPlayer = {};
 const sent = [];
-globalThis.socketlib = { registerModule: () => ({ register() {}, executeAsUser: async (name, user, ...args) => { sent.push([name, user]); return handlersOfPlayer[name]?.(...args); } }) };
+const registered = {};
+globalThis.socketlib = { registerModule: () => ({ register(name, run) { registered[name] = run; }, executeAsUser: async (name, user, ...args) => { sent.push([name, user]); return handlersOfPlayer[name]?.(...args); } }) };
 initSocket();
 
 function fight({ players = [] } = {}) {
@@ -277,6 +278,57 @@ async function undo(token, options, id) {
   check("a window that ends late leaves the marks of the next one", drawn.at(-1).destroyed === true, false);
   second();
   check("the last one takes them off", drawn.at(-1).destroyed, true);
+}
+{
+  // The player's side: what the GM asks through the socket.
+  const { hero, minions } = fight();
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 12, id: "M24" });
+  await pause();
+  const requestId = "R1";
+  await now("overkill")[0].press(null);
+  await pause();
+  const answer = registered.promptOverkill({ requestId, attackerName: "Akra", proposed: [{ id: "g1", name: "g1", distance: 5 }], others: [], maxSelectable: 1, excess: 6, damage: 12 });
+  await pause();
+  check("the player's client knows that its window is open", [registered.isOverkillOpen(requestId), registered.isOverkillOpen("other")], [true, false]);
+  registered.closeOverkill(requestId);
+  check("the GM closes it from afar, with no answer", [await answer, registered.isOverkillOpen(requestId)], [null, false]);
+}
+{
+  const { hero, minions } = fight({ players: [anna] });
+  const [used] = await midiUse({ attacker: hero, targets: [minions[0]], damage: 12, id: "M25" });
+  await pause();
+  await undo(minions[0], used, "M25");
+  await pause(80);
+  check("undone while the player chooses: both windows close", [now("waiting").length, sent.filter(([name]) => name === "closeOverkill").length, hpOf(minions)], [0, 1, [6, 6, 6, 6]]);
+}
+{
+  const { hero, minions } = fight({ players: [anna] });
+  handlersOfPlayer.isOverkillOpen = () => new Promise(() => {});
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 12, id: "M26" });
+  await pause();
+  await now("waiting")[0].press("decide");
+  await pause();
+  const mine = now("overkill")[0];
+  mine.x();
+  await pause(STILL_OPEN_MS - 500);
+  const before = mine.isOpen;
+  await pause(700);
+  check("the player's client does not answer: after three seconds the GM's window closes", [before, mine.isOpen], [true, false]);
+}
+{
+  // Real updates take time: the undo arrives while the victims are falling.
+  const { hero, minions } = fight();
+  for (const minion of minions) {
+    const { update } = minion.actor;
+    minion.actor.update = async function (...args) { await pause(20); return update.apply(this, args); };
+  }
+  const [used] = await midiUse({ attacker: hero, targets: [minions[0]], damage: 24, id: "M27" });
+  await pause();
+  now("overkill")[0].press({ selectedIds: ["g1", "g2", "g3"] });
+  await pause(30);
+  await undo(minions[0], used, "M27");
+  await pause(300);
+  check("undone while they fall: everybody is back", [hpOf(minions), minions[0].actor.flags["minion-bang"]?.overkill === undefined], [[6, 6, 6, 6], true]);
 }
 foundry.applications.api.DialogV2.wait = plainWait;
 answers.length = 0;

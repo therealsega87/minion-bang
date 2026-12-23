@@ -17,7 +17,7 @@
 ### Bands
 
 - **Two bands with the same initiative no longer mix their turns.**
-- **An initiative typed by the GM in the tracker stays**, until you choose **Roll the initiative again** on the band or reset the initiative.
+- **An initiative typed by the GM in the tracker stays**, until you empty the field, choose **Roll the initiative again** on the band or reset the initiative.
 - **Two minions are the same creature when both the name of the actor and its origin are the same.** A renamed copy, such as "Goblin Boss", has bands and overkill of its own. So do two actors made by hand, even with the same name.
 - Bands left without members go away, and free their number and colour.
 - The crown of the captain shows only on the bands that use a captain.

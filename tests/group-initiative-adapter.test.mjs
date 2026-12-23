@@ -717,5 +717,18 @@ for (const mode of ["captain", "average"]) {
   check("what Foundry reads in the field", [["12", 5], ["=7", 5], ["+2", 5], ["-1", 5], ["", 5], ["x", 5]].map(args => typedNumber(...args)), [12, 7, 7, 4, null, null]);
 }
 
+{
+  const { combat, group, members } = scenario(["a", "b"], "captain");
+  group.flags["minion-bang"] = { captain: "T-a" };
+  await type(members[0], 17);
+  await type(members[0], null);
+  check("the GM empties the field: the band is free again", [group.initiative, lockOf(group), group.flags["minion-bang"].typedInitiative], [null, undefined, undefined]);
+  combat.script = [4];
+  await combat.rollInitiative([members[0].id]);
+  await flush();
+  check("and its next roll counts", group.initiative, 4);
+}
+check("the mark of the typed initiative is put by a hook of Foundry", handlers.get("preUpdateCombatant")?.includes(markTyped), true);
+
 console.log(failures === 0 ? "\nAll group initiative checks passed.\n" : `\n${failures} group initiative check(s) failed.\n`);
 process.exit(failures === 0 ? 0 : 1);
