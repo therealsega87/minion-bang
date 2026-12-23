@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.0.1
+
+> **Nothing to redo.** Same Foundry, dnd5e and Midi-QOL versions as 2.0.0. After updating, everyone at the table reloads with **Ctrl+F5**.
+
+### Overkill
+
+- **Undoing an attack closes its overkill window.** Before, the player could still confirm, and minions fell to an attack that was no longer there.
+- **Closing the GM's waiting window now means "Nobody else falls".** Before, the next overkills waited until the player answered.
+- When the GM decides for a player, the window can't be closed with the X while the player's one is still open: Minion! tells you. The two buttons always work.
+- If another attack takes down a minion you had chosen, Minion! asks again. Before, that part of the overkill was lost.
+- With several owners connected, the window goes to who rolled the attack.
+- If the player disconnects while the GM is deciding, the GM no longer gets a second window.
+
+### Bands
+
+- **An initiative typed by the GM in the tracker stays**, until the band rolls again.
+- Two minions are the same creature when both the name and the origin are the same: a renamed copy, such as "Goblin Boss", has bands and overkill of its own.
+- Bands left without members go away, and free their number and colour.
+
+### Damage
+
+- After a fumble, the next damage from a macro no longer counts as a hit of that attack.
+- Damage from macros that use `MidiQOL.applyTokenDamage` is read the same way every time.
+- With another combat on the screen, a fallen minion is marked as defeated in its own, and the opportunity attack is recognised.
+
 ## 2.0.0
 
 > **Nothing to redo.** Same Foundry, dnd5e and Midi-QOL versions as 1.8.0. Your bands, rules and settings are kept. After updating, everyone at the table reloads with **Ctrl+F5**.

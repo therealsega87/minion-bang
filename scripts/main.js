@@ -8,6 +8,7 @@ import { initSocket } from "./net/socket.js";
 import { registerSettings } from "./settings.js";
 import { announceGroupsStatus, registerOverlapNotice } from "./groups-status.js";
 import { registerAutoGroups, reconcileAllCombats } from "./adapters/auto-groups.js";
+import { registerEmptyBands } from "./adapters/empty-bands.js";
 import { registerGroupInitiative, wrapInitiativeGroupingKey } from "./adapters/group-initiative.js";
 import { registerGroupSaves } from "./adapters/group-saves.js";
 import { registerTurnSync } from "./adapters/turn-sync.js";
@@ -87,6 +88,7 @@ Hooks.once("ready", () => {
   registerMinionTokenHudToggle();
   registerAutoGroups();
   registerGroupInitiative();
+  registerEmptyBands();
   registerBandTurns();
   registerBandsButton();
   registerBandMenu();

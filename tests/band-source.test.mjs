@@ -88,7 +88,7 @@ const idsOf = list => list.map(t => t.id);
   const types = groupByStatBlock([orc1, gob1, gob2]);
   check("types are grouped by stat block and sorted by name", types.map(t => [t.name, t.members.length]), [["Goblin", 2], ["Orc", 1]]);
   check("each type carries the maximum of its CR from the default table", types.map(t => t.maximum), [5, 8]);
-  check("each type carries its CR and key", types.map(t => [t.cr, t.key]), [[0.25, "Compendium.x.goblin"], [5, "Compendium.x.orc"]]);
+  check("each type carries its CR and key", types.map(t => [t.cr, t.key]), [[0.25, "Compendium.x.goblin|Goblin"], [5, "Compendium.x.orc|Orc"]]);
   check("members carry id, name, image and the middle of the token", types[0].members[0], { id: gob1.id, name: gob1.name, img: "tok.png", x: 300, y: 350 });
   settings.maximumsTable = JSON.stringify([{ cr: 0, max: 3 }]);
   check("the maximum comes from the table edited by the GM", groupByStatBlock([gob1])[0].maximum, 3);

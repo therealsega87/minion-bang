@@ -68,6 +68,8 @@ export function buildCapture({ kind, damage, attacker = null, card = null, attac
     attack: {
       itemName: card?.itemName ?? null,
       attackId,
+      // Who rolled, if the attacker is the one of the card.
+      userId: card?.attackerTokenUuid && card.attackerTokenUuid === attacker?.tokenUuid ? card.userId ?? null : null,
       itemUuid: card?.itemUuid ?? null,
       activityType: isAttack ? "attack" : kind === "other" ? "damage" : "save",
       attackMode: usable ? card.attackMode ?? null : null,

@@ -1,10 +1,11 @@
 import { highlightCandidates, setCandidateStrength, setCandidateHover, clearHighlights } from "./map-highlight.js";
 import { damageSplit, letterCandidates } from "../engine/overkill-view.js";
 import { bindSelectionLimit } from "./selection-binding.js";
+import { createDialogRegistry } from "./dialog-registry.js";
 import { MODULE_ID } from "../log.js";
 
 const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/overkill-dialog.hbs`;
-const openOverkillDialogs = new Map();
+const overkillDialogs = createDialogRegistry();
 
 function readAnswer(form) {
   const checked = form.querySelectorAll('input[name="minion-bang-target"]:checked');
@@ -36,9 +37,30 @@ function calculationText({ attackerName, weaponName, damage, excess, hpEach }) {
     : text("Source", { attacker: attackerName, weapon: weaponName });
 }
 
-export async function promptOverkillDialog(payload) {
+const guarded = new WeakSet();
+
+// Closed by hand (the X or Escape), the window first asks mayClose. The buttons and closeOverkillDialog always close it.
+function guardClose(dialog, mayClose) {
+  if (typeof mayClose !== "function" || guarded.has(dialog)) return;
+  guarded.add(dialog);
+  const close = dialog.close;
+  let asking = false;
+  dialog.close = async function (options = {}) {
+    if (options.submitted || options.minionBang) return close.call(this, options);
+    if (asking) return this;
+    asking = true;
+    try {
+      if (!(await mayClose())) return this;
+    } finally {
+      asking = false;
+    }
+    return close.call(this, options);
+  };
+}
+
+export async function promptOverkillDialog(payload, { mayClose = null } = {}) {
   const { requestId, attackerName, proposed, others, shortfall, maxSelectable, autoSelect = true, distanceUnits = "ft",
-    askOpportunityAttack = false } = payload;
+    askOpportunityAttack = false, fallenNames = [] } = payload;
   const lettered = letterCandidates(proposed, others);
   // "All those in range" has no limit but the list.
   const limit = Math.min(Number.isFinite(maxSelectable) ? maxSelectable : lettered.length, lettered.length);
@@ -60,6 +82,7 @@ export async function promptOverkillDialog(payload) {
     headline: limit === 1 ? text("HeadlineOne") : text("Headline", { count: limit }),
     calculation: calculationText(payload),
     candidates, shortfall,
+    fallenText: fallenNames.length > 0 ? text("Fallen", { names: fallenNames.join(", ") }) : "",
     opportunityText: askOpportunityAttack ? text("OpportunityHint", { attacker: attackerName }) : "",
     bearingTitle: text("Bearing"),
     limitText: limitText(chosenAtOpen)
@@ -89,7 +112,8 @@ export async function promptOverkillDialog(payload) {
       ],
       rejectClose: false,
       render: (event, dialog) => {
-        if (requestId) openOverkillDialogs.set(requestId, dialog);
+        guardClose(dialog, mayClose);
+        overkillDialogs.add(requestId, dialog);
         const limitLine = dialog.element.querySelector(".minion-bang-limit");
         const confirm = dialog.element.querySelector('button[data-action="confirm"]');
         const confirmLabel = dialog.element.querySelector('button[data-action="confirm"] span') ?? confirm;
@@ -110,7 +134,7 @@ export async function promptOverkillDialog(payload) {
       }
     });
   } finally {
-    if (requestId) openOverkillDialogs.delete(requestId);
+    overkillDialogs.remove(requestId);
     clearHighlights();
   }
 
@@ -118,5 +142,9 @@ export async function promptOverkillDialog(payload) {
 }
 
 export function closeOverkillDialog(requestId) {
-  openOverkillDialogs.get(requestId)?.close();
+  overkillDialogs.close(requestId);
+}
+
+export function isOverkillDialogOpen(requestId) {
+  return overkillDialogs.has(requestId);
 }

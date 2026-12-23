@@ -106,6 +106,8 @@
       "Shortfall": "The damage is enough for {count} more, but there is nobody else in range.",
       "ConfirmCount": "Drop {count}",
       "NobodyElse": "Nobody else falls",
+      "StillOpen": "Minion!: the window of {player} is still open. Choose who falls, or press \"Nobody else falls\".",
+      "Fallen": "Already down in the meantime: {names}. Choose again.",
       "Bearing": "Direction from the attacker",
       "OpportunityHint": "It isn't {attacker}'s turn. If this is an opportunity attack, there is no overkill."
     },
@@ -123,6 +125,7 @@
     },
     "Notify": {
       "SceneNotViewed": "Minion!: no overkill, because the GM is on another scene.",
+      "OverkillUndone": "Minion!: the attack was undone, so there is no overkill.",
       "OverkillFailed": "Minion!: the overkill could not drop {names}. If it happens again, save the report from the settings: Check Minion!."
     },
     "Diagnostics": {

@@ -16,7 +16,7 @@ export function hasRolled(group) {
 }
 
 export function readLiveGroups(combat = game.combat) {
-  return allGroups(combat).map(group => ({
+  return allGroups(combat).filter(group => Array.from(group.members ?? []).length > 0).map(group => ({
     id: group.id,
     name: group.name,
     members: Array.from(group.members ?? []).filter(member => member.tokenId).map(member => ({ id: member.tokenId, name: member.name, img: member.token?.texture?.src ?? member.img, creature: statBlockName(member.actor) })),

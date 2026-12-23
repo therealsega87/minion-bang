@@ -646,5 +646,49 @@ for (const [mode, expected] of [["average", 10], ["highest", 11], ["lowest", 9],
   check("the template lists the members with a loop", template.includes("{{#each members}}"), true);
 }
 
+// ---- the GM types an initiative in the tracker
+class MockTracker {
+  _onUpdateInitiative({ target }) { return target.combatant.update({ initiative: target.value }); }
+}
+globalThis.CONFIG.ui = { combat: MockTracker };
+const { markTyped, wrapTypedInitiative, releaseInitiative } = await import("../scripts/adapters/group-initiative.js");
+check("the tracker is wrapped once", [wrapTypedInitiative(), wrapTypedInitiative()], [true, false]);
+async function type(member, value) {
+  member.update = async changes => {
+    const options = {};
+    markTyped(member, changes, options);
+    member._source.initiative = changes.initiative;
+    fire("updateCombatant", member, changes, options);
+    // dnd5e copies the value on the group.
+    member.parent.groups.get(member._source.group).externalWrite(changes.initiative);
+  };
+  await new MockTracker()._onUpdateInitiative({ target: { combatant: member, value, closest: () => ({ dataset: { combatantId: member.id } }) } });
+  await flush();
+}
+for (const mode of ["captain", "average"]) {
+  const { combat, group, members } = scenario(["a", "b", "c"], mode);
+  group.flags["minion-bang"] = { captain: "T-a" };
+  combat.script = [10, 10, 10];
+  await combat.rollInitiative([members[0].id]);
+  await flush();
+  const calls = combat.rollCalls.length;
+  await type(members[1], 21);
+  check(`${mode}: the value typed by the GM stays, nobody rolls again`, [group.initiative, combat.rollCalls.length], [21, calls]);
+  combat.script = [3];
+  await combat.rollInitiative([members[2].id]);
+  await flush();
+  check(`${mode}: a later roll does not change it`, group.initiative, 21);
+  await type(members[0], 5);
+  check(`${mode}: the GM can change it again`, group.initiative, 5);
+  await releaseInitiative(group);
+  check(`${mode}: rolling the band again frees it`, [lockOf(group), group.flags["minion-bang"].typedInitiative], [undefined, undefined]);
+}
+{
+  const { combat, group, members } = scenario(["a", "b"], "captain");
+  group.flags["minion-bang"] = { captain: "T-a" };
+  await type(members[1], 17);
+  check("typed before any roll: the captain does not roll over it", [group.initiative, combat.rollCalls.length], [17, 0]);
+}
+
 console.log(failures === 0 ? "\nAll group initiative checks passed.\n" : `\n${failures} group initiative check(s) failed.\n`);
 process.exit(failures === 0 ? 0 : 1);

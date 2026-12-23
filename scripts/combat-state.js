@@ -1,22 +1,16 @@
+import { fightOf, startedCombat } from "./adapters/combat-lookup.js";
 import { debugLog, warnLog } from "./log.js";
-
-function combatantFor(tokenDocument) {
-  const combat = game.combat;
-  if (!combat || !tokenDocument) return null;
-  return combat.getCombatantsByToken?.(tokenDocument)?.[0] ?? null;
-}
 
 // A hit outside the attacker's own turn may be an opportunity attack, which gives no overkill: the window says so.
 export function possibleOpportunityAttack(attackerTokenDocument) {
-  const combat = game.combat;
-  const combatant = combatantFor(attackerTokenDocument);
-  if (!combat?.started || !combatant) return { ask: false, reason: "the attacker is not in a combat" };
+  const { combat, combatant } = fightOf(attackerTokenDocument) ?? {};
+  if (!combat?.started) return { ask: false, reason: "the attacker is not in a combat" };
   if (combat.combatant?.id !== combatant.id) return { ask: true, reason: "not the attacker's turn" };
   return { ask: false, reason: "attacker's own turn" };
 }
 
 export function killRecord(attackerTokenUuid, attackerName) {
-  const combat = game.combat?.started ? game.combat : null;
+  const combat = startedCombat(attackerTokenUuid ? fromUuidSync(attackerTokenUuid) : null);
   return {
     attackerTokenUuid: attackerTokenUuid ?? null,
     attackerName: attackerName ?? null,
@@ -37,7 +31,7 @@ export async function markDefeated(tokenDocument) {
   if (!actor) return;
   const midi = midiDefeatHandling();
   const deadId = CONFIG.specialStatusEffects.DEFEATED;
-  const combatant = combatantFor(tokenDocument);
+  const combatant = fightOf(tokenDocument)?.combatant ?? null;
   let statusBy = "Midi-QOL";
   let defeatedBy = "Midi-QOL";
 

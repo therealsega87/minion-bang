@@ -1,7 +1,7 @@
 import { computeGroupInitiative, describeGroupInitiative, INITIATIVE_MODES } from "../engine/group-initiative.js";
 import { groupsActive } from "../groups-status.js";
 import { chooseCaptain, lockDecision, replacementCaptain } from "../engine/band-captain.js";
-import { CAPTAIN_FLAG, LOCK_FLAG, MODE_FLAG, readGroupFlag } from "./group-flags.js";
+import { CAPTAIN_FLAG, LOCK_FLAG, MODE_FLAG, TYPED_FLAG, readGroupFlag } from "./group-flags.js";
 import { wrapMethod } from "../wrap.js";
 import { MODULE_ID, debugLog, infoLog, warnLog, errorLog } from "../log.js";
 
@@ -13,6 +13,9 @@ const busy = new Set();
 const dirty = new Set();
 const ownRolls = new Set();
 const lastCards = new Map();
+// Combatants whose initiative the GM is typing in the tracker, and the values typed that wait for their band.
+const typing = new Set();
+const typedValues = new Map();
 
 function isActiveGm() {
   return game.users?.activeGM?.isSelf === true;
@@ -67,10 +70,18 @@ async function postSummaryCard(group, mode, members, rolls, result) {
   });
 }
 
+// The band can roll again.
+export async function releaseInitiative(group) {
+  typedValues.delete(group.id);
+  for (const flag of [LOCK_FLAG, TYPED_FLAG]) {
+    if (readGroupFlag(group, flag) !== undefined) await group.unsetFlag(MODULE_ID, flag);
+  }
+}
+
 export async function resetGroupInitiatives(combat) {
   if (!game.user?.isGM || !groupsActive()) return;
   for (const group of Array.from(combat?.groups?.values?.() ?? [])) {
-    if (readGroupFlag(group, LOCK_FLAG) !== undefined) await group.unsetFlag(MODULE_ID, LOCK_FLAG);
+    await releaseInitiative(group);
     if (group.initiative !== null && group.initiative !== undefined) await group.update({ initiative: null });
     debugLog(`Group ${group.name}: initiative reset.`);
   }
@@ -138,6 +149,42 @@ export function wrapInitiativeGroupingKey() {
   });
 }
 
+// The GM types an initiative in the combat tracker. It is the only change by hand: rolls and other modules go another way.
+export function wrapTypedInitiative() {
+  return wrapMethod({
+    target: "CONFIG.ui.combat.prototype._onUpdateInitiative",
+    prototype: globalThis.CONFIG?.ui?.combat?.prototype,
+    name: "_onUpdateInitiative",
+    build: original => function (...args) {
+      const id = args[0]?.target?.closest?.("[data-combatant-id]")?.dataset.combatantId;
+      if (!id) return original.apply(this, args);
+      typing.add(id);
+      const done = () => { typing.delete(id); };
+      try {
+        const result = original.apply(this, args);
+        Promise.resolve(result).then(done, done);
+        return result;
+      } catch (error) {
+        done();
+        throw error;
+      }
+    }
+  });
+}
+
+// The mark travels with the update: the GM who types may not be the one who looks after the bands.
+export function markTyped(combatant, changes, options) {
+  if (!typing.has(combatant.id) || typeof changes?.initiative !== "number" || !options || typeof options !== "object") return;
+  options[MODULE_ID] = { ...(options[MODULE_ID] ?? {}), typedInitiative: true };
+}
+
+async function keepTyped(group, value) {
+  await group.setFlag(MODULE_ID, LOCK_FLAG, value);
+  await group.setFlag(MODULE_ID, TYPED_FLAG, true);
+  await writeGroupInitiative(group, value);
+  infoLog(`Group ${group.name}: initiative ${value}, typed by the GM.`);
+}
+
 export function wrapRollInitiative() {
   return wrapCombatMethod("rollInitiative", original => function (ids, ...rest) {
     if (game.user?.isGM && groupsActive() && ids !== undefined && ids !== null) {
@@ -201,6 +248,17 @@ async function completeGroup(combat, groupId) {
 
   const group = combat.groups?.get(groupId);
   if (!group) return;
+  if (typedValues.has(groupId)) {
+    const value = typedValues.get(groupId);
+    typedValues.delete(groupId);
+    await keepTyped(group, value);
+    return;
+  }
+  if (readGroupFlag(group, TYPED_FLAG) === true) {
+    const value = readGroupFlag(group, LOCK_FLAG);
+    if (lockDecision(value, group.initiative) === "restore") await writeGroupInitiative(group, value);
+    return;
+  }
   const mode = groupMode(group);
   if (mode === INITIATIVE_MODES.CAPTAIN) {
     await completeCaptainGroup(combat, group);
@@ -309,12 +367,16 @@ function passCaptaincySafely(combatant) {
 export function registerGroupInitiative() {
   wrapResetAll();
   wrapRollInitiative();
+  wrapTypedInitiative();
+  Hooks.on("preUpdateCombatant", markTyped);
   Hooks.on("deleteCombatant", combatant => passCaptaincySafely(combatant));
-  Hooks.on("updateCombatant", (combatant, changes) => {
+  Hooks.on("updateCombatant", (combatant, changes, options) => {
     if (changes?.defeated === true) passCaptaincySafely(combatant);
     if (changes?.initiative === undefined || changes.initiative === null) return;
     const groupId = combatant._source?.group;
-    if (!groupId || ownRolls.has(groupId)) return;
+    if (!groupId) return;
+    if (options?.[MODULE_ID]?.typedInitiative === true && groupsActive()) typedValues.set(groupId, changes.initiative);
+    else if (ownRolls.has(groupId)) return;
     scheduleGroupInitiative(combatant.parent, groupId);
   });
   Hooks.on("updateCombatantGroup", (group, changes) => {

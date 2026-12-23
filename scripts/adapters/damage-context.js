@@ -10,7 +10,7 @@ import { isMinionActor, statBlockKey } from "../minion-flags.js";
 import { possibleOpportunityAttack, killRecord, markDefeated } from "../combat-state.js";
 import { updateWithKillCredit } from "./combat-stats-credit.js";
 import { isRealDeath } from "../engine/minion-kill.js";
-import { DEATH_FLAG_PATH, expectMinionDeath, newDeathId } from "./minion-kill-hook.js";
+import { DEATH_FLAG, DEATH_FLAG_PATH, expectMinionDeath, newDeathId } from "./minion-kill-hook.js";
 import { recordOverkill, undoOverkill } from "./overkill-undo.js";
 import { HITS_PATH, hitsOf, withoutHit } from "./hit-count.js";
 import { explainHit } from "./rule-messages.js";
@@ -224,7 +224,8 @@ export function applyMinionDamage(actor, amount, updates, options) {
     debugLog(`${actor.name}: this update raises the hit points (undo or healing), left untouched.`);
     if ((actor.system?.attributes?.hp?.value ?? 0) <= 0) {
       if (hitsOf(actor).length > 0) updates[HITS_PATH] = undoing ? withoutHit(actor, attackId) : [];
-      Promise.resolve().then(() => undoOverkill(documentOf(actor, options), actor, attackId))
+      const hitDocument = documentOf(actor, options);
+      cancelOverkill(hitDocument?.uuid, attackId).then(() => undoOverkill(hitDocument, actor, attackId))
         .catch(err => errorLog("Error while undoing the overkill:", err));
     }
     return;
@@ -287,7 +288,7 @@ export function applyCapture({ actor, capture, updates, options }) {
     return;
   }
   const overkill = prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMax, hitDocument });
-  if (overkill) enqueueOverkill(overkill.decidingUserId, overkill.payload, capture.attack);
+  if (overkill) enqueueOverkill({ ...overkill, attack: capture.attack, deathId: updates[DEATH_FLAG_PATH] ?? null });
 }
 
 function recordDeath({ actor, updates, hitDocument, attack }) {
@@ -377,7 +378,7 @@ function prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMa
   if (eligible.length === 0) return null;
 
   const attackerActor = attackerToken.actor;
-  const decidingUserId = rules.chooser === "gm" ? null : resolveDecidingUserId(attackerActor);
+  const decidingUserId = rules.chooser === "gm" ? null : resolveDecidingUserId(attackerActor, context.userId);
   const opportunity = rules.opportunity === "allowed"
     ? { ask: false, reason: "the rules allow the overkill on opportunity attacks" }
     : possibleOpportunityAttack(attackerToken.document);
@@ -402,6 +403,7 @@ function prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMa
     hpEach: hpMax,
     shortfall,
     maxSelectable: additionalCount,
+    noLimit: !Number.isFinite(allowance),
     autoSelect: autoSelectEnabled()
   };
 
@@ -438,21 +440,46 @@ function candidatesInReach({ rules, context, attackerToken, hitToken, others, un
 }
 
 let overkillQueue = Promise.resolve();
-let pendingOverkills = 0;
+// The overkills still waiting for an answer or being applied.
+const pendingOverkills = new Set();
 
-function enqueueOverkill(decidingUserId, payload, attack) {
-  if (pendingOverkills > 0) debugLog(`Overkill dialog queued behind ${pendingOverkills} other(s).`);
-  pendingOverkills += 1;
-  overkillQueue = overkillQueue
-    .then(() => runOverkillConfirmation(decidingUserId, payload, attack))
+function enqueueOverkill({ decidingUserId, payload, attack, deathId }) {
+  if (pendingOverkills.size > 0) debugLog(`Overkill dialog queued behind ${pendingOverkills.size} other(s).`);
+  const entry = { decidingUserId, payload, attack, deathId, started: false, stop: new AbortController(), done: null };
+  pendingOverkills.add(entry);
+  entry.done = overkillQueue
+    .then(() => runOverkillConfirmation(entry))
     .catch(err => errorLog("Error while confirming overkill:", err))
-    .finally(() => { pendingOverkills -= 1; });
+    .finally(() => { pendingOverkills.delete(entry); });
+  overkillQueue = entry.done;
 }
 
-function resolveDecidingUserId(attackerActor) {
+// The attack is undone while its overkill is still open: the windows close and nobody else falls. If the overkill is
+// already being applied, this waits for its end, so that the undo finds everybody who fell.
+async function cancelOverkill(hitTokenUuid, attackId) {
+  if (!hitTokenUuid || !attackId) return;
+  const entries = [...pendingOverkills].filter(({ payload }) => payload.hitTokenUuid === hitTokenUuid && payload.attackId === attackId);
+  for (const entry of entries) entry.stop.abort();
+  await Promise.all(entries.filter(entry => entry.started).map(entry => entry.done));
+}
+
+// The hit minion can be back on its feet without the undo of the damage card: the death written with this hit is there,
+// and the hit points too.
+function attackUndone({ stop, payload, deathId }) {
+  if (stop.signal.aborted) return true;
+  const actor = fromUuidSync(payload.hitTokenUuid)?.actor;
+  return Boolean(actor && deathId) && actor.getFlag?.(MODULE_ID, DEATH_FLAG) === deathId && (actor.system?.attributes?.hp?.value ?? 0) > 0;
+}
+
+// The one who rolled the attack chooses. Without a player who did (the GM rolled, or the roll is unknown): the player whose
+// character this is, or any owner who is connected.
+function resolveDecidingUserId(attackerActor, rolledBy = null) {
   if (!attackerActor) return null;
-  const owner = game.users.players.find(u => u.active && attackerActor.testUserPermission(u, "OWNER"));
-  return owner?.id ?? null;
+  const owners = game.users.players.filter(user => user.active && attackerActor.testUserPermission(user, "OWNER"));
+  const chosen = owners.find(user => user.id === rolledBy)
+    ?? owners.find(user => user.character && user.character.id === attackerActor.id)
+    ?? owners[0];
+  return chosen?.id ?? null;
 }
 
 async function announceNoOverkill(payload) {
@@ -461,17 +488,59 @@ async function announceNoOverkill(payload) {
   });
 }
 
-async function runOverkillConfirmation(decidingUserId, payload, attack) {
-  const answer = payload.automatic
-    ? { selectedIds: payload.proposed.map(c => c.id) }
-    : await requestOverkillConfirmation(decidingUserId, payload);
-  if (!answer || typeof answer !== "object") {
-    debugLog(`Overkill cancelled: ${payload.attackerName} decided not to overkill.`);
-    await announceNoOverkill(payload);
+const standsStill = candidate => {
+  const actor = candidate.uuid ? fromUuidSync(candidate.uuid)?.actor : null;
+  return Boolean(actor) && (actor.system?.attributes?.hp?.value ?? 0) > 0;
+};
+
+// The same choice among those still standing. keep: the ones already chosen, which stay chosen.
+function amongStanding(payload, keep = []) {
+  const all = [...payload.proposed, ...payload.others];
+  const left = all.filter(standsStill);
+  if (left.length === all.length) return payload;
+  const max = payload.noLimit ? left.length : payload.maxSelectable;
+  const kept = left.filter(candidate => keep.includes(candidate.id));
+  const rest = left.filter(candidate => !keep.includes(candidate.id)).sort((a, b) => a.distance - b.distance);
+  const order = [...kept, ...rest];
+  return { ...payload, proposed: order.slice(0, max), others: order.slice(max), maxSelectable: max, shortfall: Math.max(0, max - left.length) };
+}
+
+// Who falls: { payload, selectedIds }, or null when nobody else does. Another attack can take down a chosen minion while the
+// window is open: then the choice is asked again, so that no part of the overkill is lost.
+async function chooseWhoFalls(entry) {
+  let payload = amongStanding(entry.payload);
+  for (;;) {
+    if (payload.proposed.length + payload.others.length === 0) return { payload, selectedIds: [] };
+    const answer = payload.automatic
+      ? { selectedIds: payload.proposed.map(c => c.id) }
+      : await requestOverkillConfirmation(entry.decidingUserId, payload, { signal: entry.stop.signal });
+    if (!Array.isArray(answer?.selectedIds)) return null;
+    if (attackUndone(entry)) return null;
+    const next = amongStanding(payload, answer.selectedIds);
+    const standing = new Set([...next.proposed, ...next.others].map(c => c.id));
+    const lost = [...payload.proposed, ...payload.others].filter(c => answer.selectedIds.includes(c.id) && !standing.has(c.id));
+    const chosen = answer.selectedIds.filter(id => standing.has(id));
+    if (lost.length === 0 || chosen.length >= Math.min(next.maxSelectable, standing.size)) {
+      return { payload, selectedIds: lost.length > 0 ? chosen : answer.selectedIds };
+    }
+    debugLog(`Chosen but already down: ${lost.map(c => c.id).join(", ")}. The choice is asked again.`);
+    payload = { ...next, fallenNames: lost.map(c => c.name) };
+  }
+}
+
+async function runOverkillConfirmation(entry) {
+  entry.started = true;
+  const choice = attackUndone(entry) ? null : await chooseWhoFalls(entry);
+  if (attackUndone(entry)) {
+    debugLog(`The attack of ${entry.payload.attackerName} was undone: no overkill.`);
+    ui.notifications?.info(game.i18n.localize("MINIONBANG.Notify.OverkillUndone"));
     return;
   }
-  if (!Array.isArray(answer.selectedIds) || !answer.selectedIds.length) {
-    debugLog(`No minion selected: ${payload.attackerName} pressed Confirm without choosing any minion.`);
+  const { attack } = entry;
+  const payload = choice?.payload ?? entry.payload;
+  const answer = { selectedIds: choice?.selectedIds ?? [] };
+  if (!answer.selectedIds.length) {
+    debugLog(choice ? `No minion selected: nobody else falls to the hit of ${payload.attackerName}.` : `Overkill cancelled: ${payload.attackerName} decided not to overkill.`);
     await announceNoOverkill(payload);
     return;
   }
@@ -490,6 +559,7 @@ async function runOverkillConfirmation(decidingUserId, payload, attack) {
   const failedNames = [];
   const victims = [];
   for (const id of accepted) {
+    if (entry.stop.signal.aborted) break;
     const candidate = allowed.get(id);
     const document = candidate.uuid ? fromUuidSync(candidate.uuid) : null;
     const minion = document?.actor;

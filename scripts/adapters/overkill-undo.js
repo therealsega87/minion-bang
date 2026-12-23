@@ -1,12 +1,9 @@
 import { MODULE_ID, debugLog, warnLog, escapeHtml } from "../log.js";
+import { fightOf } from "./combat-lookup.js";
 import { DEATH_FLAG } from "./minion-kill-hook.js";
 import { HITS_PATH, hitsOf, withoutHit } from "./hit-count.js";
 
 export const OVERKILL_FLAG = "overkill";
-
-function combatantOf(tokenDocument) {
-  return game.combat?.getCombatantsByToken?.(tokenDocument)?.[0] ?? null;
-}
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -38,7 +35,7 @@ async function standUpOne(tokenDocument, midiHandled) {
     debugLog(`${tokenDocument.name}: Midi-QOL left the Dead status, Minion! removes it.`);
   }
   await removeDead(actor);
-  const combatant = combatantOf(tokenDocument);
+  const combatant = fightOf(tokenDocument)?.combatant;
   if (!combatant?.defeated) return;
   try {
     await combatant.update({ defeated: false });

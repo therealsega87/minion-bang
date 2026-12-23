@@ -1,7 +1,8 @@
-import { CAPTAIN_FLAG, LOCK_FLAG, readGroupFlag } from "../adapters/group-flags.js";
+import { CAPTAIN_FLAG, readGroupFlag } from "../adapters/group-flags.js";
+import { releaseInitiative } from "../adapters/group-initiative.js";
 import { groupsActive } from "../groups-status.js";
 import { isMinionActor } from "../minion-flags.js";
-import { MODULE_ID, errorLog } from "../log.js";
+import { errorLog } from "../log.js";
 import { openBandsWindow } from "./bands-window.js";
 import { frameTokens } from "./camera.js";
 
@@ -16,7 +17,7 @@ const membersOf = group => Array.from(group?.members ?? []);
 export async function rerollBand(combat, group) {
   const members = membersOf(group);
   if (members.length === 0) return false;
-  if (readGroupFlag(group, LOCK_FLAG) !== undefined) await group.unsetFlag(MODULE_ID, LOCK_FLAG);
+  await releaseInitiative(group);
   await combat.updateEmbeddedDocuments("Combatant", members.map(member => ({ _id: member.id, initiative: null })));
   await group.update({ initiative: null });
   const captain = members.find(member => member.tokenId === readGroupFlag(group, CAPTAIN_FLAG));

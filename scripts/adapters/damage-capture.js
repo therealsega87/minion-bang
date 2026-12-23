@@ -16,6 +16,32 @@ function attachPayload(options, payload) {
 
 const passesByTarget = new Map();
 
+// Midi-QOL calculates the damage of an attack once per part, and says so in its options. applyTokenDamage, which macros
+// call, calculates it only once: that call is complete, and belongs to no attack.
+function belongsToAttack(midi) {
+  return Object.hasOwn(midi, "challengeModeAR") || midi.applyDamage === true || Boolean(midi.itemCardUuid) || attackByTarget.has(midi.targetUuid);
+}
+
+function emptyPayload(attack) {
+  return { damage: { default: 0, other: 0, bonus: 0 }, healing: 0, tempHp: 0, attack };
+}
+
+function addPass(payload, name, damages, options) {
+  payload.damage[name] = sumDamage(damages, options, currentRules());
+  payload.healing += sumOfType(damages, "healing");
+  payload.tempHp += sumOfType(damages, "temphp");
+}
+
+// An attack that ended without damage, such as a fumble, must not explain the next damage of the same minion.
+function forgetAttack(workflow) {
+  for (const token of workflow?.targets ?? []) {
+    const uuid = tokenUuid(token);
+    if (!uuid) continue;
+    attackByTarget.delete(uuid);
+    passesByTarget.delete(uuid);
+  }
+}
+
 // Midi-QOL 14.7 hands out canvas Tokens in its token sets and workflow.token; from 14.8 they are
 // TokenDocuments, and from 14.9 a TokenDocument no longer has a `document` shim. Accept both.
 function tokenUuid(token) {
@@ -31,6 +57,8 @@ function buildAttackDetails(workflow) {
   return {
     itemName: workflow?.item?.name ?? "unknown item",
     attackId: workflow?.itemCardUuid ?? null,
+    // Midi-QOL runs the attack on the client of whoever rolled it.
+    userId: game.user?.id ?? null,
     itemUuid: workflow?.item?.uuid ?? null,
     activityType: activity?.type ?? null,
     attackMode,
@@ -72,14 +100,17 @@ export function registerDamageCapture() {
   if (!game.modules.get("midi-qol")?.active) return;
 
   Hooks.on("midi-qol.DamageRollComplete", (workflow) => {
+    forgetAttack(workflow);
+    if (workflow?.isFumble) return;
     const attack = buildAttackDetails(workflow);
     for (const token of workflow?.targets ?? []) {
       const uuid = tokenUuid(token);
       if (!uuid) continue;
       attackByTarget.set(uuid, attack);
-      passesByTarget.delete(uuid);
     }
   });
+
+  Hooks.on("midi-qol.RollComplete", workflow => forgetAttack(workflow));
 
   Hooks.on("midi-qol.dnd5ePreCalculateDamage", (actor, damages) => {
     if (Array.isArray(damages)) rolledValues.set(damages, damages.map(damage => damage.value));
@@ -90,23 +121,21 @@ export function registerDamageCapture() {
     if (!uuid) return;
 
     let entry = passesByTarget.get(uuid);
+    // The damage card calculates again, for its preview, with the options of a hit already read.
+    if (options.midi.minionBang && options.midi.minionBang !== entry?.payload) return;
+    if (!belongsToAttack(options.midi)) {
+      const payload = emptyPayload(null);
+      addPass(payload, PASSES[0], damages, options);
+      attachPayload(options, payload);
+      return;
+    }
     if (!entry) {
-      entry = {
-        payload: {
-          damage: { default: 0, other: 0, bonus: 0 },
-          healing: 0,
-          tempHp: 0,
-          attack: attackByTarget.get(uuid) ?? null
-        },
-        pass: 0
-      };
+      entry = { payload: emptyPayload(attackByTarget.get(uuid) ?? null), pass: 0 };
       attachPayload(options, entry.payload);
       passesByTarget.set(uuid, entry);
     }
 
-    entry.payload.damage[PASSES[entry.pass]] = sumDamage(damages, options, currentRules());
-    entry.payload.healing += sumOfType(damages, "healing");
-    entry.payload.tempHp += sumOfType(damages, "temphp");
+    addPass(entry.payload, PASSES[entry.pass], damages, options);
     entry.pass += 1;
 
     if (entry.pass >= PASSES.length || singleDamageCalculation()) {

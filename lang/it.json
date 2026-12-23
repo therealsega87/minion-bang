@@ -106,6 +106,8 @@
       "Shortfall": "I danni basterebbero per altri {count}, ma non c'è nessun altro a portata.",
       "ConfirmCount": "Abbatti {count}",
       "NobodyElse": "Nessun altro cade",
+      "StillOpen": "Minion!: la finestra di {player} è ancora aperta. Scegli chi cade, oppure premi \"Nessun altro cade\".",
+      "Fallen": "Nel frattempo sono già a terra: {names}. Scegli di nuovo.",
       "Bearing": "Direzione dall'attaccante",
       "OpportunityHint": "Non è il turno di {attacker}. Se è un attacco di opportunità, l'overkill non si applica."
     },
@@ -123,6 +125,7 @@
     },
     "Notify": {
       "SceneNotViewed": "Minion!: nessun overkill, perché il GM sta guardando un'altra scena.",
+      "OverkillUndone": "Minion!: l'attacco è stato annullato, quindi niente overkill.",
       "OverkillFailed": "Minion!: l'overkill non è riuscito ad abbattere {names}. Se succede ancora, salva il report dalle impostazioni: Controllo di Minion!."
     },
     "Diagnostics": {

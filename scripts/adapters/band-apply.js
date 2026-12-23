@@ -1,6 +1,6 @@
-import { MODULE_ID, debugLog } from "../log.js";
+import { MODULE_ID, debugLog, warnLog } from "../log.js";
 import { validateApply } from "../engine/band-apply.js";
-import { createGroups } from "./create-groups.js";
+import { createGroups, finishGroups } from "./create-groups.js";
 import { ALONE_FLAG, BY_HAND_FLAG, CAPTAIN_FLAG, COLOR_FLAG, MODE_FLAG } from "./group-flags.js";
 
 export function liveState() {
@@ -33,14 +33,15 @@ export async function applyBandPlan(plan) {
   const scene = canvas.scene;
   if (!scene) throw new Error("There is no active scene.");
   const progress = { combatCreated: false, groups: 0, combatants: 0 };
+  let combat = game.combat;
+  let groupIds = [];
   try {
-    let combat = game.combat;
     if (!combat) {
       combat = await getDocumentClass("Combat").create({ scene: scene.id, active: true });
       progress.combatCreated = true;
       debugLog("Combat created for the bands.");
     }
-    const groupIds = await createGroups(combat, plan.groups.map(group => ({ name: group.name, flags: { [MODULE_ID]: groupFlags(group) } })));
+    groupIds = await createGroups(combat, plan.groups.map(group => ({ name: group.name, flags: { [MODULE_ID]: groupFlags(group) } })));
     progress.groups = groupIds.length;
     const data = [];
     plan.groups.forEach((group, index) => {
@@ -58,5 +59,11 @@ export async function applyBandPlan(plan) {
   } catch (error) {
     error.partial = progress;
     throw error;
+  } finally {
+    try {
+      progress.groups -= await finishGroups(combat, groupIds);
+    } catch (error) {
+      warnLog("The bands left empty could not be removed:", error);
+    }
   }
 }
