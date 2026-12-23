@@ -89,7 +89,7 @@ After every update, everyone at the table reloads with **Ctrl+F5**. A plain relo
 3. Hit one hard with a weapon attack, next to a few others.
 4. For the bands, prepare a combat and answer **Yes** in the combat tracker.
 
-The [first fight walkthrough](https://therealsega87.github.io/minion-bang/getting-started/first-fight/) takes ten minutes.
+The [first fight walkthrough](https://therealsega87.github.io/minion-bang/start/first-fight/) takes ten minutes.
 
 ## 🧩 Requirements
 
@@ -112,11 +112,11 @@ The guide lists the [known limitations](https://therealsega87.github.io/minion-b
 
 ## 🤝 Better together: Combat Stats
 
-[Combat Stats](https://foundryvtt.com/packages/combat-stats), by [Smantella](https://github.com/Smantella), remembers who carried every fight. Since version 4.4.0 it counts minion kills apart, so a goblin horde no longer inflates your numbers: the chat shows **2 (5)** for two ordinary kills and five minions. The [guide](https://therealsega87.github.io/minion-bang/reference/combat-stats/) explains how the two work together.
+[Combat Stats](https://foundryvtt.com/packages/combat-stats), by [Smantella](https://github.com/Smantella), remembers who carried every fight. Since version 4.4.0 it counts minion kills apart, so a goblin horde no longer inflates your numbers: the chat shows **2 (5)** for two ordinary kills and five minions. The [guide](https://therealsega87.github.io/minion-bang/help/compatibility/#combat-stats) explains how the two work together.
 
 ## 🛠️ For module developers
 
-Minion! calls `minion-bang.minionKill` once for every minion that dies, with its attacker, its challenge rating and the cause. `game.modules.get("minion-bang").api.isMinion(actor)` tells minions apart from other creatures. The [developer pages](https://therealsega87.github.io/minion-bang/developers/) describe the event, the API and the flags.
+Minion! calls `minion-bang.minionKill` once for every minion that dies, with its attacker, its challenge rating and the cause. `game.modules.get("minion-bang").api.isMinion(actor)` tells minions apart from other creatures. The [developer pages](https://therealsega87.github.io/minion-bang/more/developers/) describe the event, the API and the flags.
 
 ## 🐛 Bugs and ideas
 
