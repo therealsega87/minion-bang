@@ -35,7 +35,7 @@ export function initiativeRolled(combat) {
 }
 
 // The groups made here have a number, a colour and a captain, like those of the window: without them the tracker shows
-// several equal rows, and on dnd5e 5.3 nobody would roll for the band.
+// several equal rows.
 async function applyPlan(combat, plan, nameByKey) {
   const touched = plan.add.map(({ groupId }) => groupId);
   const members = plan.add.flatMap(({ groupId, memberIds }) => memberIds.map(id => ({ _id: id, group: groupId })));
