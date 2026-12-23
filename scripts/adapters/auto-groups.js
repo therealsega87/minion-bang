@@ -7,7 +7,7 @@ import { groupsActive } from "../groups-status.js";
 import { challengeRatingOf, isMinionActor, statBlockKey, statBlockName } from "../minion-flags.js";
 import { MODULE_ID, debugLog, errorLog } from "../log.js";
 import { createGroups } from "./create-groups.js";
-import { BY_HAND_FLAG, COLOR_FLAG, isMarkedAlone, readGroupFlag } from "./group-flags.js";
+import { BY_HAND_FLAG, CAPTAIN_FLAG, COLOR_FLAG, isMarkedAlone, readGroupFlag } from "./group-flags.js";
 import { tokenPlace } from "./band-source.js";
 import { completeLateGroup } from "./group-initiative.js";
 
@@ -34,8 +34,8 @@ export function initiativeRolled(combat) {
   return Array.from(combat.combatants).some(combatant => Number.isFinite(combatant.initiative));
 }
 
-// The groups made here have a number and a colour, like those of the window: without them the tracker shows
-// several equal rows.
+// The groups made here have a number, a colour and a captain, like those of the window: without them the tracker shows
+// several equal rows, and on dnd5e 5.3 nobody would roll for the band.
 async function applyPlan(combat, plan, nameByKey) {
   const touched = plan.add.map(({ groupId }) => groupId);
   const members = plan.add.flatMap(({ groupId, memberIds }) => memberIds.map(id => ({ _id: id, group: groupId })));
@@ -43,10 +43,11 @@ async function applyPlan(combat, plan, nameByKey) {
     const present = Array.from(combat.groups ?? []);
     const taken = present.map(group => group.name);
     const colors = pickFreeColors(plan.create.length, present.map(group => readGroupFlag(group, COLOR_FLAG)));
-    const data = plan.create.map(({ key }, index) => {
+    const data = plan.create.map(({ key, memberIds }, index) => {
       const [name] = bandNames(game.i18n.format("MINIONBANG.Bands.DefaultName", { name: nameByKey.get(key) ?? String(key) }), 1, taken);
       taken.push(name);
-      return { name, flags: { [MODULE_ID]: { [COLOR_FLAG]: colors[index] } } };
+      const captain = Array.from(combat.combatants).find(({ id }) => id === memberIds[0])?.tokenId;
+      return { name, flags: { [MODULE_ID]: { [COLOR_FLAG]: colors[index], ...(captain ? { [CAPTAIN_FLAG]: captain } : {}) } } };
     });
     const ids = await createGroups(combat, data);
     ids.forEach((groupId, index) => {

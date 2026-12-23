@@ -81,7 +81,7 @@ const sizesOf = (combat, ids) => {
   return [...counts.values()].sort((a, b) => b - a);
 };
 function addCombatant(combat, actor, { initiative = null, group = null, quiet = false, alone = false } = {}) {
-  const combatant = { id: `C${++counter}`, name: actor.name, actor, initiative, _source: { group }, parent: combat, flags: alone ? { "minion-bang": { alone: true } } : {} };
+  const combatant = { id: `C${++counter}`, tokenId: `T${counter}`, name: actor.name, actor, initiative, _source: { group }, parent: combat, flags: alone ? { "minion-bang": { alone: true } } : {} };
   combat.combatants.push(combatant);
   if (!quiet) fire("createCombatant", combatant);
   return combatant;
@@ -116,6 +116,7 @@ const creates = combat => combat.groups.length;
   check("four goblins and a bugbear: one group, with the four goblins", [creates(combat), new Set(goblins.map(g => combat.groupOf(g.id))).size, combat.groupOf(goblins[0].id) !== null], [1, 1, true]);
   check("the bugbear stays out", combat.groupOf(bugbear.id), null);
   check("the band takes the name of the actor, a number and a colour", [combat.groups[0].name, combat.groups[0].flags["minion-bang"].color], ["Goblin Lackey band 1", "#3a9bee"]);
+  check("it has a captain, so somebody rolls for the band", combat.groups[0].flags["minion-bang"].captain, goblins[0].tokenId);
   const fifth = addCombatant(combat, minionActor("Goblin Lackey", "Compendium.x.goblin"));
   await flush();
   check("a fifth goblin before the roll joins the same group", [creates(combat), combat.groupOf(fifth.id) === combat.groupOf(goblins[0].id)], [1, true]);

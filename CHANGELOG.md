@@ -43,6 +43,7 @@ A new look for the whole module, made with Foundry's own parts, and bands you ar
 
 - With several bands applied together, a band could get the name, colour and captain of another one.
 - A band stayed without initiative if you rolled while the bands were still being made.
+- Bands made automatically now have a captain. On dnd5e 5.3 nobody rolled for them.
 - libWrapper warned that Minion! was likely to conflict with other modules, such as Coven's Automation Toolkit. Minion! now changes Foundry, dnd5e and Midi-QOL through libWrapper.
 - Minion! still steps aside when Squad Combat Initiative runs the groups. It checks silently and tells the GM only when the bands are turned on or a combat is being prepared.
 
