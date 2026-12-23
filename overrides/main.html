@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% set title = (page.title ~ " - " ~ config.site_name) if page and page.title and not page.is_homepage else config.site_name %}
+  {% set about = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ 'assets/fonts/signika-latin-wght-normal.woff2' | url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ about }}">
+  <meta property="og:url" content="{{ page.canonical_url if page else config.site_url }}">
+  <meta property="og:image" content="{{ config.site_url }}assets/images/share.jpg">
+  <meta property="og:image:alt" content="The overkill window next to the map, with the minions that will fall marked in red">
+  <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
