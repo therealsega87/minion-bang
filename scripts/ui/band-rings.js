@@ -1,30 +1,21 @@
-import { colorToNumber } from "../engine/band-colors.js";
-import { drawTokenRing } from "./token-ring.js";
+import { createMarkSet } from "./token-mark.js";
 
-const NORMAL = { width: 3, alpha: 0.9 };
-const EMPHASIS = { width: 7, alpha: 1 };
-const SINGLE = { width: 2, alpha: 0.6 };
-
-const rings = new Map();
+// The marks while the bands window is open: above those of the bands already in the combat.
+const marks = createMarkSet();
 let teardownRegistered = false;
 
 export function clearBandRings() {
-  for (const graphics of rings.values()) {
-    if (!graphics.destroyed) graphics.destroy();
-  }
-  rings.clear();
+  marks.clear();
 }
 
+// entries: { id, color, label, single, selected, emphasis }
 export function showBandRings(entries) {
-  clearBandRings();
+  marks.clear();
   if (!teardownRegistered) {
-    Hooks.on("canvasTearDown", () => clearBandRings());
+    Hooks.on("canvasTearDown", () => marks.clear());
     teardownRegistered = true;
   }
-  for (const entry of entries) {
-    const token = canvas.tokens?.get(entry.id);
-    if (!token || token.destroyed) continue;
-    const style = entry.emphasis ? EMPHASIS : entry.single ? SINGLE : NORMAL;
-    rings.set(entry.id, drawTokenRing(token, colorToNumber(entry.color), style));
+  for (const { id, color, label = null, single = false, selected = false, emphasis = false } of entries) {
+    marks.set(id, { color, label, selected, emphasis, alpha: single && !selected && !emphasis ? 0.7 : 1, order: 0.2 });
   }
 }

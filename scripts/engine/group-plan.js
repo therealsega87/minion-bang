@@ -1,3 +1,6 @@
+import { nearBands, nearestTo } from "./near-bands.js";
+import { MIN_BAND_SIZE } from "./band-split.js";
+
 function capacityOf(capacities, key) {
   const value = capacities?.[key];
   if (value === undefined || value === null) return Infinity;
@@ -7,6 +10,7 @@ function capacityOf(capacities, key) {
   return value;
 }
 
+// items: { id, key, groupId, x, y }. With x and y, who stands together goes in the same group.
 export function planGrouping(items, capacities = {}) {
   if (!Array.isArray(items)) {
     throw new Error("planGrouping: items must be an array");
@@ -26,9 +30,10 @@ export function planGrouping(items, capacities = {}) {
   const groups = new Map();
   for (const item of items) {
     if (!item.groupId) continue;
-    const group = groups.get(item.groupId) ?? { keys: new Set(), size: 0 };
+    const group = groups.get(item.groupId) ?? { keys: new Set(), size: 0, members: [] };
     group.keys.add(item.key ?? null);
     group.size += 1;
+    group.members.push(item);
     groups.set(item.groupId, group);
   }
 
@@ -38,7 +43,7 @@ export function planGrouping(items, capacities = {}) {
     const [key] = group.keys;
     if (key === null) continue;
     const list = pureGroupsByKey.get(key) ?? [];
-    list.push({ groupId, size: group.size });
+    list.push({ groupId, size: group.size, members: group.members });
     pureGroupsByKey.set(key, list);
   }
 
@@ -46,15 +51,15 @@ export function planGrouping(items, capacities = {}) {
   for (const item of items) {
     if (item.groupId || item.key === null || item.key === undefined) continue;
     const list = loose.get(item.key) ?? [];
-    list.push(item.id);
+    list.push(item);
     loose.set(item.key, list);
   }
 
   const create = [];
   const add = [];
-  for (const [key, looseIds] of loose) {
+  for (const [key, looseItems] of loose) {
     const capacity = capacityOf(capacities, key);
-    let remaining = [...looseIds];
+    let remaining = [...looseItems];
 
     const partial = (pureGroupsByKey.get(key) ?? [])
       .filter(group => group.size < capacity)
@@ -62,14 +67,15 @@ export function planGrouping(items, capacities = {}) {
     for (const group of partial) {
       if (remaining.length === 0) break;
       const room = capacity - group.size;
-      add.push({ groupId: group.groupId, memberIds: remaining.slice(0, room) });
-      remaining = remaining.slice(room);
+      const joining = new Set(nearestTo(group.members, remaining, room));
+      add.push({ groupId: group.groupId, memberIds: remaining.filter(item => joining.has(item)).map(item => item.id) });
+      remaining = remaining.filter(item => !joining.has(item));
     }
 
-    while (capacity >= 2 && remaining.length >= 2) {
-      create.push({ key, memberIds: remaining.slice(0, capacity) });
-      remaining = remaining.slice(capacity);
-    }
+    if (capacity < MIN_BAND_SIZE) continue;
+    const sizes = [];
+    for (let left = remaining.length; left > 0; left -= capacity) sizes.push(Math.min(capacity, left));
+    for (const memberIds of nearBands(remaining, sizes)) if (memberIds.length >= MIN_BAND_SIZE) create.push({ key, memberIds });
   }
 
   return { create, add };

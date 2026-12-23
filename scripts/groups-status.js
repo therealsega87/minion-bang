@@ -1,4 +1,4 @@
-import { MODULE_ID, infoLog, warnLog } from "./log.js";
+import { MODULE_ID, infoLog } from "./log.js";
 
 export const SCI_MODULE_ID = "squad-combat-initiative";
 
@@ -34,19 +34,31 @@ export function groupsActive() {
 const STATUS_TEXT = {
   [GROUPS_STATUS.OFF]: "off",
   [GROUPS_STATUS.ON]: "on",
-  [GROUPS_STATUS.BLOCKED]: "blocked by Squad Combat Initiative"
+  [GROUPS_STATUS.BLOCKED]: "stepping aside for Squad Combat Initiative"
 };
 
 export function describeGroupsStatus(status = getGroupsStatus()) {
   return STATUS_TEXT[status];
 }
 
-export function announceGroupsStatus({ log = true } = {}) {
+// Another module already runs the groups: Minion! steps aside. The check is silent. The GM is told only when the two
+// would really meet: when the bands are turned on, or when a combat starts being prepared.
+export function announceGroupsStatus({ notify = false } = {}) {
   const status = getGroupsStatus();
-  if (log) infoLog(`Shared turns and bands: ${describeGroupsStatus(status)}.`);
-  if (status === GROUPS_STATUS.BLOCKED && game.user.isGM) {
-    warnLog("Shared turns and bands is on, but Squad Combat Initiative is active: the groups stay off.");
-    ui.notifications.warn(game.i18n.localize("MINIONBANG.Groups.BlockedBySci"), { permanent: true });
-  }
+  infoLog(`Shared turns and bands: ${describeGroupsStatus(status)}.`);
+  if (notify) tellAboutOverlap(status);
   return status;
+}
+
+function tellAboutOverlap(status = getGroupsStatus()) {
+  if (status !== GROUPS_STATUS.BLOCKED || !game.user.isGM) return false;
+  ui.notifications.info(game.i18n.localize("MINIONBANG.Groups.StepAside"));
+  return true;
+}
+
+export function registerOverlapNotice() {
+  let told = false;
+  Hooks.on("createCombat", () => {
+    if (!told) told = tellAboutOverlap();
+  });
 }

@@ -1,6 +1,7 @@
 import { runEngineSelfTests } from "./engine/self-test.js";
 import { getRecentLogs, MODULE_ID, MODULE_TITLE } from "./log.js";
-import { describeVersions } from "./version-gate.js";
+import { describeVersions, versionReport } from "./version-gate.js";
+import { versionsContent } from "./ui/versions-dialog.js";
 import { describeGroupsStatus, SCI_MODULE_ID } from "./groups-status.js";
 import { describeGroupSavesStatus } from "./adapters/group-saves.js";
 import { describeRules } from "./minion-rules-setting.js";
@@ -30,7 +31,7 @@ function gatherVersions() {
 
 function gatherSettings() {
   const settings = {};
-  const entries = [["Debug logging", "debugLogging"], ["Preselect the proposed minions", "autoSelectProposal"], ["Shared turns and bands", "groupsEnabled"], ["Group initiative mode", "groupInitiativeMode"], ["Group saving throws", "groupSavesMode"]];
+  const entries = [["Debug logging", "debugLogging"], ["Preselect the proposed minions", "autoSelectProposal"], ["Shared turns and bands", "groupsEnabled"], ["Group initiative mode", "groupInitiativeMode"], ["Group saving throws", "groupSavesMode"], ["Band sizes", "bandSizeMode"], ["Suggest the bands", "suggestBands"]];
   for (const [label, key] of entries) {
     try {
       settings[label] = game.settings.get(MODULE_ID, key);
@@ -86,10 +87,11 @@ export async function runDiagnostics() {
   const summaryKey = failedCases.length === 0 ? "MINIONBANG.Diagnostics.Passed" : "MINIONBANG.Diagnostics.Failed";
   const summary = `<p>${game.i18n.format(summaryKey, counts)}</p>`;
 
+  const content = await versionsContent(versionReport());
   await foundry.applications.api.DialogV2.wait({
     window: { title: "MINIONBANG.Diagnostics.Title", icon: "fa-solid fa-stethoscope" },
-    position: { width: 420 },
-    content: `${summary}<p>${game.i18n.localize("MINIONBANG.Diagnostics.SaveHint")}</p>`,
+    position: { width: 560 },
+    content: `${content}${summary}<p>${game.i18n.localize("MINIONBANG.Diagnostics.SaveHint")}</p>`,
     buttons: [
       {
         action: "save",

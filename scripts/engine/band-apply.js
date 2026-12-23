@@ -9,7 +9,7 @@ export function buildApplyPlan(models) {
   for (const model of models) {
     const plan = buildPlan(model);
     for (const band of plan.bands) {
-      groups.push({ typeKey: plan.key, name: band.name, color: band.color, mode: band.mode, captainId: band.captainId, memberIds: band.memberIds });
+      groups.push({ typeKey: plan.key, name: band.name, color: band.color, mode: band.mode, captainId: band.captainId, ...(plan.byHand ? { byHand: true } : {}), memberIds: band.memberIds });
     }
     singles.push(...plan.singleIds);
   }
@@ -27,17 +27,6 @@ export function validateApply(plan, { existingIds, busyIds }) {
   const missing = ids.filter(id => !existing.has(id));
   const inCombat = ids.filter(id => busy.has(id));
   return { ok: missing.length === 0 && inCombat.length === 0, missing, inCombat };
-}
-
-export function needsConfirmation(models) {
-  return models.length > 1;
-}
-
-export function summarizeModels(models) {
-  return models.map(model => {
-    const evaluation = evaluateModel(model);
-    return { name: model.name, bands: model.expected.length, singles: evaluation.singles, total: model.members.length };
-  });
 }
 
 export function modelsAreValid(models) {

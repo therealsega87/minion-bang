@@ -18,8 +18,12 @@ export function versionsContext({ compatible, rows }) {
   };
 }
 
+export function versionsContent(report) {
+  return foundry.applications.handlebars.renderTemplate(TEMPLATE_PATH, versionsContext(report));
+}
+
 export async function promptVersionsDialog(report) {
-  const content = await foundry.applications.handlebars.renderTemplate(TEMPLATE_PATH, versionsContext(report));
+  const content = await versionsContent(report);
   await foundry.applications.api.DialogV2.wait({
     window: { title: report.compatible ? "MINIONBANG.Versions.Title" : "MINIONBANG.Versions.InactiveTitle", icon: "fa-solid fa-plug-circle-exclamation" },
     position: { width: 560 },

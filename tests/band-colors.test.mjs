@@ -1,7 +1,8 @@
-import { BAND_PALETTE, SINGLE_COLOR, isHexColor, colorToNumber, pickFreeColors } from "../scripts/engine/band-colors.js";
+import { BAND_PALETTE, SINGLE_COLOR, isHexColor, colorToNumber, pickFreeColors, bandMark } from "../scripts/engine/band-colors.js";
 
 const throws = fn => { try { fn(); return "no throw"; } catch { return "throws"; } };
 const cases = [
+  ["the label of a band is the number at the end of its name, or the first letter", () => ["Goblin band 2", "Banda Goblin 12", "arcieri", ""].map(bandMark), ["2", "12", "A", ""]],
   ["the palette has at least 10 colours", () => BAND_PALETTE.length >= 10, true],
   ["every colour is #rrggbb", () => BAND_PALETTE.every(isHexColor), true],
   ["the colours are all different", () => new Set(BAND_PALETTE).size, BAND_PALETTE.length],
@@ -15,7 +16,7 @@ const cases = [
   ["pickFreeColors ignores values that are not palette colours", () => pickFreeColors(1, ["#123456", "red", null, "#808080"]), [BAND_PALETTE[0]]],
   ["pickFreeColors never gives the same colour twice while free ones exist", () => (() => { const got = pickFreeColors(BAND_PALETTE.length - 1, [BAND_PALETTE[4]]); return [new Set(got).size, got.includes(BAND_PALETTE[4])]; })(), [BAND_PALETTE.length - 1, false]],
   ["pickFreeColors, with the palette full, gives the least used first", () => pickFreeColors(2, [...BAND_PALETTE, BAND_PALETTE[0], BAND_PALETTE[1]]), [BAND_PALETTE[2], BAND_PALETTE[3]]],
-  ["pickFreeColors with zero gives nothing", () => pickFreeColors(0, ["#e6194b"]), []],
+  ["pickFreeColors with zero gives nothing", () => pickFreeColors(0, ["#3a9bee"]), []],
   ["pickFreeColors rejects wrong input", () => [throws(() => pickFreeColors(-1)), throws(() => pickFreeColors(1.5)), throws(() => pickFreeColors(1, "x"))], ["throws", "throws", "throws"]],
   ["colorToNumber converts", () => [colorToNumber("#ff0000"), colorToNumber("#00ff7f"), colorToNumber("#000000")], [0xff0000, 0x00ff7f, 0]],
   ["colorToNumber rejects text that is not a colour", () => throws(() => colorToNumber("red")), "throws"]

@@ -1,46 +1,40 @@
-import { drawTokenRing } from "./token-ring.js";
+import { createMarkSet } from "./token-mark.js";
 
-const RING_COLOR = 0xff3b30;
-const STRONG = { width: 4, alpha: 0.9 };
-const WEAK = { width: 2, alpha: 0.3 };
+// Overkill candidates on the map, each with the letter of its row in the overkill window. Those who fall are red with a
+// white edge, which stands out on a red band too; the others have only the letter, on a dark disc.
+const FALLS = "#ff3b30";
+const STAYS = "#26242e";
 
-const activeRings = new Map();
+const marks = createMarkSet();
+const strength = new Map();
+let labels = new Map();
 
-function drawRing(token, style) {
-  return drawTokenRing(token, RING_COLOR, style);
+function draw(id, hovered = false) {
+  const falls = strength.get(id) === true;
+  marks.set(id, { color: falls ? FALLS : STAYS, label: labels.get(id) ?? null, labelPlace: "center", selected: falls, shape: falls, emphasis: hovered, order: 0.4 });
 }
 
-export function highlightCandidates(strongIds, weakIds) {
+export function highlightCandidates(strongIds, weakIds, candidateLabels = null) {
   clearHighlights();
-  for (const id of strongIds) {
-    const token = canvas.tokens?.get(id);
-    if (!token) continue;
-    activeRings.set(id, drawRing(token, STRONG));
-  }
-  for (const id of weakIds) {
-    if (activeRings.has(id)) continue;
-    const token = canvas.tokens?.get(id);
-    if (!token) continue;
-    activeRings.set(id, drawRing(token, WEAK));
-  }
+  if (candidateLabels) labels = new Map(candidateLabels);
+  for (const id of weakIds) strength.set(id, false);
+  for (const id of strongIds) strength.set(id, true);
+  for (const id of strength.keys()) draw(id);
 }
 
 export function setCandidateStrength(tokenId, strong) {
-  const existing = activeRings.get(tokenId);
-  if (existing) {
-    if (!existing.destroyed) existing.destroy();
-    activeRings.delete(tokenId);
-  }
-  const token = canvas.tokens?.get(tokenId);
-  if (!token || token.destroyed) return;
-  activeRings.set(tokenId, drawRing(token, strong ? STRONG : WEAK));
+  strength.set(tokenId, strong);
+  draw(tokenId);
+}
+
+// The row under the mouse in the window.
+export function setCandidateHover(tokenId, hovered) {
+  if (strength.has(tokenId)) draw(tokenId, hovered);
 }
 
 export function clearHighlights() {
-  for (const graphics of activeRings.values()) {
-    if (!graphics.destroyed) graphics.destroy();
-  }
-  activeRings.clear();
+  marks.clear();
+  strength.clear();
 }
 
 Hooks.on("canvasTearDown", () => clearHighlights());

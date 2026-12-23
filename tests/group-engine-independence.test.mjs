@@ -3,10 +3,10 @@ import { computeGroupInitiative } from "../scripts/engine/group-initiative.js";
 import { maximumForCr } from "../scripts/engine/band-maximums.js";
 import { proposeBands } from "../scripts/engine/band-split.js";
 
-const FILES = ["group-initiative", "band-maximums", "band-split", "group-plan", "group-walk", "band-window-model", "band-colors", "band-apply", "token-color-plan", "band-captain", "existing-bands", "group-saves", "band-status"];
+const FILES = ["group-initiative", "band-maximums", "band-split", "band-size", "group-plan", "group-walk", "band-window-model", "band-colors", "band-apply", "token-color-plan", "band-captain", "existing-bands", "group-saves", "band-status", "near-bands"];
 const FORBIDDEN = [
   [/minion/i, "mentions minions"],
-  [/\bimport\b(?![^\n]*from "\.\/(?:band-(?:split|colors|window-model)|group-initiative)\.js")/, "imports another file"],
+  [/\bimport\b(?![^\n]*from "\.\/(?:near-bands|band-(?:split|size|colors|window-model)|group-initiative)\.js")/, "imports another file"],
   [/\bgame\b/, "uses the Foundry game object"],
   [/\bui\b\./, "uses the Foundry ui object"],
   [/\bHooks\b/, "uses Foundry hooks"],

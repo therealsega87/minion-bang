@@ -81,6 +81,12 @@ export function profileOf(rules) {
   return Object.keys(PROFILES).find(name => ruleText(PROFILES[name]) === text) ?? CUSTOM_PROFILE;
 }
 
+// The rules that differ from Flee, Mortals!. "explain" is about the chat: it does not count.
+export function changedRules(rules) {
+  const clean = normalizeRules(rules);
+  return Object.keys(FLEE_MORTALS).filter(name => name !== "explain" && JSON.stringify(clean[name]) !== JSON.stringify(FLEE_MORTALS[name]));
+}
+
 export function parseRules(stored) {
   if (!stored) return normalizeRules(null);
   return normalizeRules(JSON.parse(stored));

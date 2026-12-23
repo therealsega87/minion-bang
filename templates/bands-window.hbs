@@ -1,88 +1,102 @@
+{{#*inline "portrait"}}
+<button type="button" class="minion-bang-portrait {{#if selected}}selected{{/if}}" id="minion-bang-{{id}}" data-action="member" data-member="{{id}}" {{#unless fixed}}draggable="true"{{/unless}} aria-pressed="{{#if selected}}true{{else}}false{{/if}}" aria-label="{{name}}{{#if captain}}, {{localize 'MINIONBANG.Bands.Captain'}}{{/if}}" data-tooltip="{{name}}">
+  <img src="{{img}}" alt="" draggable="false">
+  {{#if captain}}<i class="minion-bang-icon minion-bang-icon-captain minion-bang-crown" inert></i>{{/if}}
+</button>
+{{/inline}}
+{{#*inline "gear"}}
+<div class="minion-bang-band-gear">
+  {{#unless id}}
+  <label><span>{{localize "MINIONBANG.Bands.BandName"}}</span><input type="text" id="minion-bang-name-{{key}}" data-edit="name" data-type="{{type}}" data-band="{{band}}" value="{{name}}"></label>
+  {{/unless}}
+  <label><span>{{localize "MINIONBANG.Bands.Color"}}</span><input type="color" id="minion-bang-color-{{key}}" data-edit="color" {{#if id}}data-group="{{id}}"{{else}}data-type="{{type}}" data-band="{{band}}"{{/if}} value="{{color}}"></label>
+  <label><span>{{localize "MINIONBANG.Bands.Mode"}}</span>
+    <select id="minion-bang-mode-{{key}}" data-edit="mode" {{#if id}}data-group="{{id}}"{{else}}data-type="{{type}}" data-band="{{band}}"{{/if}} {{#if rolled}}disabled{{/if}}>
+      {{#each modeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </label>
+  {{#if rolled}}<p class="hint">{{localize "MINIONBANG.Bands.ExistingLocked"}}</p>{{/if}}
+</div>
+{{/inline}}
 <div class="minion-bang-bands">
-  <nav class="minion-bang-bands-tabs">
+  {{#if full}}
+  <div class="minion-bang-bands-scroll">
     {{#each types}}
-    <button type="button" data-tab="{{index}}" class="{{#if active}}active{{/if}}">{{name}}</button>
+    <section class="minion-bang-type {{#if off}}off{{/if}}">
+      <header><strong>{{name}}</strong> <span class="hint">{{info}}</span></header>
+      {{#each bands}}
+      <div class="minion-bang-band {{#if off}}off{{/if}}" data-key="{{key}}" data-target="band" data-type="{{type}}" data-band="{{band}}" style="--minion-bang-band-color: {{color}}; --minion-bang-band-text: {{textColor}}">
+        <div class="minion-bang-band-head">
+          <button type="button" class="minion-bang-disc" id="minion-bang-disc-{{key}}" data-action="moveHere" aria-label="{{localize 'MINIONBANG.Bands.MoveHere' band=mark}}" data-tooltip>{{mark}}</button>
+          <span class="minion-bang-band-title">{{title}}</span>
+          <span class="minion-bang-band-count {{#if wrong}}wrong{{/if}} {{#if over}}minion-bang-warning{{/if}}" {{#if over}}data-tooltip="{{localize 'MINIONBANG.Bands.OverHint'}}"{{/if}}>{{#if over}}<i class="fa-solid fa-triangle-exclamation" inert></i> {{/if}}{{count}}</span>
+          <button type="button" class="minion-bang-plain icon fa-solid fa-gear" id="minion-bang-gear-{{key}}" data-action="gear" data-key="{{key}}" aria-expanded="{{#if gear}}true{{else}}false{{/if}}" aria-label="{{localize 'MINIONBANG.Bands.Gear' band=mark}}" data-tooltip></button>
+        </div>
+        <div class="minion-bang-portraits">{{#each members}}{{> portrait}}{{else}}<span class="hint">{{localize "MINIONBANG.Bands.Empty"}}</span>{{/each}}</div>
+        {{#if gear}}{{> gear}}{{/if}}
+      </div>
+      {{/each}}
+      {{#if canAdd}}<div class="minion-bang-add standard-form"><button type="button" id="minion-bang-add-{{index}}" data-action="addBand" data-type="{{index}}"><i class="fa-solid fa-plus" inert></i> {{localize "MINIONBANG.Bands.AddBand"}}</button></div>{{/if}}
+    </section>
     {{/each}}
-    {{#if existing}}
-    <button type="button" data-tab="{{existing.index}}" class="{{#if existing.active}}active{{/if}}">{{labels.existingTab}}</button>
+    {{#if hasNew}}
+    <section class="minion-bang-type minion-bang-alone {{#if alone.off}}off{{/if}}" data-target="alone">
+      <header><strong>{{localize "MINIONBANG.Bands.Single"}}</strong></header>
+      <div class="minion-bang-portraits">{{#each alone.members}}{{> portrait}}{{/each}}</div>
+      {{#unless alone.count}}<p class="hint">{{localize "MINIONBANG.Bands.SingleHint"}}</p>{{/unless}}
+    </section>
     {{/if}}
-  </nav>
-  {{#each types}}
-  <section class="minion-bang-bands-panel" data-panel="{{index}}" {{#unless active}}hidden{{/unless}}>
-    <p class="minion-bang-bands-header">{{header}}</p>
-    <p class="minion-bang-bands-plan">{{plan}}</p>
-    <div class="minion-bang-bands-band minion-bang-bands-list-head">
-      <span></span>
-      <span></span>
-      <span>{{../labels.bandName}}</span>
-      <span>{{../labels.mode}}</span>
-      <span>{{../labels.captain}}</span>
-      <span></span>
-    </div>
-    <div class="minion-bang-bands-list">
-    {{#each bands}}
-    <div class="minion-bang-bands-band">
-      <span>{{label}}</span>
-      <input type="color" class="minion-bang-bands-color" title="{{../../labels.color}}" data-band-color data-type="{{typeIndex}}" data-band="{{index}}" value="{{color}}">
-      <input type="text" data-band-name data-type="{{typeIndex}}" data-band="{{index}}" value="{{name}}">
-      <select title="{{../../labels.mode}}" data-band-mode data-type="{{typeIndex}}" data-band="{{index}}">
-        {{#each modeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-      <select title="{{../../labels.captain}}" data-band-captain data-type="{{typeIndex}}" data-band="{{index}}" {{#if captainDisabled}}disabled{{/if}}>
-        {{#each captainOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-      <span data-count data-type="{{typeIndex}}" data-band="{{index}}">{{actual}} / {{expected}}</span>
-    </div>
-    {{/each}}
-    </div>
-    <div class="minion-bang-bands-head minion-bang-bands-columns" style="--minion-bang-columns: {{columns}}">
-      <span>{{../labels.member}}</span>
-      {{#each bands}}<span>{{label}}</span>{{/each}}
-      <span>{{../labels.single}}</span>
-    </div>
-    <div class="minion-bang-bands-body minion-bang-bands-columns" style="--minion-bang-columns: {{columns}}">
-      {{#each rows}}
-      <span class="minion-bang-bands-member" data-member-row data-type="{{../index}}" data-member="{{id}}"><img src="{{img}}" alt="" width="28" height="28"><span class="minion-bang-bands-member-name">{{name}}</span></span>
-      {{#each cells}}
-      <span class="minion-bang-bands-cell"><input type="radio" name="{{radio}}" value="{{value}}" data-assign data-type="{{typeIndex}}" data-member="{{memberId}}" {{#if checked}}checked{{/if}}></span>
+    {{#if existing.length}}
+    <section class="minion-bang-type minion-bang-existing">
+      <header><strong>{{localize "MINIONBANG.Bands.InCombat"}}</strong></header>
+      {{#each existing}}
+      <div class="minion-bang-band {{#if off}}off{{/if}}" data-key="{{key}}" style="--minion-bang-band-color: {{color}}; --minion-bang-band-text: {{textColor}}">
+        <div class="minion-bang-band-head">
+          <span class="minion-bang-disc">{{mark}}</span>
+          <span class="minion-bang-band-title">{{title}}</span>
+          <span class="minion-bang-band-count">{{count}}</span>
+          <button type="button" class="minion-bang-plain icon fa-solid fa-gear" id="minion-bang-gear-{{key}}" data-action="gear" data-key="{{key}}" aria-expanded="{{#if gear}}true{{else}}false{{/if}}" aria-label="{{localize 'MINIONBANG.Bands.Gear' band=mark}}" data-tooltip></button>
+        </div>
+        <div class="minion-bang-portraits">{{#each members}}{{> portrait fixed=true}}{{/each}}</div>
+        {{#if gear}}{{> gear}}{{/if}}
+      </div>
       {{/each}}
-      {{/each}}
-    </div>
-    <p class="minion-bang-bands-status" data-status="{{index}}"></p>
-  </section>
-  {{/each}}
-  {{#if existing}}
-  <section class="minion-bang-bands-panel" data-panel="{{existing.index}}" {{#unless existing.active}}hidden{{/unless}}>
-    <p class="minion-bang-bands-header">{{existing.header}}</p>
-    <div class="minion-bang-bands-band minion-bang-bands-list-head">
-      <span></span>
-      <span></span>
-      <span>{{labels.bandName}}</span>
-      <span>{{labels.mode}}</span>
-      <span>{{labels.captain}}</span>
-      <span></span>
-    </div>
-    <div class="minion-bang-bands-list minion-bang-bands-list-existing">
-    {{#each existing.groups}}
-    <div class="minion-bang-bands-band" data-existing-row="{{id}}">
-      <span><i class="fa-solid fa-lock" title="{{@root.existing.lockedTitle}}" data-existing-lock data-group="{{id}}" {{#unless rolled}}hidden{{/unless}}></i></span>
-      <input type="color" class="minion-bang-bands-color" title="{{@root.labels.color}}" data-existing-color data-group="{{id}}" value="{{color}}">
-      <span class="minion-bang-bands-existing-name" title="{{name}}">{{name}}</span>
-      <select title="{{@root.labels.mode}}" data-existing-mode data-group="{{id}}" {{#if rolled}}disabled{{/if}}>
-        {{#each modeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-      <select title="{{@root.labels.captain}}" data-existing-captain data-group="{{id}}" {{#if captainDisabled}}disabled{{/if}}>
-        {{#each captainOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-      <span>{{count}}</span>
-    </div>
+    </section>
+    {{/if}}
+  </div>
+  {{else}}
+  <div class="minion-bang-bands-scroll minion-bang-chips">
+    {{#each types}}{{#each bands}}
+    <button type="button" class="minion-bang-chip {{#if off}}off{{/if}}" id="minion-bang-disc-{{key}}" data-action="moveHere" data-key="{{key}}" data-target="band" data-type="{{type}}" data-band="{{band}}" style="--minion-bang-band-color: {{color}}; --minion-bang-band-text: {{textColor}}" aria-label="{{localize 'MINIONBANG.Bands.MoveHere' band=mark}}: {{title}}, {{count}}" data-tooltip="{{title}}">
+      <span class="minion-bang-disc">{{mark}}</span><img src="{{thumb}}" alt=""><span class="{{#if wrong}}wrong{{/if}} {{#if over}}minion-bang-warning{{/if}}">{{count}}</span>
+    </button>
     {{/each}}
-    </div>
-  </section>
+    {{#if canAdd}}<button type="button" class="minion-bang-chip minion-bang-add icon fa-solid fa-plus" id="minion-bang-add-{{index}}" data-action="addBand" data-type="{{index}}" aria-label="{{localize 'MINIONBANG.Bands.AddBand'}}: {{name}}" data-tooltip></button>{{/if}}
+    {{/each}}
+    {{#if hasNew}}
+    <button type="button" class="minion-bang-chip {{#if alone.off}}off{{/if}}" id="minion-bang-disc-alone" data-action="moveHere" data-target="alone" style="--minion-bang-band-color: {{alone.color}}; --minion-bang-band-text: {{alone.textColor}}">
+      <span class="minion-bang-disc">0</span><span>{{localize "MINIONBANG.Bands.Single"}}</span><span>{{alone.count}}</span>
+    </button>
+    {{/if}}
+    {{#each existing}}
+    <span class="minion-bang-chip minion-bang-chip-live" style="--minion-bang-band-color: {{color}}; --minion-bang-band-text: {{textColor}}" data-tooltip="{{title}}, {{localize 'MINIONBANG.Bands.InCombat'}}">
+      <span class="minion-bang-disc">{{mark}}</span><img src="{{thumb}}" alt=""><span>{{count}}</span>
+    </span>
+    {{/each}}
+  </div>
   {{/if}}
-  <p class="minion-bang-bands-global" data-global-status></p>
-  <footer class="minion-bang-bands-footer">
-    <button type="button" data-action="apply" data-apply><i class="fa-solid fa-check"></i> {{labels.apply}}</button>
-    <button type="button" data-action="close"><i class="fa-solid fa-xmark"></i> {{labels.close}}</button>
+  <footer class="minion-bang-bands-footer standard-form">
+    <div class="minion-bang-bands-words">
+      {{#if problem}}<p class="wrong" role="status">{{problem}}</p>{{/if}}
+      {{#if selection}}
+      <p class="minion-bang-selection"><strong>{{selection.label}}</strong>{{#if selection.captain}} <button type="button" id="minion-bang-captain" data-action="captain"><i class="minion-bang-icon minion-bang-icon-captain" inert></i> {{localize "MINIONBANG.Bands.MakeCaptain"}}</button>{{/if}} <span class="hint">{{selection.hint}}</span></p>
+      {{else}}{{#if mini}}{{#if hasNew}}<p class="hint">{{localize "MINIONBANG.Bands.MiniHelp"}}</p>{{/if}}{{else}}{{#if help}}<p class="hint">{{help}}</p>{{/if}}{{/if}}
+      {{/if}}
+      {{#if leftOut}}<button type="button" id="minion-bang-include" data-action="includeAll">{{leftOut}}</button>{{/if}}
+    </div>
+    <div class="minion-bang-bands-buttons form-footer">
+      <button type="button" id="minion-bang-apply" data-action="apply" {{#unless canApply}}disabled{{/unless}}><i class="fa-solid fa-check" inert></i> {{applyLabel}}</button>
+      {{#if hasNew}}<button type="button" class="icon fa-solid fa-rotate-left" id="minion-bang-reset" data-action="reset" aria-label="{{localize 'MINIONBANG.Bands.Reset'}}" data-tooltip></button>{{/if}}
+    </div>
   </footer>
 </div>

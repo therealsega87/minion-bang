@@ -36,10 +36,6 @@ for (const file of [...walk(path.join(root, "scripts")), ...walk(path.join(root,
   const text = fs.readFileSync(file, "utf8");
   for (const m of text.matchAll(/MINIONBANG\.([A-Za-z]+(?:\.[A-Za-z]+)*)(?![\w.$`])/g)) usedKeys.add(`MINIONBANG.${m[1]}`);
 }
-for (const suffix of ["NoOverkill", "NoOverkillConfirmed"]) {
-  usedKeys.add(`MINIONBANG.Notify.${suffix}`);
-  usedKeys.add(`MINIONBANG.Chat.${suffix}`);
-}
 const flatEnglish = new Map([...english].map(([k, v]) => [`MINIONBANG.${k.replace(/^MINIONBANG\./, "")}`, v]));
 const missingInEnglish = [...usedKeys].filter(k => !flatEnglish.has(k));
 check("every key used in the code exists in lang/en.json", missingInEnglish, []);

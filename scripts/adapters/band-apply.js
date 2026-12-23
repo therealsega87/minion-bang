@@ -1,6 +1,7 @@
 import { MODULE_ID, debugLog } from "../log.js";
 import { validateApply } from "../engine/band-apply.js";
-import { ALONE_FLAG, CAPTAIN_FLAG, COLOR_FLAG, MODE_FLAG } from "./group-flags.js";
+import { createGroups } from "./create-groups.js";
+import { ALONE_FLAG, BY_HAND_FLAG, CAPTAIN_FLAG, COLOR_FLAG, MODE_FLAG } from "./group-flags.js";
 
 export function liveState() {
   const existingIds = new Set();
@@ -18,6 +19,7 @@ export function checkPlan(plan) {
 
 function groupFlags(group) {
   const flags = { [COLOR_FLAG]: group.color, [CAPTAIN_FLAG]: group.captainId };
+  if (group.byHand) flags[BY_HAND_FLAG] = true;
   if (group.mode) flags[MODE_FLAG] = group.mode;
   return flags;
 }
@@ -38,17 +40,11 @@ export async function applyBandPlan(plan) {
       progress.combatCreated = true;
       debugLog("Combat created for the bands.");
     }
-    let groupDocs = [];
-    if (plan.groups.length > 0) {
-      groupDocs = await combat.createEmbeddedDocuments(
-        "CombatantGroup",
-        plan.groups.map(group => ({ name: group.name, flags: { [MODULE_ID]: groupFlags(group) } }))
-      );
-      progress.groups = groupDocs.length;
-    }
+    const groupIds = await createGroups(combat, plan.groups.map(group => ({ name: group.name, flags: { [MODULE_ID]: groupFlags(group) } })));
+    progress.groups = groupIds.length;
     const data = [];
     plan.groups.forEach((group, index) => {
-      for (const tokenId of group.memberIds) data.push(combatantData(scene, tokenId, { group: groupDocs[index].id }));
+      for (const tokenId of group.memberIds) data.push(combatantData(scene, tokenId, { group: groupIds[index] }));
     });
     for (const tokenId of plan.singles) {
       data.push(combatantData(scene, tokenId, { flags: { [MODULE_ID]: { [ALONE_FLAG]: true } } }));

@@ -1,21 +1,29 @@
-import { colorToNumber } from "../engine/band-colors.js";
-import { drawTokenRing } from "./token-ring.js";
+import { createMarkSet } from "./token-mark.js";
 
-const STYLE = { width: 3, alpha: 0.9 };
-const markers = new Map();
+const FALLEN = "#8a8a8a";
+const marks = createMarkSet();
+let hovered = new Set();
+let last = {};
 
 export function clearBandMarkers() {
-  for (const graphics of markers.values()) {
-    if (!graphics.destroyed) graphics.destroy();
-  }
-  markers.clear();
+  marks.clear();
 }
 
-export function showBandMarkers(entries) {
-  clearBandMarkers();
-  for (const entry of entries) {
-    const token = canvas.tokens?.get(entry.id);
-    if (!token || token.destroyed) continue;
-    markers.set(entry.id, drawTokenRing(token, colorToNumber(entry.color), STYLE));
-  }
+function options(id) {
+  const { color, label, fallen = false } = last[id];
+  return { color: fallen ? FALLEN : color, label, alpha: fallen ? 0.75 : 1, emphasis: hovered.has(id) };
+}
+
+// wanted: { tokenId: { color, label, fallen } }, every token of a band.
+export function showBandMarkers(wanted = {}) {
+  marks.clear();
+  last = { ...wanted };
+  for (const id of Object.keys(last)) marks.set(id, options(id));
+}
+
+// The row of a band under the mouse, in the combat tracker: all its tokens light up.
+export function hoverBandMarkers(ids = []) {
+  const before = hovered;
+  hovered = new Set(ids);
+  for (const id of new Set([...before, ...hovered])) if (last[id]) marks.set(id, options(id));
 }

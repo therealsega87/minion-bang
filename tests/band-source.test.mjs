@@ -33,6 +33,7 @@ function token(name, { minion = true, cr = 0.25, source = "Compendium.x.goblin",
     id: `T${counter}`,
     name: `${name} ${counter}`,
     texture: { src: img },
+    x: 200, y: 300, width: 2, height: 1,
     actor: {
       name: actorName,
       img: "actor.png",
@@ -88,7 +89,7 @@ const idsOf = list => list.map(t => t.id);
   check("types are grouped by stat block and sorted by name", types.map(t => [t.name, t.members.length]), [["Goblin", 2], ["Orc", 1]]);
   check("each type carries the maximum of its CR from the default table", types.map(t => t.maximum), [5, 8]);
   check("each type carries its CR and key", types.map(t => [t.cr, t.key]), [[0.25, "Compendium.x.goblin"], [5, "Compendium.x.orc"]]);
-  check("members carry id, name and image", types[0].members[0], { id: gob1.id, name: gob1.name, img: "tok.png" });
+  check("members carry id, name, image and the middle of the token", types[0].members[0], { id: gob1.id, name: gob1.name, img: "tok.png", x: 300, y: 350 });
   settings.maximumsTable = JSON.stringify([{ cr: 0, max: 3 }]);
   check("the maximum comes from the table edited by the GM", groupByStatBlock([gob1])[0].maximum, 3);
 }
@@ -116,89 +117,15 @@ const idsOf = list => list.map(t => t.id);
 
 {
   reset();
-  const a = token("Goblin");
-  const b = token("Goblin");
-  tokenList.push(a, b);
-  const types = await collectBandTypes();
-  check("nothing selected: all the eligible tokens of the scene, no question", [types[0].members.length, questions.length], [2, 0]);
-}
-
-{
-  reset();
-  const a = token("Goblin");
-  const b = token("Goblin");
+  const [a, b] = [token("Goblin"), token("Goblin")];
   const c = token("Orc", { source: "Compendium.x.orc", cr: 5 });
   tokenList.push(a, b, c);
+  const read = result => [result.types.map(type => type.members.map(m => m.id)), result.leftOut];
+  check("nothing selected: every minion of the scene", read(collectBandTypes()), [[[a.id, b.id], [c.id]], 0]);
   selected.push({ document: a });
-  answer = true;
-  const types = await collectBandTypes();
-  check("selected tokens and the answer yes: only the selected ones", [types.length, types[0].members.map(m => m.id)], [1, [a.id]]);
-  check("the question is asked once", questions.length, 1);
-  check("the question uses the texts of the module", [questions[0].yes.label, questions[0].no.label, questions[0].rejectClose], ["MINIONBANG.Bands.Question.Yes", "MINIONBANG.Bands.Question.No", false]);
-}
-
-{
-  reset();
-  const a = token("Goblin");
-  const b = token("Goblin");
-  tokenList.push(a, b);
-  selected.push({ document: a });
-  answer = false;
-  const types = await collectBandTypes();
-  check("the answer no: all the eligible tokens of the scene", types[0].members.length, 2);
-}
-
-{
-  reset();
-  const a = token("Goblin");
-  tokenList.push(a);
-  selected.push({ document: a });
-  answer = null;
-  check("closing the question cancels everything", await collectBandTypes(), null);
-}
-
-{
-  reset();
-  const a = token("Goblin");
-  const human = token("Bandit", { minion: false });
-  tokenList.push(a, human);
-  selected.push({ document: human });
-  const types = await collectBandTypes();
-  check("a selection without eligible minions is ignored and nothing is asked", [types[0].members.length, questions.length], [1, 0]);
-}
-
-{
-  reset();
-  const a = token("Goblin");
-  const b = token("Goblin");
-  tokenList.push(a, b);
-  combatants.push({ tokenId: a.id });
-  selected.push({ document: a });
-  const types = await collectBandTypes();
-  check("a selected token already in the combat does not count as selection", [types[0].members.map(m => m.id), questions.length], [[b.id], 0]);
-}
-
-{
-  reset();
-  const a = token("Goblin");
-  const b = token("Orc", { source: "Compendium.x.orc", cr: 5 });
-  tokenList.push(a, b);
-  combatants.push({ tokenId: a.id }, { tokenId: b.id });
-  check("everything already in the combat: no types", await collectBandTypes(), []);
-}
-
-{
-  reset();
-  const a = token("Goblin");
-  selected.push(a);
-  check("selected tokens without a document are used as they are", idsOf(selectedTokenDocuments()), [a.id]);
-}
-
-{
-  reset();
-  globalThis.canvas = { scene: null, tokens: null };
-  check("no scene: no types", await collectBandTypes(), []);
-  globalThis.canvas = { scene: { tokens: tokenList }, tokens: { controlled: selected } };
+  check("one selected: only that one, and how many are left out", read(collectBandTypes()), [[[a.id]], 2]);
+  check("all of them, whatever is selected", read(collectBandTypes({ all: true })), [[[a.id, b.id], [c.id]], 0]);
+  check("only those already in the window", read(collectBandTypes({ only: [b.id] })), [[[b.id]], 2]);
 }
 
 console.log(failures === 0 ? "\nAll band source checks passed.\n" : `\n${failures} band source check(s) failed.\n`);

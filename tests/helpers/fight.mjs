@@ -1,3 +1,4 @@
+import { installPixi } from "./pixi.mjs";
 // A small Foundry for the tests of the damage rules: a character, some minions, chat, dialogs and hooks.
 const handlers = new Map();
 let nextHook = 1;
@@ -8,7 +9,7 @@ globalThis.Hooks = {
   callAll(name, ...args) { for (const { fn } of handlers.get(name) ?? []) fn(...args); }
 };
 globalThis.document = { createElement: () => ({}) };
-globalThis.PIXI = { Graphics: class { lineStyle() {} drawCircle() {} destroy() { this.destroyed = true; } } };
+installPixi();
 globalThis.CONFIG = { specialStatusEffects: { DEFEATED: "dead", INVISIBLE: "invisible" } };
 
 export const settings = {};

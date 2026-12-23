@@ -2,6 +2,7 @@ import { computeGroupInitiative, describeGroupInitiative, INITIATIVE_MODES } fro
 import { groupsActive } from "../groups-status.js";
 import { chooseCaptain, lockDecision, replacementCaptain } from "../engine/band-captain.js";
 import { CAPTAIN_FLAG, LOCK_FLAG, MODE_FLAG, readGroupFlag } from "./group-flags.js";
+import { wrapMethod } from "../wrap.js";
 import { MODULE_ID, debugLog, infoLog, warnLog, errorLog } from "../log.js";
 
 const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/group-initiative-card.hbs`;
@@ -75,18 +76,17 @@ export async function resetGroupInitiatives(combat) {
   }
 }
 
-function wrapMethod(documentName, name, build) {
-  let proto = globalThis.CONFIG?.[documentName]?.documentClass?.prototype ?? null;
-  while (proto && !Object.hasOwn(proto, name)) proto = Object.getPrototypeOf(proto);
-  if (!proto || proto[name].minionBangWrapped) return false;
-  const wrapped = build(proto[name]);
-  wrapped.minionBangWrapped = true;
-  proto[name] = wrapped;
-  return true;
+function wrapDocumentMethod(documentName, name, build) {
+  return wrapMethod({
+    target: `CONFIG.${documentName}.documentClass.prototype.${name}`,
+    prototype: globalThis.CONFIG?.[documentName]?.documentClass?.prototype,
+    name,
+    build
+  });
 }
 
 function wrapCombatMethod(name, build) {
-  return wrapMethod("Combat", name, build);
+  return wrapDocumentMethod("Combat", name, build);
 }
 
 export function wrapResetAll() {
@@ -127,7 +127,7 @@ export function ownGroupingKey(combatant) {
 }
 
 export function wrapInitiativeGroupingKey() {
-  return wrapMethod("Combatant", "getInitiativeGroupingKey", original => function (...args) {
+  return wrapDocumentMethod("Combatant", "getInitiativeGroupingKey", original => function (...args) {
     try {
       const own = ownGroupingKey(this);
       if (own) return own;
@@ -270,6 +270,18 @@ export function scheduleGroupInitiative(combat, groupId) {
   const next = previous.then(() => processGroup(combat, groupId));
   queues.set(groupId, next);
   return next;
+}
+
+// For a band made after some of its members had already rolled.
+export async function completeLateGroup(combat, groupId) {
+  const group = combat?.groups?.get?.(groupId);
+  if (!group) return false;
+  const rolls = Array.from(group.members ?? []).map(ownRoll).filter(roll => roll !== null);
+  if (rolls.length === 0 || Number.isFinite(group._source?.initiative ?? group.initiative)) return false;
+  if (groupMode(group) === INITIATIVE_MODES.CAPTAIN && readGroupFlag(group, CAPTAIN_FLAG) === undefined) await writeGroupInitiative(group, rolls[0]);
+  else await scheduleGroupInitiative(combat, groupId);
+  debugLog(`Group ${group.name}: initiative rolled before the band was made, now set.`);
+  return true;
 }
 
 async function passCaptaincy(combatant) {

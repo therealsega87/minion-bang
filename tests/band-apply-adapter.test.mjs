@@ -15,18 +15,19 @@ class MockCombat {
   }
 
   async createEmbeddedDocuments(type, data) {
-    calls.push([type, JSON.parse(JSON.stringify(data))]);
+    calls.push([type, JSON.parse(JSON.stringify(data)).map(({ _id, ...rest }) => rest)]);
     if (failOn === type) throw new Error(`boom on ${type}`);
     return data.map(d => {
-      const doc = { id: `${type[0]}${++idCounter}`, ...d, tokenId: d.tokenId };
+      const doc = { id: d._id ?? `${type[0]}${++idCounter}`, ...d, tokenId: d.tokenId };
       if (type === "Combatant") this.combatants.push(doc);
       else this.groups.push(doc);
       return doc;
-    });
+    }).reverse();
   }
 }
 
 const created = [];
+globalThis.foundry = { utils: { randomID: () => `C${++idCounter}` } };
 globalThis.getDocumentClass = name => ({
   create: async data => {
     if (name !== "Combat") throw new Error("wrong class");

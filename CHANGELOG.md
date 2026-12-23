@@ -1,5 +1,52 @@
 # Changelog
 
+## 2.0.0
+
+> **Nothing to redo.** Same Foundry, dnd5e and Midi-QOL versions as 1.8.0. Your bands, rules and settings are kept. After updating, everyone at the table reloads with **Ctrl+F5**.
+
+A new look for the whole module, made with Foundry's own parts, and bands you arrange on the map. The windows follow the theme you use, light or dark, and modules that change it, such as Carolingian UI.
+
+### Bands
+
+- **A new bands window that leaves the map in view.** It opens at the side with the portraits of the minions; the map moves by itself to show all of them, and goes back when you close it. In the appearance settings, or from the window, choose the place (right, left, top, bottom) and a small version with only the numbers.
+- **Drag the tokens from the map onto a band**, or select them on the map and press the number of the band. While the window is open, tokens do not move.
+- **Select a portrait and make it the captain.** Restore the proposal with one click.
+- **New: bands of the size you want** ([#5](https://github.com/therealsega87/minion-bang/issues/5)). The world setting **Band size** has three choices: as proposed (the default, nothing changes), free up to the proposed size, or free with no limit. When it is free, **Add band** makes a new band, and a band left empty is not made. With no limit the window warns you: many minions acting in the same turn hit much harder.
+- **Minions that stand together go in the same band.** Before, the bands followed the order in which you had put the tokens on the map.
+- **The number and the colour of the band on each token**, in the tracker and in the window. Choose how to see it: a base under the token, a border, a coloured square or an arc. Who has fallen turns grey. With darkvision the base becomes a ring over the token, so its colour stays.
+- **Only the GM sees the bands.** The players no longer see their colours on the map, nor their number and count in the tracker: they see the plain groups of dnd5e. The colours of the dynamic rings are no longer changed, and those changed by an older version go back.
+- Every number is used once in a combat: goblins 1 to 3, orcs 4. Bands made automatically have a number and a colour too. New bands are called "Goblin band 1" instead of "Goblin 1", which was also the name of a minion.
+- The band colours have a new order, easier to tell apart for people with colour blindness.
+
+### Combat tracker
+
+- **For the GM, the rows of the bands say what matters**: number, creature, who is standing, initiative. A band that is down is greyed out. Move the mouse over a row to light up its tokens, click the number to find them, right click for more.
+- **A button that tells you what to do**: "Split into bands (14 minions)", "Add 3 minions to the bands", or a small icon when there is nothing to add. A second click no longer loses what you were arranging.
+- **With the bands off, the tracker suggests them** while you prepare a combat with at least 2 minions: yes, no for this scene, or never. You can turn it back on in the settings.
+
+### Overkill
+
+- **The overkill window says at once how many minions you can drop**, with the numbers below. It opens next to the sidebar, so the map stays in view. Every minion in range has a letter, the same on its token, with the direction and the distance.
+- **"Nobody else falls"** replaces "Cancel" and the opportunity attack box. Outside the attacker's turn the window reminds that an opportunity attack gives no overkill.
+- One message in the chat instead of a message and a notification.
+
+### Settings
+
+- **Four sections**: rules, bands, appearance, help. What needs the bands is greyed out while they are off, and the value in use is next to each button.
+- The minion rules window shows which rules differ from *Flee, Mortals!*. **Preselect the nearest minions** is now there, next to who chooses.
+- **Check Minion!** joins the version check, the test of the rules and the report in one window.
+- **The Minion button of the token menu** is lit on the minions of *Flee, Mortals!* too, and works on all the selected tokens.
+- **The explanations are behind an "i"** next to the name of each setting: hold the mouse over it to read. Warnings stay in view.
+- New setting **Opacity**, for each user.
+
+### Fixed
+
+- With several bands applied together, a band could get the name, colour and captain of another one.
+- A band stayed without initiative if you rolled while the bands were still being made.
+- Bands made automatically now have a captain, like those of the window.
+- libWrapper warned that Minion! was likely to conflict with other modules, such as Coven's Automation Toolkit. Minion! now changes Foundry, dnd5e and Midi-QOL through libWrapper.
+- Minion! still steps aside when Squad Combat Initiative runs the groups. It checks silently and tells the GM only when the bands are turned on or a combat is being prepared.
+
 ## 1.8.0
 
 Group saving throws, minion rules you can change, damage applied without a target, the state of each band in the tracker, and Foundry 13 again.

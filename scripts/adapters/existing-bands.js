@@ -1,3 +1,4 @@
+import { statBlockName } from "../minion-flags.js";
 import { MODULE_ID, debugLog, errorLog } from "../log.js";
 import { CAPTAIN_FLAG, COLOR_FLAG, LOCK_FLAG, MODE_FLAG, readGroupFlag } from "./group-flags.js";
 
@@ -18,7 +19,7 @@ export function readLiveGroups(combat = game.combat) {
   return allGroups(combat).map(group => ({
     id: group.id,
     name: group.name,
-    members: Array.from(group.members ?? []).filter(member => member.tokenId).map(member => ({ id: member.tokenId, name: member.name })),
+    members: Array.from(group.members ?? []).filter(member => member.tokenId).map(member => ({ id: member.tokenId, name: member.name, img: member.token?.texture?.src ?? member.img, creature: statBlockName(member.actor) })),
     rolled: hasRolled(group),
     color: readGroupFlag(group, COLOR_FLAG),
     mode: readGroupFlag(group, MODE_FLAG),

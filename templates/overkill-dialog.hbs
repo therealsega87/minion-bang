@@ -1,38 +1,31 @@
 <div class="minion-bang-overkill-dialog">
-  <div class="minion-bang-header">
-    <img class="minion-bang-portrait" src="{{hitTokenImg}}" alt="{{hitTokenName}}">
-    <p>{{{introHtml}}}</p>
-  </div>
-
-  {{#if askOpportunityAttack}}
-  <fieldset class="minion-bang-opportunity">
-    <legend>{{localize "MINIONBANG.Overkill.OpportunityQuestion"}}</legend>
-    <label><input type="radio" name="minion-bang-opportunity" value="no" checked> {{localize "MINIONBANG.Overkill.OpportunityNo"}}</label>
-    <label><input type="radio" name="minion-bang-opportunity" value="yes"> {{localize "MINIONBANG.Overkill.OpportunityYes"}}</label>
-  </fieldset>
-  {{/if}}
+  <h3 class="minion-bang-headline">{{headline}}</h3>
+  <p class="hint">{{calculation}}</p>
 
   {{#if candidates.length}}
-  <p class="minion-bang-limit">{{limitText}}</p>
-  <div class="minion-bang-candidates">
-  <ul class="minion-bang-candidate-list">
+  <div class="minion-bang-list-head"><span class="hint">{{localize "MINIONBANG.Overkill.Nearest"}}</span><strong class="minion-bang-limit">{{limitText}}</strong></div>
+  <ul class="minion-bang-rows minion-bang-candidates">
     {{#each candidates}}
-    <li>
+    <li data-candidate="{{this.id}}">
       <label>
         <input type="checkbox" name="minion-bang-target" value="{{this.id}}" {{#if this.checked}}checked{{/if}}>
+        <span class="minion-bang-letter">{{this.letter}}</span>
         <img class="minion-bang-thumb" src="{{this.img}}" alt="">
         <span class="minion-bang-name">{{this.name}}</span>
+        {{#if this.hasBearing}}<i class="fa-solid fa-arrow-up minion-bang-bearing" style="rotate: {{this.bearing}}deg" data-tooltip aria-label="{{../bearingTitle}}"></i>{{/if}}
         <span class="minion-bang-distance">{{this.distanceLabel}}</span>
       </label>
     </li>
     {{/each}}
   </ul>
-  </div>
   {{else}}
-  <p class="minion-bang-empty">{{localize "MINIONBANG.Overkill.NoCandidates"}}</p>
+  <p class="hint">{{localize "MINIONBANG.Overkill.NoCandidates"}}</p>
   {{/if}}
 
   {{#if shortfall}}
-  <p class="minion-bang-shortfall">{{localize "MINIONBANG.Overkill.Shortfall" count=shortfall}}</p>
+  <p class="hint">{{localize "MINIONBANG.Overkill.Shortfall" count=shortfall}}</p>
+  {{/if}}
+  {{#if opportunityText}}
+  <p class="hint minion-bang-opportunity"><i class="fa-solid fa-circle-info" inert></i> {{opportunityText}}</p>
   {{/if}}
 </div>

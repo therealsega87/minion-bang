@@ -6,10 +6,11 @@ function combatantFor(tokenDocument) {
   return combat.getCombatantsByToken?.(tokenDocument)?.[0] ?? null;
 }
 
-export function opportunityAttackQuestion(attackerTokenDocument) {
+// A hit outside the attacker's own turn may be an opportunity attack, which gives no overkill: the window says so.
+export function possibleOpportunityAttack(attackerTokenDocument) {
   const combat = game.combat;
   const combatant = combatantFor(attackerTokenDocument);
-  if (!combat?.started || !combatant) return { ask: true, reason: "attacker not in an active combat" };
+  if (!combat?.started || !combatant) return { ask: false, reason: "the attacker is not in a combat" };
   if (combat.combatant?.id !== combatant.id) return { ask: true, reason: "not the attacker's turn" };
   return { ask: false, reason: "attacker's own turn" };
 }
