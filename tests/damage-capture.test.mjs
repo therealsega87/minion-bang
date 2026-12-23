@@ -92,7 +92,27 @@ for (const [what, run] of [["a fumble", (h, g) => attack(h, g, { isFumble: true 
     return options.midi.minionBang.damage.default;
   };
   check("a saving throw halves the damage once, whatever the order of Midi-QOL", ["DRSaveDr", "SaveDRDr", "SaveDrDR"].map(read), [6, 6, 6]);
+  MidiQOL.configSettings = () => ({ singleDamageCalculation: true, addDead: "none" });
+  const macro = { ...macroOptions(goblin), multiplier: 0.5 };
+  macro.midi.saved = true;
+  const damages = [{ type: "fire", value: 10 }];
+  Hooks.callAll("midi-qol.dnd5ePreCalculateDamage", goblin.actor, damages, macro);
+  damages[0].value = 5;
+  Hooks.callAll("midi-qol.dnd5eCalculateDamage", goblin.actor, damages, macro);
+  check("the saving throw of a macro counts too", macro.midi.minionBang.damage.default, 5);
   delete settings.minionRules;
+}
+for (const [version, extra] of [["Midi-QOL 14.7", id => ({ itemCardUuid: id })], ["before", () => ({})]]) {
+  // The spell waits for its saving throws while somebody hits the same minion.
+  single = true;
+  MidiQOL.configSettings = () => ({ singleDamageCalculation: true, addDead: "none" });
+  const { hero, minions: [goblin] } = newFight();
+  startCombat([hero, goblin]);
+  const use = (id, type, item) => ({ itemCardUuid: id, activity: { type, getActionType: () => "mwak" }, item: { name: id, type: item, system: { range: {} } }, token: hero, actor: hero.actor, targets: [goblin] });
+  Hooks.callAll("midi-qol.DamageRollComplete", use("spell", "save", "spell"));
+  Hooks.callAll("midi-qol.DamageRollComplete", use("sword", "attack", "weapon"));
+  const read = (id, itemType) => calculate(goblin, 2, { midi: { targetUuid: goblin.document.uuid, challengeModeAR: 0, sourceActorUuid: hero.actor.uuid, itemType, ...extra(id) } }).midi.minionBang.attack?.itemName;
+  check(`a spell and an attack that overlap keep their own data (${version})`, [read("spell", "spell"), read("sword", "weapon")], ["spell", "sword"]);
 }
 {
   const { hero, minions } = newFight();

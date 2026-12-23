@@ -1,4 +1,4 @@
-import { highlightCandidates, setCandidateStrength, setCandidateHover, clearHighlights } from "./map-highlight.js";
+import { highlightCandidates, setCandidateStrength, setCandidateHover } from "./map-highlight.js";
 import { damageSplit, letterCandidates } from "../engine/overkill-view.js";
 import { bindSelectionLimit } from "./selection-binding.js";
 import { createDialogRegistry } from "./dialog-registry.js";
@@ -89,7 +89,7 @@ export async function promptOverkillDialog(payload, { mayClose = null } = {}) {
     limitText: limitText(chosenAtOpen)
   });
 
-  highlightCandidates([...checkedIds], lettered.map(c => c.id).filter(id => !checkedIds.has(id)), labels);
+  const clearMarks = highlightCandidates([...checkedIds], lettered.map(c => c.id).filter(id => !checkedIds.has(id)), labels);
 
   let result;
   try {
@@ -133,7 +133,7 @@ export async function promptOverkillDialog(payload, { mayClose = null } = {}) {
     });
   } finally {
     overkillDialogs.remove(requestId);
-    clearHighlights();
+    clearMarks();
   }
 
   return result && typeof result === "object" ? result : null;

@@ -252,6 +252,32 @@ async function undo(token, options, id) {
   check("a hit that cannot be written does not stop the others", minions.map(m => m.actor.flags["minion-bang"]?.hits?.length ?? 0), [2, 0, 1, 0]);
   delete settings.minionRules;
 }
+{
+  const { hero, minions } = fight({ players: [anna] });
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 12, id: "M23" });
+  await pause();
+  const template = foundry.applications.handlebars.renderTemplate;
+  foundry.applications.handlebars.renderTemplate = async () => { throw new Error("no template"); };
+  await now("waiting")[0].press("decide");
+  await pause();
+  check("the GM's window fails: the waiting window is back, the player can still choose", now("waiting").length, 1);
+  await now("waiting")[0].press("decide");
+  await pause();
+  foundry.applications.handlebars.renderTemplate = template;
+  check("it fails again: the overkill ends and does not block the next", [now("waiting").length, chat.some(c => c.content.includes("NoOverkill"))], [0, true]);
+}
+{
+  const { highlightCandidates } = await import("../scripts/ui/map-highlight.js");
+  const { minions } = fight();
+  const drawn = [];
+  minions[1].addChild = graphics => { drawn.push(graphics); return graphics; };
+  const first = highlightCandidates(["g1"], []);
+  const second = highlightCandidates(["g1"], []);
+  first();
+  check("a window that ends late leaves the marks of the next one", drawn.at(-1).destroyed === true, false);
+  second();
+  check("the last one takes them off", drawn.at(-1).destroyed, true);
+}
 foundry.applications.api.DialogV2.wait = plainWait;
 answers.length = 0;
 finish("overkill window");

@@ -5,6 +5,8 @@ const waitingDialogs = createDialogRegistry();
 
 // "decide", or "cancel": closing the window means that nobody else falls.
 export async function promptWaitingDialog({ requestId, playerName, attackerName }) {
+  // The same request can wait twice: what closed the first window does not close this one.
+  waitingDialogs.remove(requestId);
   try {
     const result = await foundry.applications.api.DialogV2.wait({
       window: { title: "MINIONBANG.Overkill.Title", icon: "minion-bang-icon minion-bang-icon-overkill" },

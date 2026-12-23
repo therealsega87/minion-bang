@@ -3,8 +3,9 @@ import { currentRules } from "../minion-rules-setting.js";
 const NON_DAMAGE_TYPES = new Set(["healing", "temphp"]);
 const PASSES = ["default", "other", "bonus"];
 
-// { attack, workflow } of the attack under way on each target.
-const attackByTarget = new Map();
+// The attacks and spells under way on each target, the newest last: { attack, workflow }. Two can overlap, while one of them
+// waits for a saving throw or a reaction.
+const usesByTarget = new Map();
 
 function singleDamageCalculation() {
   return globalThis.MidiQOL?.configSettings?.()?.singleDamageCalculation === true;
@@ -27,8 +28,8 @@ function emptyPayload(attack) {
   return { damage: { default: 0, other: 0, bonus: 0 }, healing: 0, tempHp: 0, attack };
 }
 
-function addPass(payload, name, damages, options) {
-  payload.damage[name] = sumDamage(damages, options, currentRules());
+function addPass(payload, name, damages, options, multiplier = 1) {
+  payload.damage[name] = sumDamage(damages, options, currentRules(), multiplier);
   payload.healing += sumOfType(damages, "healing");
   payload.tempHp += sumOfType(damages, "temphp");
 }
@@ -38,10 +39,31 @@ function addPass(payload, name, damages, options) {
 function forgetAttack(workflow) {
   for (const token of workflow?.targets ?? []) {
     const uuid = tokenUuid(token);
-    if (!uuid || attackByTarget.get(uuid)?.workflow !== workflow) continue;
-    attackByTarget.delete(uuid);
-    passesByTarget.delete(uuid);
+    const use = usesByTarget.get(uuid)?.find(entry => entry.workflow === workflow);
+    if (use) dropUse(uuid, use);
   }
+}
+
+function dropUse(uuid, use) {
+  const left = (usesByTarget.get(uuid) ?? []).filter(entry => entry !== use);
+  if (left.length > 0) usesByTarget.set(uuid, left);
+  else usesByTarget.delete(uuid);
+  if (use && passesByTarget.get(uuid)?.use === use) passesByTarget.delete(uuid);
+}
+
+// The use this damage comes from. Midi-QOL 14.7 names its card; before, only who made it and with what kind of item.
+function useOf(midi) {
+  let found = usesByTarget.get(midi.targetUuid) ?? [];
+  if (midi.itemCardUuid) return found.findLast(({ workflow }) => workflow.itemCardUuid === midi.itemCardUuid) ?? null;
+  for (const same of [
+    ({ workflow }) => workflow.actor?.uuid === midi.sourceActorUuid,
+    ({ workflow }) => workflow.item?.type === midi.itemType,
+    ({ attack }) => attack.hasSavingThrow === (midi.saved === true)
+  ]) {
+    const closer = found.filter(same);
+    if (closer.length > 0) found = closer;
+  }
+  return found.at(-1) ?? null;
 }
 
 // Midi-QOL 14.7 hands out canvas Tokens in its token sets and workflow.token; from 14.8 they are
@@ -82,13 +104,13 @@ const rolledValues = new WeakMap();
 
 // The damage that counts for the minion rules. Rules that ignore resistances and immunities take it as rolled,
 // with only the saving throw applied. With the orders "Save..." Midi-QOL has already applied it there.
-function sumDamage(damages, options, rules) {
+function sumDamage(damages, options, rules, multiplier) {
   const rolled = rules.traitsFirst ? null : rolledValues.get(damages);
   const savedBefore = String(globalThis.MidiQOL?.configSettings?.()?.saveDROrder ?? "").startsWith("Save");
   const saveMultiplier = options?.midi?.saved && !savedBefore ? Number(options.midi.saveMultiplier ?? 1) : 1;
   return (damages ?? []).reduce((total, damage, index) => {
     if (NON_DAMAGE_TYPES.has(damage.type) || rules.excludedTypes.includes(damage.type)) return total;
-    const value = rolled ? rolled[index] * saveMultiplier : damage.value;
+    const value = rolled ? rolled[index] * saveMultiplier * multiplier : damage.value;
     return total + (Number(value) || 0);
   }, 0);
 }
@@ -109,7 +131,7 @@ export function registerDamageCapture() {
     for (const token of workflow?.targets ?? []) {
       const uuid = tokenUuid(token);
       if (!uuid) continue;
-      attackByTarget.set(uuid, { attack, workflow });
+      usesByTarget.set(uuid, [...(usesByTarget.get(uuid) ?? []).filter(entry => entry.workflow !== workflow), { attack, workflow }]);
       passesByTarget.delete(uuid);
     }
   });
@@ -129,12 +151,14 @@ export function registerDamageCapture() {
     if (options.midi.minionBang && options.midi.minionBang !== entry?.payload) return;
     if (!belongsToAttack(options.midi)) {
       const payload = emptyPayload(null);
-      addPass(payload, PASSES[0], damages, options);
+      // applyTokenDamage puts the saving throw in the multiplier.
+      addPass(payload, PASSES[0], damages, options, Number(options.multiplier ?? 1));
       attachPayload(options, payload);
       return;
     }
     if (!entry) {
-      entry = { payload: emptyPayload(attackByTarget.get(uuid)?.attack ?? null), pass: 0 };
+      const use = useOf(options.midi);
+      entry = { payload: emptyPayload(use?.attack ?? null), use, pass: 0 };
       attachPayload(options, entry.payload);
       passesByTarget.set(uuid, entry);
     }
@@ -144,7 +168,7 @@ export function registerDamageCapture() {
 
     if (entry.pass >= PASSES.length || singleDamageCalculation()) {
       passesByTarget.delete(uuid);
-      attackByTarget.delete(uuid);
+      dropUse(uuid, entry.use);
     }
   });
 }

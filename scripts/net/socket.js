@@ -68,6 +68,7 @@ export async function requestOverkillConfirmation(userId, payload, { signal = nu
     let settled = false;
     let deciding = false;
     let playerGone = false;
+    let windowFailed = false;
     const abort = () => finish(null, "the undo of the attack");
 
     function finish(result, decidedBy) {
@@ -97,9 +98,14 @@ export async function requestOverkillConfirmation(userId, payload, { signal = nu
       } catch (error) {
         errorLog("The overkill window could not be shown to the GM:", error);
         ui.notifications?.error(game.i18n.format("MINIONBANG.Notify.OverkillLost", { attacker: payload.attackerName }));
-        // The player can still choose. Without the player nobody can.
         deciding = false;
-        if (playerGone) finish(null, "nobody (the window failed)");
+        // The player can still choose, and the GM waits as before. Only once: a window that never opens ends here.
+        if (playerGone || windowFailed) {
+          finish(null, "nobody (the window failed)");
+          return;
+        }
+        windowFailed = true;
+        waitForPlayer();
       }
     }
 
@@ -114,14 +120,17 @@ export async function requestOverkillConfirmation(userId, payload, { signal = nu
         return decideHere("the GM (player unreachable)");
       });
 
-    promptWaitingDialog({ requestId, playerName, attackerName: payload.attackerName })
-      .then(choice => {
-        if (settled || deciding) return undefined;
-        return choice === "decide" ? decideHere("the GM (on behalf of the player)") : finish(null, "the GM (cancelled)");
-      })
-      .catch(error => {
-        errorLog("The waiting window could not be shown, the GM gets the choice:", error);
-        return decideHere("the GM (on behalf of the player)");
-      });
+    function waitForPlayer() {
+      promptWaitingDialog({ requestId, playerName, attackerName: payload.attackerName })
+        .then(choice => {
+          if (settled || deciding) return undefined;
+          return choice === "decide" ? decideHere("the GM (on behalf of the player)") : finish(null, "the GM (cancelled)");
+        })
+        .catch(error => {
+          errorLog("The waiting window could not be shown, the GM gets the choice:", error);
+          return decideHere("the GM (on behalf of the player)");
+        });
+    }
+    waitForPlayer();
   });
 }
