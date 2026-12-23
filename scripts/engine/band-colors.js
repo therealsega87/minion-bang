@@ -1,6 +1,9 @@
+// Blue and orange first: they differ in lightness as well as hue, so the first two bands stay apart
+// for players who do not tell red from green. The order of the first six keeps them as far apart as possible with
+// every kind of colour blindness.
 export const BAND_PALETTE = Object.freeze([
-  "#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4",
-  "#42d4f4", "#f032e6", "#bfef45", "#fabed4", "#469990",
+  "#3a9bee", "#ee9b3a", "#911eb4", "#e6194b", "#42d4f4",
+  "#469990", "#3cb44b", "#f032e6", "#bfef45", "#fabed4",
   "#9a6324", "#800000"
 ]);
 
@@ -42,4 +45,12 @@ export function pickFreeColors(count, usedColors = []) {
     picked.push(best);
   }
   return picked;
+}
+
+// What a band's label on the tokens says: the number at the end of its name, or its first letter.
+export function bandMark(name) {
+  const text = String(name ?? "").trim();
+  const number = text.match(/(\d{1,2})$/);
+  if (number) return number[1];
+  return Array.from(text)[0]?.toUpperCase() ?? "";
 }

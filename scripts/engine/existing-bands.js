@@ -4,7 +4,7 @@ import { INITIATIVE_MODES } from "./group-initiative.js";
 const VALID_MODES = new Set(Object.values(INITIATIVE_MODES));
 
 function toEntry(live) {
-  const members = (live.members ?? []).map(member => ({ id: member.id, name: member.name }));
+  const members = (live.members ?? []).map(({ id, name, creature }) => (creature === undefined ? { id, name } : { id, name, creature }));
   const color = isHexColor(live.color) ? live.color.toLowerCase() : null;
   const mode = VALID_MODES.has(live.mode) ? live.mode : null;
   const captain = typeof live.captain === "string" ? live.captain : null;

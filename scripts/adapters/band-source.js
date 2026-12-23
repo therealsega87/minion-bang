@@ -6,6 +6,12 @@ function tokenImage(token) {
   return token.texture?.src ?? token.actor?.img ?? "icons/svg/mystery-man.svg";
 }
 
+// The middle of a token on the map.
+export function tokenPlace(token) {
+  const size = token.parent?.grid?.size ?? canvas.grid?.size ?? 100;
+  return { x: token.x + ((token.width ?? 1) * size) / 2, y: token.y + ((token.height ?? 1) * size) / 2 };
+}
+
 function tokensInCombat() {
   const ids = new Set();
   for (const combatant of game.combat?.combatants ?? []) {
@@ -36,29 +42,17 @@ export function groupByStatBlock(tokens) {
       const cr = challengeRatingOf(token.actor);
       types.set(key, { key, name: statBlockName(token.actor) ?? token.name, cr, maximum: maximumForCr(cr, table), members: [] });
     }
-    types.get(key).members.push({ id: token.id, name: token.name ?? token.actor.name, img: tokenImage(token) });
+    types.get(key).members.push({ id: token.id, name: token.name ?? token.actor.name, img: tokenImage(token), ...tokenPlace(token) });
   }
   return Array.from(types.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function askSelectedOnly() {
-  return foundry.applications.api.DialogV2.confirm({
-    window: { title: "MINIONBANG.Bands.Question.Title" },
-    content: `<p>${game.i18n.localize("MINIONBANG.Bands.Question.Content")}</p>`,
-    yes: { label: "MINIONBANG.Bands.Question.Yes", icon: "fa-solid fa-hand-pointer" },
-    no: { label: "MINIONBANG.Bands.Question.No", icon: "fa-solid fa-map" },
-    rejectClose: false
-  });
-}
-
-export async function collectBandTypes() {
-  const scene = Array.from(canvas.scene?.tokens ?? []);
-  const selected = eligibleTokens(selectedTokenDocuments());
-  let tokens = eligibleTokens(scene);
-  if (selected.length > 0) {
-    const answer = await askSelectedOnly();
-    if (answer === null || answer === undefined) return null;
-    if (answer === true) tokens = selected;
-  }
-  return groupByStatBlock(tokens);
+// The minions to arrange: the selected ones if there are any, or all those of the scene. leftOut: how many of the
+// scene stay out, so the window can offer to take them all.
+// only: the ids to take, instead of the selected ones.
+export function collectBandTypes({ all = false, only = null } = {}) {
+  const scene = eligibleTokens(Array.from(canvas.scene?.tokens ?? []));
+  const wanted = only ? scene.filter(token => only.includes(token.id)) : all ? [] : eligibleTokens(selectedTokenDocuments());
+  const tokens = wanted.length > 0 ? wanted : scene;
+  return { types: groupByStatBlock(tokens), leftOut: scene.length - tokens.length };
 }

@@ -1,7 +1,9 @@
 import { MODULE_ID, debugLog, errorLog } from "../log.js";
 import { groupsActive } from "../groups-status.js";
-import { planTokenColors } from "../engine/token-color-plan.js";
+import { bandMark } from "../engine/band-colors.js";
+import { ringsToRestore } from "../engine/token-color-plan.js";
 import { clearBandMarkers, showBandMarkers } from "../ui/band-markers.js";
+import { isStanding } from "./standing.js";
 import { COLOR_FLAG, readGroupFlag } from "./group-flags.js";
 
 export const TOKEN_COLORS_DELAY_MS = 100;
@@ -13,16 +15,19 @@ function isActiveGm() {
   return game.users?.activeGM?.isSelf === true;
 }
 
-export function desiredColors() {
-  const desired = {};
-  if (!groupsActive()) return desired;
+// How each token of a band is marked, for the GM only: the players find out the bands by playing.
+// { tokenId: { color, label, fallen } }.
+export function desiredMarks() {
+  const marks = {};
+  if (!game.user?.isGM || !groupsActive()) return marks;
   for (const combat of game.combats ?? []) {
     for (const combatant of combat.combatants ?? []) {
       const color = readGroupFlag(combatant.group, COLOR_FLAG);
-      if (combatant.tokenId && typeof color === "string") desired[combatant.tokenId] = color;
+      if (!combatant.tokenId || typeof color !== "string") continue;
+      marks[combatant.tokenId] = { color, label: bandMark(combatant.group.name), fallen: !isStanding(combatant) };
     }
   }
-  return desired;
+  return marks;
 }
 
 function scenesInUse() {
@@ -34,46 +39,20 @@ function scenesInUse() {
   return scenes;
 }
 
-function describeToken(document) {
-  const source = document._source ?? {};
-  return {
-    id: document.id,
-    ringEnabled: Boolean(document.ring?.enabled),
-    current: source.ring?.colors?.ring ?? null,
-    saved: document.flags?.[MODULE_ID]?.[RING_SAVED_FLAG]
-  };
-}
-
-export function planForScene(scene, desired) {
-  return planTokenColors(Array.from(scene.tokens ?? []).map(describeToken), desired);
-}
-
-async function writeScene(scene, plan) {
-  const changes = [];
-  for (const update of plan.updates) {
-    const data = { _id: update.id, "ring.colors.ring": update.color };
-    if (update.save) data[`flags.${MODULE_ID}.${RING_SAVED_FLAG}`] = update.save;
-    changes.push(data);
-  }
-  for (const restore of plan.restores) {
-    changes.push({ _id: restore.id, "ring.colors.ring": restore.value, [`flags.${MODULE_ID}.-=${RING_SAVED_FLAG}`]: null });
-  }
-  if (changes.length === 0) return;
-  await scene.updateEmbeddedDocuments("Token", changes);
-  debugLog(`Token colors: ${plan.updates.length} set, ${plan.restores.length} restored on scene ${scene.id}.`);
+// Until 1.8.0 the dynamic rings of the tokens took the colour of the band, written in the scene. Now every token has the
+// same mark, drawn on the screen of the GM: the rings still coloured get their own colour back.
+async function restoreRings(scene) {
+  const restores = ringsToRestore(Array.from(scene.tokens ?? []).map(token => ({ id: token.id, saved: token.flags?.[MODULE_ID]?.[RING_SAVED_FLAG] })));
+  if (restores.length === 0) return;
+  await scene.updateEmbeddedDocuments("Token", restores.map(({ id, value }) => ({ _id: id, "ring.colors.ring": value, [`flags.${MODULE_ID}.-=${RING_SAVED_FLAG}`]: null })));
+  debugLog(`Token rings: ${restores.length} back to their own colour on scene ${scene.id}.`);
 }
 
 export async function reconcileTokenColors() {
-  const desired = desiredColors();
-  const gm = isActiveGm();
-  for (const scene of scenesInUse()) {
-    const plan = planForScene(scene, desired);
-    if (scene === canvas.scene) {
-      showBandMarkers(plan.circles);
-    }
-    if (gm) await writeScene(scene, plan);
-  }
-  if (!canvas.scene) clearBandMarkers();
+  if (canvas.scene) showBandMarkers(desiredMarks());
+  else clearBandMarkers();
+  if (!isActiveGm()) return;
+  for (const scene of scenesInUse()) await restoreRings(scene);
 }
 
 export function scheduleTokenColors() {
@@ -91,9 +70,6 @@ export function registerTokenColors() {
     "deleteCombat", "canvasReady"
   ];
   for (const name of names) Hooks.on(name, () => scheduleTokenColors());
-  Hooks.on("updateToken", (document, changes) => {
-    if (changes?.ring !== undefined) scheduleTokenColors();
-  });
   Hooks.on("canvasTearDown", () => clearBandMarkers());
   scheduleTokenColors();
 }

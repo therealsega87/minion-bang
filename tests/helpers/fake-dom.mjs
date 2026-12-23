@@ -38,9 +38,15 @@ export class FakeElement {
     for (const fn of this.listeners[type] ?? []) fn({ target: this });
   }
 
-  append(child) {
+  append(child, ...more) {
+    if (more.length) return [child, ...more].forEach(node => this.append(node));
+    if (child.parent) child.parent.children = child.parent.children.filter(c => c !== child);
     this.children.push(child);
     child.parent = this;
+  }
+
+  get parentElement() {
+    return this.parent ?? null;
   }
 
   replaceChildren(...nodes) {
@@ -54,7 +60,25 @@ export class FakeElement {
     if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this);
   }
 
+  insertBefore(node, before) {
+    this.append(node);
+    this.children.pop();
+    this.children.splice(this.children.indexOf(before), 0, node);
+  }
+
+  getAttribute(name) {
+    return this.attrs[name] ?? null;
+  }
+
+  closest(selector) {
+    return this.matches(selector) ? this : this.parent?.closest(selector) ?? null;
+  }
+
   matches(selector) {
+    if (selector.includes(",")) return selector.split(",").some(part => this.matches(part.trim()));
+    const both = selector.match(/^([a-z]+)\.([\w-]+)$/);
+    if (both) return this.tag === both[1] && this.classes.has(both[2]);
+    if (selector === "[name]") return "name" in this.attrs;
     if (selector.startsWith(".")) return this.classes.has(selector.slice(1));
     const attr = selector.match(/^\[data-([a-z-]+)(?:="([^"]*)")?\]$/);
     if (attr) {

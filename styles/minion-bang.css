@@ -1,90 +1,145 @@
-.minion-bang-overkill-dialog {
-  max-width: 380px;
-  max-height: 620px;
-  overflow-y: auto;
-  padding-right: 4px;
+/* The windows of Minion! use Foundry's own parts: form groups, tabs, buttons, hints and colours.
+   Here there is only what Foundry has no part for. */
+
+/* Nothing here belongs to a light or a dark theme: every colour comes from the theme in use.
+   The warnings are Foundry's colours brought a little towards the text, or on parchment they could not be read. */
+.minion-bang-panel,
+.minion-bang-form,
+.minion-bang-band-row,
+.minion-bang-overkill-dialog,
+.minion-bang-maximums,
+.tab[data-tab="minion-bang"] {
+  --minion-bang-good: color-mix(in srgb, var(--color-level-success, #26b231) 60%, var(--color-text-primary));
+  --minion-bang-warn: color-mix(in srgb, var(--color-level-warning, #ee9b3a) 45%, var(--color-text-primary));
+  --minion-bang-bad: color-mix(in srgb, var(--color-level-error, #ce0707) 60%, var(--color-text-primary));
+  --minion-bang-accent: color-mix(in srgb, var(--color-warm-1, #ee9b3a) 65%, var(--color-text-primary));
 }
 
-.minion-bang-overkill-dialog .minion-bang-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75em;
-  margin-bottom: 0.5em;
+/* How solid the window is. On parchment, which is a picture, nothing changes. */
+@supports (color: rgb(from red r g b / 1)) {
+  .application.minion-bang-panel {
+    background-color: rgb(from var(--background) r g b / var(--minion-bang-panel-opacity, 1));
+  }
 }
 
-.minion-bang-overkill-dialog .minion-bang-portrait {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--color-border-dark-tertiary, #444);
-  flex: 0 0 auto;
-}
-
-.minion-bang-overkill-dialog .minion-bang-candidate-list {
+/* A list of creatures: rows divided by a thin line, like the sidebar. */
+.minion-bang-rows {
   list-style: none;
-  margin: 0.5em 0;
+  margin: 0;
   padding: 0;
 }
 
-.minion-bang-overkill-dialog .minion-bang-candidate-list li {
-  padding: 0.2em 0;
+.minion-bang-rows > li {
+  margin: 0;
+  border-top: 1px solid var(--minion-bang-line);
 }
 
-.minion-bang-overkill-dialog .minion-bang-candidate-list label {
+.minion-bang-rows > li:last-child {
+  border-bottom: 1px solid var(--minion-bang-line);
+}
+
+.minion-bang-overkill-dialog,
+.minion-bang-form,
+.minion-bang-maximums {
+  --minion-bang-line: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
+  --minion-bang-hover: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+}
+
+/* Overkill */
+.minion-bang-overkill-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.minion-bang-overkill-dialog p {
+  margin: 0;
+}
+
+.minion-bang-overkill-dialog .minion-bang-limit {
+  font-weight: bold;
+}
+
+.minion-bang-overkill-dialog .minion-bang-candidates {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.minion-bang-overkill-dialog .minion-bang-candidates label {
   display: flex;
   align-items: center;
-  gap: 0.5em;
-  cursor: pointer;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.25rem;
+  cursor: var(--cursor-pointer, pointer);
 }
 
-.minion-bang-overkill-dialog .minion-bang-thumb {
-  width: 28px;
-  height: 28px;
-  object-fit: cover;
-  border-radius: 3px;
+.minion-bang-overkill-dialog .minion-bang-candidates li:hover {
+  background: var(--minion-bang-hover);
+}
+
+.minion-bang-overkill-dialog .minion-bang-candidates input[type="checkbox"] {
   flex: 0 0 auto;
+  margin: 0;
+}
+
+.minion-bang-overkill-dialog .minion-bang-letter {
+  flex: 0 0 1.5em;
+  text-align: center;
+  font-weight: bold;
+}
+
+.minion-bang-thumb {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  object-position: 50% 0;
+  border: none;
 }
 
 .minion-bang-overkill-dialog .minion-bang-name {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.minion-bang-overkill-dialog .minion-bang-bearing,
+.minion-bang-overkill-dialog .minion-bang-distance {
+  flex: 0 0 auto;
+  color: var(--color-form-hint);
 }
 
 .minion-bang-overkill-dialog .minion-bang-distance {
-  color: var(--color-text-dark-secondary, #888);
-  font-size: 0.9em;
-  flex: 0 0 auto;
+  min-width: 3em;
+  text-align: right;
 }
 
-.minion-bang-overkill-dialog .minion-bang-shortfall {
-  color: var(--color-level-warning, #b8860b);
-  font-style: italic;
-}
-
-.minion-bang-overkill-dialog .minion-bang-empty {
-  color: var(--color-text-dark-secondary, #888);
-  font-style: italic;
-}
-
-.minion-bang-toggle.active i {
-  color: #ff3b30;
-}
-
-.minion-bang-overkill-dialog .minion-bang-opportunity {
-  display: flex;
-  gap: 1em;
-  margin: 0.25em 0 0.5em;
-}
-
-.minion-bang-overkill-dialog .minion-bang-limit {
-  margin: 0.5em 0 0;
+.minion-bang-overkill-dialog .minion-bang-headline {
+  margin: 0;
+  border: none;
+  font-family: var(--font-sans, inherit);
+  font-size: var(--font-size-18, 1.125rem);
   font-weight: bold;
 }
 
-.minion-bang-overkill-dialog .minion-bang-candidates.minion-bang-locked {
-  opacity: 0.4;
-  filter: grayscale(1);
-  pointer-events: none;
+.minion-bang-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: -0.5rem;
+}
+
+.minion-bang-toggle .minion-bang-icon {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+}
+
+.minion-bang-toggle.active .minion-bang-icon {
+  color: var(--color-warm-1, #ee9b3a);
 }
 
 .minion-bang-card {
@@ -163,7 +218,7 @@
 
 .minion-bang-maximums-warning {
   font-weight: bold;
-  color: var(--color-level-warning, #e0a030);
+  color: var(--minion-bang-warn);
 }
 
 .minion-bang-maximums-head {
@@ -188,8 +243,8 @@
   text-align: center;
 }
 
-.minion-bang-maximums-scroll .minion-bang-maximums-row:nth-child(even) {
-  background: rgba(255, 255, 255, 0.05);
+.minion-bang-maximums-scroll .minion-bang-maximums-row + .minion-bang-maximums-row {
+  border-top: 1px solid var(--minion-bang-line);
 }
 
 .minion-bang-maximums-row input[type="number"] {
@@ -204,200 +259,567 @@
   flex: 0 0 auto;
 }
 
-.minion-bang-bands-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
+.minion-bang-invite {
+  flex: 0 0 auto;
+  margin: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border-light-tertiary, #6b5a4a);
+  border-radius: 4px;
 }
 
-.minion-bang-bands-tabs button {
-  width: auto;
+.minion-bang-invite p {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.minion-bang-invite-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+}
+
+.minion-bang-invite-never {
+  grid-column: 1 / -1;
+}
+
+/* Our own icons: they take the colour of the text, like Foundry's. */
+.minion-bang-icon {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.25em;
+  background: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.minion-bang-icon-minion {
+  -webkit-mask-image: url("../icons/minion.svg");
+  mask-image: url("../icons/minion.svg");
+}
+
+.minion-bang-icon-band {
+  -webkit-mask-image: url("../icons/band.svg");
+  mask-image: url("../icons/band.svg");
+}
+
+.minion-bang-icon-captain {
+  -webkit-mask-image: url("../icons/captain.svg");
+  mask-image: url("../icons/captain.svg");
+}
+
+.minion-bang-icon-overkill {
+  -webkit-mask-image: url("../icons/overkill.svg");
+  mask-image: url("../icons/overkill.svg");
+}
+
+.window-header .window-icon.minion-bang-icon {
   flex: 0 0 auto;
 }
 
-.minion-bang-bands-tabs button.active {
-  font-weight: bold;
-  outline: 1px solid var(--color-light-5, #888);
-}
-
-.minion-bang-bands-color {
-  width: 2.2rem;
-  height: 1.8rem;
+/* The number of a band, in its colour: the same on the tokens, in the window and in the tracker. */
+.minion-bang-disc.minion-bang-disc {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
   padding: 0;
-  cursor: pointer;
+  border: 1px solid rgb(0 0 0 / 60%);
+  border-radius: 50%;
+  background: var(--minion-bang-band-color, #808080);
+  color: var(--minion-bang-band-text, #fff);
+  font-family: var(--font-sans, inherit);
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1;
 }
 
+.minion-bang-disc:is(button, [role="button"]):is(:hover, :focus-visible) {
+  cursor: var(--cursor-pointer, pointer);
+  box-shadow: 0 0 0 2px var(--color-text-primary);
+}
+
+/* The bands window */
 .minion-bang-bands-window.application {
-  max-height: calc(100vh - 40px);
+  width: 380px !important;
+  max-width: var(--minion-bang-max-width, 90vw);
+  max-height: var(--minion-bang-max-height, 90vh);
+}
+
+.minion-bang-bands-window.horizontal.application {
+  width: max-content !important;
+}
+
+.minion-bang-bands-window.mini:not(.horizontal).application {
+  width: 230px !important;
 }
 
 .minion-bang-bands-window .window-content {
   overflow: hidden;
+  padding: 0.5rem 0.75rem 0.6rem;
 }
 
 .minion-bang-bands {
+  --minion-bang-line: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
+  --minion-bang-hover: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-}
-
-.minion-bang-bands-panel {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.minion-bang-bands-list {
-  flex: 0 1 auto;
-  max-height: 30vh;
-  min-height: 3.5rem;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-
-.minion-bang-bands-list-existing {
-  flex: 1 1 auto;
-  max-height: none;
-}
-
-.minion-bang-bands-existing-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.minion-bang-bands-header,
-.minion-bang-bands-plan,
-.minion-bang-bands-status,
-.minion-bang-bands-global {
-  margin: 0.2rem 0;
-}
-
-.minion-bang-bands-footer,
-.minion-bang-bands-tabs,
-.minion-bang-bands-list-head,
-.minion-bang-bands-head,
-.minion-bang-bands-status,
-.minion-bang-bands-global {
-  flex: 0 0 auto;
-}
-
-.minion-bang-bands-panel[hidden] {
-  display: none !important;
-}
-
-.minion-bang-bands-band {
-  display: grid;
-  grid-template-columns: 4.5rem 2.5rem repeat(3, minmax(0, 1fr)) 3.5rem;
-  align-items: center;
   gap: 0.5rem;
-  margin: 0.15rem 0;
 }
 
-.minion-bang-bands-band input[type="text"],
-.minion-bang-bands-band select {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.minion-bang-bands p {
+  margin: 0;
 }
 
-.minion-bang-bands-list-head {
-  font-weight: bold;
-  scrollbar-gutter: stable;
-  overflow: hidden;
+.minion-bang-bands .hint,
+.minion-bang-overkill-dialog .hint {
+  color: var(--color-form-hint);
 }
 
-.minion-bang-bands-columns {
-  display: grid;
-  grid-template-columns: 2fr repeat(var(--minion-bang-columns), 1fr);
-  align-items: center;
+.minion-bang-bands button {
+  width: auto;
 }
 
-.minion-bang-bands-head {
-  margin-top: 0.5rem;
-  font-weight: bold;
-  text-align: center;
-  overflow: hidden;
-  scrollbar-gutter: stable;
-  border-bottom: 1px solid var(--color-light-5, #888);
-}
-
-.minion-bang-bands-body {
+.minion-bang-bands-scroll {
   flex: 1 1 auto;
-  min-height: 5rem;
+  min-height: 0;
   overflow-y: auto;
-  scrollbar-gutter: stable;
+  scrollbar-gutter: auto;
 }
 
-.minion-bang-bands-cell {
-  text-align: center;
+.minion-bang-type > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--minion-bang-line);
 }
 
-.minion-bang-bands-member {
+.minion-bang-type:first-child > header {
+  margin-top: 0;
+}
+
+.minion-bang-band {
+  padding: 0.3rem 0.35rem;
+  border-radius: 4px;
+}
+
+.minion-bang-alone {
+  border-radius: 4px;
+}
+
+.minion-bang-bands .off {
+  opacity: 0.4;
+}
+
+.minion-bang-bands .off .off {
+  opacity: 1;
+}
+
+.minion-bang-bands .minion-bang-drop {
+  background: var(--minion-bang-hover);
+  box-shadow: inset 0 0 0 2px var(--minion-bang-band-color, var(--color-text-primary));
+}
+
+.minion-bang-band-head {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+.minion-bang-band-title {
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 0.1rem 0;
-}
-
-.minion-bang-bands-member img {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  border: none;
-}
-
-.minion-bang-bands-member-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 600;
+}
+
+.minion-bang-band-count {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.minion-bang-bands .wrong {
+  color: var(--minion-bang-bad);
+}
+
+.minion-bang-bands .minion-bang-plain {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.minion-bang-alone .minion-bang-portraits:empty {
+  display: none;
+}
+
+.minion-bang-bands-words {
+  min-height: 3.4em;
+}
+
+.mini .minion-bang-bands-words,
+.horizontal .minion-bang-bands-words {
+  min-height: 0;
+}
+
+.minion-bang-portraits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 38px;
+  padding-top: 4px;
+  align-items: center;
+}
+
+.minion-bang-bands .minion-bang-portrait {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  margin: 0;
+  padding: 1px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: none;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+.minion-bang-portrait[draggable] {
+  cursor: var(--cursor-grab, grab);
+}
+
+.minion-bang-portrait img,
+.minion-bang-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  border: none;
+}
+
+/* The same disc as under the tokens: many pictures are cut out, and a dark one would be lost on a dark window. */
+:is(.minion-bang-portrait, .minion-bang-ghost, .minion-bang-chip) img,
+.minion-bang-thumb {
+  background: radial-gradient(circle closest-side, #77727f 94%, transparent 98%);
+}
+
+.minion-bang-bands .minion-bang-portrait:hover {
+  background: var(--minion-bang-hover);
+}
+
+.minion-bang-bands .minion-bang-portrait:focus-visible {
+  outline: 2px solid var(--color-warm-1, #ee9b3a);
+}
+
+.minion-bang-bands .minion-bang-portrait.selected {
+  border-color: var(--color-text-primary);
+  background: var(--minion-bang-hover);
+}
+
+.minion-bang-crown.minion-bang-crown {
+  position: absolute;
+  top: -7px;
+  right: -2px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--minion-bang-accent);
+}
+
+.minion-bang-band-gear {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+  padding: 0.4rem;
+  border: 1px solid var(--minion-bang-line);
+  border-radius: 4px;
+}
+
+.minion-bang-band-gear label {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.minion-bang-bands .minion-bang-add {
+  margin: 0.2rem 0.35rem;
 }
 
 .minion-bang-bands-footer {
+  flex: 0 0 auto;
   display: flex;
+  flex-direction: column;
   gap: 0.5rem;
-  margin-top: 0.5rem;
 }
 
-.minion-bang-bad {
-  color: var(--color-level-error, #d04040);
+.minion-bang-bands-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
+.minion-bang-selection button {
+  display: inline-flex;
+  min-height: 26px;
+  margin: 0 0.3rem;
+  padding: 0 0.5rem;
+}
+
+.minion-bang-bands-buttons {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.minion-bang-bands-buttons button {
+  margin: 0;
+}
+
+.minion-bang-bands-buttons [data-action="apply"] {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.minion-bang-bands-buttons [data-action="reset"] {
+  flex: 0 0 36px;
+}
+
+.minion-bang-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px;
+}
+
+.minion-bang-bands .minion-bang-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 40px;
+  margin: 0;
+  padding: 0 0.6rem;
+  border: 1px solid var(--minion-bang-line);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+}
+
+.minion-bang-bands .minion-bang-chip-live {
+  border-style: dashed;
+}
+
+.minion-bang-bands .minion-bang-chip img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  object-position: 50% 0;
+  border: none;
+}
+
+/* On one row, along the map */
+.minion-bang-bands-window.horizontal .minion-bang-bands-scroll:not(.minion-bang-chips) {
+  display: flex;
+  overflow-x: auto;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-type {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-type:not(.minion-bang-alone, .minion-bang-existing) > header {
+  display: none;
+}
+
+.minion-bang-bands-window.horizontal :is(.minion-bang-alone, .minion-bang-existing) {
+  flex-direction: column;
+  padding: 0.2rem 0.6rem;
+  border-left: 1px solid var(--minion-bang-line);
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-existing {
+  flex-direction: row;
+  gap: 0.5rem;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-existing > header {
+  align-items: center;
+  max-width: 6rem;
+  margin: 0;
+  border: none;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-alone > header {
+  margin: 0;
+  border: none;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-alone .hint {
+  max-width: 11rem;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-band {
+  width: max-content;
+  max-width: 236px;
+  min-width: 190px;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-band + .minion-bang-band {
+  border-left: 1px solid var(--minion-bang-line);
+  border-radius: 0;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-type + .minion-bang-type:not(.minion-bang-alone, .minion-bang-existing) {
+  border-left: 1px solid var(--minion-bang-line);
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-add {
+  align-self: center;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-bands-footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-bands-words {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.minion-bang-bands-window.horizontal .minion-bang-bands-buttons {
+  flex: 0 0 auto;
+}
+
+/* The token that follows the mouse, from the map to a band */
+.minion-bang-ghost {
+  position: fixed;
+  z-index: calc(var(--z-index-tooltip, 9999) + 1);
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin: 6px 0 0 6px;
+  pointer-events: none;
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  filter: drop-shadow(0 2px 4px #000);
+}
+
+/* The combat tracker */
+.minion-bang-band-row .group-header .name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.minion-bang-band-row .group-header .token-initiative {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  width: auto;
+  margin-left: 0.35rem;
+}
+
+.minion-bang-band-row .group-children .combatant:not(:hover, :focus-within) .token-initiative {
+  visibility: hidden;
+}
+
+.minion-bang-tracker.icon .minion-bang-icon {
+  flex: 0 0 20px;
+  min-width: 20px;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+
+.minion-bang-initiative {
+  font-size: var(--font-size-18, 1.125rem);
+  font-weight: bold;
+}
+
+.minion-bang-band-row .group-children .combatant {
+  min-height: 0;
+  padding-block: 2px;
+}
+
+.minion-bang-band-row .group-children .token-image {
+  width: 28px;
+  height: 28px;
+}
+
+.minion-bang-band-row .group-children .combatant-controls {
+  display: none;
+}
+
+.minion-bang-band-row .group-children .combatant:is(:hover, :focus-within) .combatant-controls {
+  display: flex;
+}
+
+.minion-bang-band-row .group-children .minion-bang-icon-captain {
+  margin-right: 0.3rem;
+  color: var(--minion-bang-accent);
+}
+
+.minion-bang-fallen > .group-header {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.minion-bang-fallen > .group-header .name {
+  text-decoration: line-through;
+}
+
+/* Settings and questions */
 .minion-bang-form {
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
+  gap: 0.75rem;
+}
+
+.minion-bang-form p {
+  margin: 0;
+}
+
+.minion-bang-form .form-group > label,
+.minion-bang-overkill-dialog .form-group > label {
+  line-height: 1.25;
+}
+
+.minion-bang-form .form-group:has(input[type="checkbox"]) > label {
+  flex: 1 1 auto;
 }
 
 .minion-bang-form-scroll {
   display: flex;
   flex-direction: column;
-  gap: 0.6em;
+  gap: 1rem;
   max-height: min(62vh, 640px);
   overflow-y: auto;
   padding-right: 6px;
 }
 
-.minion-bang-form .minion-bang-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  align-items: center;
-  gap: 0.75em;
-  margin: 0.2em 0;
-}
-
 .minion-bang-form .minion-bang-check {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  text-align: left;
   gap: 0.4em;
 }
 
@@ -411,50 +833,37 @@
   gap: 0.1em 0.75em;
 }
 
-.minion-bang-form summary {
-  cursor: pointer;
-}
-
 .minion-bang-hit-dialog .minion-bang-hit-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   max-height: 320px;
   overflow-y: auto;
 }
 
 .minion-bang-hit-dialog .minion-bang-hit-rows li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 64px minmax(0, 1.3fr);
+  grid-template-columns: 32px minmax(0, 1fr) 64px minmax(0, 1.3fr);
   align-items: center;
   gap: 0.5em;
-  padding: 0.2em 0;
-}
-
-.minion-bang-hit-dialog .minion-bang-thumb {
-  width: 28px;
-  height: 28px;
-  object-fit: cover;
-  border: none;
+  padding: 0.25em 0;
 }
 
 .minion-bang-band-status {
+  color: var(--color-text-secondary);
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin-left: 0.5em;
   vertical-align: middle;
 }
 
 .minion-bang-band-status i {
+  --minion-bang-dot: color-mix(in srgb, var(--minion-bang-band-color, currentColor) 70%, var(--color-text-primary));
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid var(--minion-bang-band-color, currentColor);
+  border: 1px solid var(--minion-bang-dot);
 }
 
 .minion-bang-band-status i.up {
-  background: var(--minion-bang-band-color, currentColor);
+  background: var(--minion-bang-dot);
 }
 
 .minion-bang-band-status i.down {
@@ -478,6 +887,95 @@
 
 .minion-bang-versions tr.bad th,
 .minion-bang-versions tr.bad td {
-  background: rgba(190, 40, 40, 0.3);
+  color: var(--color-text-emphatic);
+  background: color-mix(in srgb, var(--color-level-error, #ce0707) 35%, transparent);
+  font-weight: bold;
+}
+
+/* Settings: titles, the value in use next to a button, choices that need another one. */
+.minion-bang-settings-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 1rem 0 0;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-primary) 30%, transparent);
+  font-family: var(--font-sans, inherit);
+  font-size: var(--font-size-16, 1rem);
+  font-weight: bold;
+}
+
+.minion-bang-settings-title:first-child {
+  margin-top: 0;
+}
+
+.minion-bang-settings-title small {
+  font-weight: normal;
+  color: var(--color-form-hint);
+}
+
+.minion-bang-settings-value {
+  flex: 1 1 auto;
+  text-align: right;
+  color: var(--color-form-hint);
+}
+
+.minion-bang-settings-value + button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.minion-bang-settings-value[data-state="good"] {
+  color: var(--minion-bang-good);
+}
+
+.minion-bang-settings-value[data-state="warn"],
+.minion-bang-warning.minion-bang-warning,
+.minion-bang-changed.minion-bang-changed {
+  color: var(--minion-bang-warn);
+}
+
+.minion-bang-settings-value[data-state="bad"] {
+  color: var(--minion-bang-bad);
+}
+
+/* What a choice changes right now: it stays in view, unlike the explanations. */
+.minion-bang-note {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--color-form-hint);
+}
+
+:is(.minion-bang-form, .category-browser) label.info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.minion-bang-unavailable {
+  opacity: 0.5;
+}
+
+.minion-bang-more summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  cursor: pointer;
+}
+
+.minion-bang-more summary::before {
+  content: "\f054";
+  font: var(--fa-font-solid);
+  font-size: 0.75em;
+  align-self: center;
+}
+
+.minion-bang-more[open] summary::before {
+  content: "\f078";
+}
+
+.minion-bang-more summary > span:first-child {
+  flex: 1;
   font-weight: bold;
 }

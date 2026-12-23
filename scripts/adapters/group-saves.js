@@ -1,3 +1,4 @@
+import { wrapMethod } from "../wrap.js";
 import { GROUP_SAVE_MODES, openRoll, rollLimit, stableText } from "../engine/group-saves.js";
 import { groupsActive } from "../groups-status.js";
 import { isMinionActor, statBlockKey } from "../minion-flags.js";
@@ -156,13 +157,16 @@ export function wrapMidiSaveStep() {
     stepWrapped = false;
     return false;
   }
-  if (!original.minionBangWrapped) {
-    const wrapped = function (options, ...rest) {
-      return queueSave(original, this, options, rest);
-    };
-    wrapped.minionBangWrapped = true;
-    prototype[MIDI_STEP] = wrapped;
-  }
+  // MIXED: a minion that shares the roll of its band does not call Midi-QOL's step.
+  wrapMethod({
+    target: `MidiQOL.Workflow.prototype.${MIDI_STEP}`,
+    prototype,
+    name: MIDI_STEP,
+    type: "MIXED",
+    build: step => function (options, ...rest) {
+      return queueSave(step, this, options, rest);
+    }
+  });
   stepWrapped = true;
   return true;
 }

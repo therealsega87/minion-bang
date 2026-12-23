@@ -1,82 +1,110 @@
-import { highlightCandidates, setCandidateStrength, clearHighlights } from "./map-highlight.js";
+import { highlightCandidates, setCandidateStrength, setCandidateHover, clearHighlights } from "./map-highlight.js";
+import { damageSplit, letterCandidates } from "../engine/overkill-view.js";
 import { bindSelectionLimit } from "./selection-binding.js";
-import { MODULE_ID, debugLog, escapeHtml } from "../log.js";
+import { MODULE_ID } from "../log.js";
 
 const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/overkill-dialog.hbs`;
 const openOverkillDialogs = new Map();
 
 function readAnswer(form) {
   const checked = form.querySelectorAll('input[name="minion-bang-target"]:checked');
-  const opportunity = form.querySelector('input[name="minion-bang-opportunity"]:checked');
-  return {
-    selectedIds: Array.from(checked).map(el => el.value),
-    opportunityAttack: opportunity?.value === "yes"
-  };
+  return { selectedIds: Array.from(checked).map(el => el.value) };
+}
+
+const PANEL_WIDTH = 400;
+
+// The panel sits on the right, next to Foundry's sidebar, so the map stays visible.
+export function panelPosition(viewportWidth, sidebarWidth) {
+  const width = Number.isFinite(viewportWidth) ? viewportWidth : 1280;
+  const sidebar = Number.isFinite(sidebarWidth) ? sidebarWidth : 0;
+  return { width: PANEL_WIDTH, left: Math.max(16, Math.round(width - sidebar - PANEL_WIDTH - 24)), top: 80 };
+}
+
+function sidebarWidth() {
+  const element = globalThis.ui?.sidebar?.element;
+  const rect = element?.getBoundingClientRect?.();
+  return rect && Number.isFinite(rect.width) ? rect.width : 0;
+}
+
+const text = (key, data) => (data ? game.i18n.format(`MINIONBANG.Overkill.${key}`, data) : game.i18n.localize(`MINIONBANG.Overkill.${key}`));
+
+// The numbers behind the choice, for who wants to check them.
+function calculationText({ attackerName, weaponName, damage, excess, hpEach }) {
+  const split = damageSplit({ damage, excess });
+  return split.show
+    ? text("Calculation", { attacker: attackerName, weapon: weaponName, damage, target: split.target, excess, hp: hpEach })
+    : text("Source", { attacker: attackerName, weapon: weaponName });
 }
 
 export async function promptOverkillDialog(payload) {
-  const { requestId, attackerName, hitTokenName, hitTokenImg, weaponName, proposed, others, shortfall,
-    maxSelectable, autoSelect = true, distanceUnits = "ft", askOpportunityAttack = false } = payload;
-  const limitText = selected => game.i18n.format("MINIONBANG.Overkill.Limit", { max: maxSelectable, selected });
+  const { requestId, attackerName, proposed, others, shortfall, maxSelectable, autoSelect = true, distanceUnits = "ft",
+    askOpportunityAttack = false } = payload;
+  const lettered = letterCandidates(proposed, others);
+  // "All those in range" has no limit but the list.
+  const limit = Math.min(Number.isFinite(maxSelectable) ? maxSelectable : lettered.length, lettered.length);
+  const limitText = selected => text("Limit", { max: limit, selected });
+  const confirmText = count => text("ConfirmCount", { count });
   const formatDistance = d => `${Math.round(d * 10) / 10} ${distanceUnits}`;
 
-  const candidates = [
-    ...proposed.map(c => ({ ...c, checked: autoSelect, distanceLabel: formatDistance(c.distance) })),
-    ...others.map(c => ({ ...c, checked: false, distanceLabel: formatDistance(c.distance) }))
-  ];
-
-  const introHtml = game.i18n.format("MINIONBANG.Overkill.Intro", {
-    attacker: escapeHtml(attackerName),
-    target: escapeHtml(hitTokenName),
-    weapon: escapeHtml(weaponName)
-  });
+  const proposedSet = new Set(proposed.map(c => c.id));
+  const candidates = lettered.map(c => ({
+    ...c,
+    checked: proposedSet.has(c.id) && autoSelect,
+    distanceLabel: formatDistance(c.distance),
+    hasBearing: Number.isFinite(c.bearing)
+  }));
+  const labels = new Map(lettered.map(c => [c.id, c.letter]));
+  const chosenAtOpen = autoSelect ? Math.min(proposed.length, limit) : 0;
 
   const content = await foundry.applications.handlebars.renderTemplate(TEMPLATE_PATH, {
-    introHtml, hitTokenName, hitTokenImg, candidates, shortfall, askOpportunityAttack,
-    limitText: limitText(autoSelect ? proposed.length : 0)
+    headline: limit === 1 ? text("HeadlineOne") : text("Headline", { count: limit }),
+    calculation: calculationText(payload),
+    candidates, shortfall,
+    opportunityText: askOpportunityAttack ? text("OpportunityHint", { attacker: attackerName }) : "",
+    bearingTitle: text("Bearing"),
+    limitText: limitText(chosenAtOpen)
   });
 
   const proposedIds = proposed.map(c => c.id);
   const otherIds = others.map(c => c.id);
-  if (autoSelect) highlightCandidates(proposedIds, otherIds);
-  else highlightCandidates([], [...proposedIds, ...otherIds]);
+  if (autoSelect) highlightCandidates(proposedIds, otherIds, labels);
+  else highlightCandidates([], [...proposedIds, ...otherIds], labels);
 
   let result;
   try {
     result = await foundry.applications.api.DialogV2.wait({
-      window: { title: "MINIONBANG.Overkill.Title", icon: "fa-solid fa-skull-crossbones" },
-      position: { width: 400 },
+      window: { title: "MINIONBANG.Overkill.Title", icon: "minion-bang-icon minion-bang-icon-overkill" },
+      classes: ["minion-bang-overkill-window", "minion-bang-panel"],
+      position: panelPosition(globalThis.innerWidth, sidebarWidth()),
       content,
       buttons: [
         {
           action: "confirm",
-          label: "MINIONBANG.Overkill.Confirm",
-          icon: "fa-solid fa-check",
+          label: confirmText(chosenAtOpen),
+          icon: "minion-bang-icon minion-bang-icon-overkill",
           default: true,
           callback: (event, button) => readAnswer(button.form)
         },
-        { action: "cancel", label: "MINIONBANG.Overkill.Cancel", icon: "fa-solid fa-xmark", callback: () => null }
+        { action: "cancel", label: "MINIONBANG.Overkill.NobodyElse", icon: "fa-solid fa-xmark", callback: () => null }
       ],
       rejectClose: false,
       render: (event, dialog) => {
         if (requestId) openOverkillDialogs.set(requestId, dialog);
         const limitLine = dialog.element.querySelector(".minion-bang-limit");
-        const list = dialog.element.querySelector(".minion-bang-candidates");
-        const allIds = [...proposed, ...others].map(c => c.id);
+        const confirm = dialog.element.querySelector('button[data-action="confirm"]');
+        const confirmLabel = dialog.element.querySelector('button[data-action="confirm"] span') ?? confirm;
+        for (const row of dialog.element.querySelectorAll("[data-candidate]")) {
+          row.addEventListener("mouseenter", () => setCandidateHover(row.dataset.candidate, true));
+          row.addEventListener("mouseleave", () => setCandidateHover(row.dataset.candidate, false));
+        }
         bindSelectionLimit(dialog.element, {
-          max: maxSelectable,
+          max: limit,
           onChange: (id, checked) => setCandidateStrength(id, checked),
-          onCount: count => { if (limitLine) limitLine.textContent = limitText(count); },
-          onLockChange: (locked, selectedIds) => {
-            list?.classList.toggle("minion-bang-locked", locked);
-            if (locked) {
-              clearHighlights();
-              if (limitLine) limitLine.textContent = game.i18n.localize("MINIONBANG.Overkill.Locked");
-              debugLog("Opportunity attack chosen in the dialog: overkill choices locked.");
-            } else {
-              highlightCandidates(selectedIds, allIds.filter(id => !selectedIds.includes(id)));
-              debugLog("Opportunity attack unchosen in the dialog: overkill choices restored.");
-            }
+          onCount: count => {
+            if (limitLine) limitLine.textContent = limitText(count);
+            if (confirmLabel) confirmLabel.textContent = confirmText(count);
+            // With nobody chosen, "Nobody else falls" is the button that says it.
+            if (confirm) confirm.disabled = count === 0;
           }
         });
       }

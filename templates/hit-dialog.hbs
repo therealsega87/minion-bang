@@ -1,26 +1,30 @@
 <div class="minion-bang-form minion-bang-hit-dialog">
   <p>{{localize "MINIONBANG.Unattributed.Intro"}}{{#if itemName}} <strong>{{itemName}}</strong>{{/if}}</p>
-  <label class="minion-bang-field">
-    <span>{{localize "MINIONBANG.Unattributed.Attacker"}}</span>
-    <select data-hit-attacker>
-      <option value="" {{#if noAttacker}}selected{{/if}}>{{localize "MINIONBANG.Unattributed.NoAttacker"}}</option>
-      {{#each attackers}}
-      <option value="{{tokenUuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>
-      {{/each}}
-    </select>
-  </label>
+  <div class="form-group">
+    <label for="minion-bang-data-hit-attacker">{{localize "MINIONBANG.Unattributed.Attacker"}}</label>
+    <div class="form-fields">
+      <select id="minion-bang-data-hit-attacker" data-hit-attacker>
+        <option value="" {{#if noAttacker}}selected{{/if}}>{{localize "MINIONBANG.Unattributed.NoAttacker"}}</option>
+        {{#each attackers}}
+        <option value="{{tokenUuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </div>
   {{#if several}}
-  <label class="minion-bang-field">
-    <span>{{localize "MINIONBANG.Unattributed.All"}}</span>
-    <select data-hit-all>
-      {{#if mixedKinds}}<option value="" selected>-</option>{{/if}}
-      {{#each allKinds}}
-      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
-  </label>
+  <div class="form-group">
+    <label for="minion-bang-data-hit-all">{{localize "MINIONBANG.Unattributed.All"}}</label>
+    <div class="form-fields">
+      <select id="minion-bang-data-hit-all" data-hit-all>
+        {{#if mixedKinds}}<option value="" selected>-</option>{{/if}}
+        {{#each allKinds}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </div>
   {{/if}}
-  <ul class="minion-bang-hit-rows">
+  <ul class="minion-bang-rows minion-bang-hit-rows">
     {{#each rows}}
     <li>
       <img class="minion-bang-thumb" src="{{img}}" alt="">

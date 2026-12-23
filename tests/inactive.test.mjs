@@ -37,7 +37,8 @@ function check(label, actual, expected) {
 const settle = () => new Promise(resolve => setTimeout(resolve, 10));
 
 await import("../scripts/main.js");
-const before = [...handlers.keys()].sort();
+// The order of the settings is for everybody: it changes nothing in the game.
+const before = [...handlers.keys(), "renderSettingsConfig"].sort();
 for (const name of ["socketlib.ready", "init", "i18nInit", "ready"]) for (const fn of handlers.get(name) ?? []) fn();
 await settle();
 check("no hook is registered", [...handlers.keys()].sort(), before);

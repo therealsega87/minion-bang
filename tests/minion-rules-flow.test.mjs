@@ -130,10 +130,11 @@ function undo(token, options, hp) {
 {
   const { hero, minions } = newFight();
   use({ chooser: "auto" });
+  startCombat([minions[3], hero, ...minions.slice(0, 3)]);
   answers.push(confirmAll);
   await midiUse({ attacker: hero, targets: [minions[0]], damage: 7 });
   await pause();
-  check("nobody chooses, but it may be an opportunity attack: the window asks", [overkillWindow().length, overkillWindow()[0]?.data.askOpportunityAttack], [1, true]);
+  check("nobody chooses, but it may be an opportunity attack: the window asks", [overkillWindow().length, overkillWindow()[0]?.data.opportunityText?.includes("OpportunityHint")], [1, true]);
   const again = newFight();
   use({ chooser: "auto", opportunity: "allowed" });
   await midiUse({ attacker: again.hero, targets: [again.minions[0]], damage: 7 });

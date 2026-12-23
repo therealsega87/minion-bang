@@ -21,8 +21,10 @@ globalThis.game = {
   modules: { get: id => ({ active: activeModules.has(id) }) },
   settings: { get: (module, key) => settingValues[key] ?? false },
   user: { isGM: true },
-  i18n: { localize: key => key }
+  i18n: { localize: key => key, format: (key, { name }) => `${name} band` }
 };
+let nextId = 0;
+globalThis.foundry = { utils: { randomID: () => `G${++nextId}` } };
 const notices = [];
 globalThis.ui = { notifications: { warn: text => notices.push(text) } };
 
@@ -42,10 +44,10 @@ class MockCombat {
     await Promise.resolve();
     if (type !== "CombatantGroup") throw new Error(`unexpected type ${type}`);
     return data.map(d => {
-      const group = { id: `G${this.groups.length + 1}`, name: d.name };
+      const group = { id: d._id, name: d.name, flags: d.flags };
       this.groups.push(group);
       return group;
-    });
+    }).reverse();
   }
 
   async updateEmbeddedDocuments(type, updates) {
@@ -104,7 +106,7 @@ function check(label, actual, expected) {
     console.log(`      actual:   ${JSON.stringify(actual)}`);
   }
 }
-const creates = combat => combat.calls.filter(c => c[0] === "create").length;
+const creates = combat => combat.groups.length;
 
 {
   const combat = freshCombat();
@@ -113,7 +115,7 @@ const creates = combat => combat.calls.filter(c => c[0] === "create").length;
   await flush();
   check("four goblins and a bugbear: one group, with the four goblins", [creates(combat), new Set(goblins.map(g => combat.groupOf(g.id))).size, combat.groupOf(goblins[0].id) !== null], [1, 1, true]);
   check("the bugbear stays out", combat.groupOf(bugbear.id), null);
-  check("the group takes the name of the actor", combat.groups[0].name, "Goblin Lackey");
+  check("the band takes the name of the actor, a number and a colour", [combat.groups[0].name, combat.groups[0].flags["minion-bang"].color], ["Goblin Lackey band 1", "#3a9bee"]);
   const fifth = addCombatant(combat, minionActor("Goblin Lackey", "Compendium.x.goblin"));
   await flush();
   check("a fifth goblin before the roll joins the same group", [creates(combat), combat.groupOf(fifth.id) === combat.groupOf(goblins[0].id)], [1, true]);
@@ -126,6 +128,24 @@ const creates = combat => combat.calls.filter(c => c[0] === "create").length;
   const lateOrc2 = addCombatant(combat, minionActor("Orc", "Compendium.x.orc"));
   await flush();
   check("after the initiative roll no new group is created either", [creates(combat), combat.groupOf(lateOrc.id), combat.groupOf(lateOrc2.id)], [1, null, null]);
+}
+
+{
+  const combat = freshCombat();
+  for (let i = 0; i < 9; i++) addCombatant(combat, minionActor("Goblin", "Compendium.x.goblin"));
+  for (let i = 0; i < 2; i++) addCombatant(combat, minionActor("Orc", "Compendium.x.orc"));
+  await flush();
+  check("every automatic band has its own number and colour", [combat.groups.map(g => g.name), new Set(combat.groups.map(g => g.flags["minion-bang"].color)).size], [["Goblin band 1", "Goblin band 2", "Orc band 3"], 3]);
+  check("they are all made in one step", combat.calls.map(c => c[0]), ["create", "update"]);
+}
+
+{
+  const combat = freshCombat();
+  combat.groups.push({ id: "HAND", name: "Goblin band 1", flags: { "minion-bang": { byHand: true, color: "#3a9bee" } } });
+  for (let i = 0; i < 2; i++) addCombatant(combat, minionActor("Goblin", "Compendium.x.goblin"), { group: "HAND", quiet: true });
+  const late = [1, 2].map(() => addCombatant(combat, minionActor("Goblin", "Compendium.x.goblin")));
+  await flush();
+  check("a band whose size the GM chose is not filled", [late.map(c => combat.groupOf(c.id) === "HAND"), combat.groups[1].name], [[false, false], "Goblin band 2"]);
 }
 
 {

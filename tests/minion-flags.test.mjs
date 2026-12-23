@@ -1,4 +1,9 @@
-import { statBlockKey, statBlockName } from "../scripts/minion-flags.js";
+import { isMinionFromBook, statBlockKey, statBlockName } from "../scripts/minion-flags.js";
+import { toggleTargets } from "../scripts/ui/minion-toggle.js";
+
+const byHand = id => ({ id, actor: { uuid: `A.${id}`, flags: {} } });
+const fromBook = id => ({ id, actor: { uuid: `A.${id}`, flags: { "mcdm-flee-mortals-where-evil-lives": { role: "minion" } } } });
+const [one, two, book] = [byHand("1"), byHand("2"), fromBook("3")];
 
 const worldGoblin = { name: "Goblin", isToken: false, _stats: { compendiumSource: null } };
 const tokenOf = (base, tokenName, compendiumSource = base._stats?.compendiumSource ?? null) => ({
@@ -10,6 +15,10 @@ const tokenOf = (base, tokenName, compendiumSource = base._stats?.compendiumSour
 const mcdmGoblin = { name: "Goblin Minion", isToken: false, _stats: { compendiumSource: "Compendium.mcdm.monsters.Actor.abc" } };
 
 const cases = [
+  ["a creature of Flee, Mortals! says so itself", () => [isMinionFromBook(book.actor), isMinionFromBook(one.actor), isMinionFromBook(null)], [true, false, false]],
+  ["the token button works on every selected token, not on those of the book", () => toggleTargets(one, [one, two, book]).map(a => a.uuid), ["A.1", "A.2"]],
+  ["with another selection, only on the token with the menu open", () => toggleTargets(one, [two]).map(a => a.uuid), ["A.1"]],
+  ["tokens of the same actor count once", () => toggleTargets(one, [one, { id: "9", actor: one.actor }]).length, 1],
   ["no actor has no key", () => statBlockKey(null), null],
   ["a world actor is keyed by its name", () => statBlockKey(worldGoblin), "Goblin"],
   ["an unlinked token is keyed by its world actor's name, not the token's", () => statBlockKey(tokenOf(worldGoblin, "Goblin (2)")), "Goblin"],

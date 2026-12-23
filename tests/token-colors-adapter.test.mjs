@@ -2,18 +2,14 @@ const hooks = [];
 globalThis.Hooks = { on: (name, fn) => hooks.push({ name, fn }) };
 const fire = (name, ...args) => hooks.filter(h => h.name === name).forEach(h => h.fn(...args));
 
-class FakeGraphics {
-  constructor() { this.destroyed = false; this.calls = []; }
-  lineStyle(w, c, a) { this.calls.push([w, c, a]); }
-  drawCircle() {}
-  destroy() { this.destroyed = true; }
-}
-globalThis.PIXI = { Graphics: FakeGraphics };
+import { FakeGraphics } from "./helpers/pixi.mjs";
+globalThis.PIXI = { Graphics: FakeGraphics, Text: class {} };
 
 const settings = { groupsEnabled: true };
 const state = { gm: true };
 globalThis.game = {
   combats: [],
+  user: { get isGM() { return state.gm; } },
   settings: { get: (m, k) => settings[k] },
   modules: { get: () => ({ active: false }) },
   users: { get activeGM() { return { isSelf: state.gm }; } }
@@ -40,7 +36,7 @@ globalThis.canvas = {
   get scene() { return scene; },
   tokens: { get: id => objects.get(id) }
 };
-const makeObject = () => ({ w: 100, h: 100, destroyed: false, children: [], addChild(g) { this.children.push(g); } });
+const makeObject = () => ({ w: 100, h: 100, destroyed: false, children: [], addChild(g) { this.children.push(g); return g; } });
 
 function combatWith(sceneRef, entries) {
   return {
@@ -78,55 +74,26 @@ function reset() {
   for (const id of ["a", "b", "c"]) objects.set(id, makeObject());
   game.combats = [combatWith(scene, [{ token: "a", color: "#ff0000" }, { token: "b", color: "#00ff00" }, { token: "c" }])];
   await mod.reconcileTokenColors();
-  check("GM: the ring of a token with a ring is coloured, the old colour is saved in the same update", written, [["s1", "Token", [{ _id: "a", "ring.colors.ring": "#ff0000", "flags.minion-bang.ringOriginal": { value: "#111111" } }]]]);
-  check("GM: a token without ring gets the circle", [liveCircles("a"), liveCircles("b"), liveCircles("c")], [0, 1, 0]);
-}
-
-{
-  reset();
-  scene = makeScene("s1", [{ id: "a", ring: 1, color: "#111111" }, { id: "b", ring: 0 }, { id: "c", ring: false }, { id: "d", color: "#111111" }]);
-  for (const id of ["a", "b", "c", "d"]) objects.set(id, makeObject());
-  game.combats = [combatWith(scene, ["a", "b", "c", "d"].map(token => ({ token, color: "#ff0000" })))];
+  check("every token of a band is marked, with or without a ring, and nothing is written", [["a", "b", "c"].map(liveCircles), written.length], [[1, 1, 0], 0]);
+  state.gm = false;
   await mod.reconcileTokenColors();
-  check("the field enabled may be a number or a boolean: 1 and true mean on, 0 and false mean off", [written[0][2].map(c => c._id), [liveCircles("a"), liveCircles("b"), liveCircles("c"), liveCircles("d")]], [["a", "d"], [0, 1, 1, 0]]);
+  check("a player sees no mark of the bands", [["a", "b", "c"].map(liveCircles), mod.desiredMarks()], [[0, 0, 0], {}]);
+  state.gm = true;
+  game.combats[0].combatants[0].isDefeated = true;
+  check("who has fallen is said", [mod.desiredMarks().a.fallen, mod.desiredMarks().b.fallen], [true, false]);
 }
 
 {
   reset();
   scene = makeScene("s1", [{ id: "a", color: "#ff0000", saved: { value: "#111111" } }]);
   objects.set("a", makeObject());
-  game.combats = [];
-  await mod.reconcileTokenColors();
-  check("when the combat is gone the ring goes back and the saved flag is removed", written, [["s1", "Token", [{ _id: "a", "ring.colors.ring": "#111111", "flags.minion-bang.-=ringOriginal": null }]]]);
-}
-
-{
-  reset();
-  scene = makeScene("s1", [{ id: "a", color: "#ff0000" }]);
-  objects.set("a", makeObject());
   game.combats = [combatWith(scene, [{ token: "a", color: "#ff0000" }])];
   await mod.reconcileTokenColors();
-  check("nothing to write when the ring already has the colour", written.length, 0);
-}
-
-{
-  reset();
-  scene = makeScene("s1", [{ id: "a", color: "#111111" }, { id: "b", ring: false }]);
-  for (const id of ["a", "b"]) objects.set(id, makeObject());
-  game.combats = [combatWith(scene, [{ token: "a", color: "#ff0000" }, { token: "b", color: "#00ff00" }])];
+  check("a ring coloured by 1.8.0 goes back, even during the combat, and the saved flag is removed", written, [["s1", "Token", [{ _id: "a", "ring.colors.ring": "#111111", "flags.minion-bang.-=ringOriginal": null }]]]);
+  written.length = 0;
   state.gm = false;
   await mod.reconcileTokenColors();
-  check("player: nothing is written, the circle is drawn", [written.length, liveCircles("b"), liveCircles("a")], [0, 1, 0]);
-}
-
-{
-  reset();
-  scene = makeScene("s1", [{ id: "a", color: "#111111" }]);
-  objects.set("a", makeObject());
-  game.combats = [combatWith(scene, [{ token: "a", color: "#ff0000" }])];
-  settings.groupsEnabled = false;
-  await mod.reconcileTokenColors();
-  check("with the groups off nothing is coloured", [written.length, liveCircles("a")], [0, 0]);
+  check("player: nothing is written, nothing is drawn", [written.length, liveCircles("a")], [0, 0]);
 }
 
 {
@@ -141,13 +108,12 @@ function reset() {
 
 {
   reset();
-  scene = makeScene("s1", [{ id: "a", color: "#111111" }, { id: "b" }]);
+  scene = makeScene("s1", [{ id: "a" }]);
   objects.set("a", makeObject());
-  objects.set("b", makeObject());
   game.combats = [combatWith(scene, [{ token: "a", color: "#ff0000" }])];
-  game.combats[0].combatants.push({ tokenId: "b", group: { flags: { "minion-bang": { color: "#00ff00" } } } });
+  settings.groupsEnabled = false;
   await mod.reconcileTokenColors();
-  check("the colour is also read from the flags data of the group", written[0][2].map(c => [c._id, c["ring.colors.ring"]]), [["a", "#ff0000"], ["b", "#00ff00"]]);
+  check("with the groups off nothing is marked", liveCircles("a"), 0);
 }
 
 {
@@ -155,30 +121,16 @@ function reset() {
   scene = makeScene("s1", [{ id: "a" }]);
   objects.set("a", makeObject());
   mod.registerTokenColors();
-  const names = hooks.map(h => h.name).sort();
-  check("the hooks are registered", names, ["canvasReady", "canvasTearDown", "createCombatant", "createCombatantGroup", "deleteCombat", "deleteCombatant", "deleteCombatantGroup", "updateCombatant", "updateCombatantGroup", "updateToken"].sort());
+  check("the hooks are registered", hooks.map(h => h.name).filter(n => !n.includes("oken")).sort(), ["canvasReady", "canvasTearDown", "createCombatant", "createCombatantGroup", "deleteCombat", "deleteCombatant", "deleteCombatantGroup", "updateCombatant", "updateCombatantGroup"].sort());
   await flush();
-  written.length = 0;
-  scene = makeScene("s1", [{ id: "a", color: "#111111" }]);
   game.combats = [combatWith(scene, [{ token: "a", color: "#ff0000" }])];
-  fire("updateCombatantGroup");
   fire("updateCombatantGroup");
   fire("createCombatant");
-  check("changes are collected: nothing is written immediately", written.length, 0);
+  check("changes are collected", liveCircles("a"), 0);
   await flush();
-  check("changes are collected: after the delay it is written once", written.length, 1);
-  written.length = 0;
-  fire("updateToken", {}, { x: 100 });
-  await flush();
-  check("a token that only moves does not trigger anything", written.length, 0);
-  scene = makeScene("s1", [{ id: "a", color: "#111111" }]);
-  game.combats = [combatWith(scene, [{ token: "a", color: "#ff0000" }])];
-  fire("updateToken", {}, { ring: { enabled: false } });
-  await flush();
-  check("a change to the ring of a token does", written.length, 1);
-  objects.get("a").children.length = 0;
+  check("after the delay the mark is there", liveCircles("a"), 1);
   fire("canvasTearDown");
-  check("leaving the scene is harmless", true, true);
+  check("leaving the scene clears it", liveCircles("a"), 0);
 }
 
 console.log(failures === 0 ? "\nAll token colour checks passed.\n" : `\n${failures} token colour check(s) failed.\n`);

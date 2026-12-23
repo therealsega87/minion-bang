@@ -1,6 +1,11 @@
 export const MODULE_ID = "minion-bang";
 export const MODULE_TITLE = "Minion!";
 
+// The DEV build is a separate module ("minion-bang-dev") made by the release workflow from the same code:
+// only MODULE_ID and MODULE_TITLE above change. It can sit next to the stable module without replacing it.
+export const STABLE_MODULE_ID = "minion-bang";
+export const IS_DEV_BUILD = MODULE_ID !== STABLE_MODULE_ID;
+
 const BUFFER_SIZE = 200;
 const buffer = [];
 

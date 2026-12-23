@@ -1,6 +1,8 @@
 import { proposeBands } from "./band-split.js";
+import { nearBands } from "./near-bands.js";
 import { SINGLE_COLOR, isHexColor, pickFreeColors } from "./band-colors.js";
 import { INITIATIVE_MODES } from "./group-initiative.js";
+import { BAND_SIZE_MODES, canAddBands, checkBandSize, normalizeSizeMode } from "./band-size.js";
 
 const VALID_MODES = new Set(Object.values(INITIATIVE_MODES));
 
@@ -10,25 +12,22 @@ function requireText(name, value) {
   }
 }
 
-function escapePattern(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
+// Numbers go on after every band already there, of any creature: a number means one band only, on the tokens and in
+// the tracker.
 export function bandNames(base, count, takenNames = []) {
   requireText("bandNames base", base);
   if (!Number.isInteger(count) || count < 0) {
     throw new Error(`bandNames count: must be a whole number of at least 0 (${count})`);
   }
-  const pattern = new RegExp(`^${escapePattern(base)} (\\d+)$`);
   let highest = 0;
   for (const name of takenNames) {
-    const match = typeof name === "string" ? name.match(pattern) : null;
+    const match = typeof name === "string" ? name.match(/ (\d{1,2})$/) : null;
     if (match) highest = Math.max(highest, Number(match[1]));
   }
   return Array.from({ length: count }, (_, index) => `${base} ${highest + index + 1}`);
 }
 
-export function createTypeModel({ key, name, cr, maximum, members, takenNames = [], usedColors = [] }) {
+export function createTypeModel({ key, name, cr, maximum, members, takenNames = [], usedColors = [], sizeMode = BAND_SIZE_MODES.PROPOSED }) {
   requireText("createTypeModel name", name);
   if (!Array.isArray(members) || members.length === 0) {
     throw new Error("createTypeModel: members must be a non-empty array");
@@ -50,14 +49,28 @@ export function createTypeModel({ key, name, cr, maximum, members, takenNames = 
   const modes = sizes.map(() => null);
   const captains = sizes.map(() => null);
   const assignment = {};
-  let cursor = 0;
-  sizes.forEach((size, bandIndex) => {
-    for (let i = 0; i < size; i += 1) assignment[members[cursor + i].id] = bandIndex;
-    cursor += size;
+  const ones = Array.from({ length: singles }, () => 1);
+  nearBands(members, [...sizes, ...ones]).forEach((memberIds, index) => {
+    for (const id of memberIds) assignment[id] = index < sizes.length ? index : null;
   });
-  for (let i = cursor; i < members.length; i += 1) assignment[members[i].id] = null;
 
-  return { key, name, cr, maximum, members: members.map(member => ({ ...member })), expected: sizes, singles, names, colors, modes, captains, assignment };
+  return { key, name, baseName: name, sizeMode: normalizeSizeMode(sizeMode), cr, maximum, members: members.map(member => ({ ...member })), expected: sizes, singles, names, colors, modes, captains, assignment };
+}
+
+// A new empty band, only when the sizes are free. takenNames and usedColors come from the other types and from the
+// combat; the bands of this model are counted here.
+export function addBand(model, { takenNames = [], usedColors = [] } = {}) {
+  if (!canAddBands(model.sizeMode)) throw new Error("addBand: the sizes are the proposed ones");
+  const [name] = bandNames(model.baseName, 1, [...takenNames, ...model.names]);
+  const [color] = pickFreeColors(1, [...usedColors, ...model.colors]);
+  return {
+    ...model,
+    expected: [...model.expected, 0],
+    names: [...model.names, name],
+    colors: [...model.colors, color],
+    modes: [...model.modes, null],
+    captains: [...model.captains, null]
+  };
 }
 
 export function assignMember(model, memberId, bandIndex) {
@@ -141,11 +154,14 @@ export function memberColors(model) {
 export function evaluateModel(model) {
   const bands = model.expected.map((expected, index) => {
     const actual = model.members.filter(member => model.assignment[member.id] === index).length;
-    return { index, expected, actual, countOk: actual === expected, nameOk: model.names[index].trim() !== "" };
+    const size = checkBandSize({ sizeMode: model.sizeMode, actual, expected, maximum: model.maximum });
+    // An empty band is not made: its name does not matter.
+    const nameOk = (actual === 0 && size.ok) || model.names[index].trim() !== "";
+    return { index, expected, actual, countOk: size.ok, reason: size.reason, over: size.over, nameOk };
   });
   const errors = [];
   for (const band of bands) {
-    if (!band.countOk) errors.push({ code: "count", band: band.index, expected: band.expected, actual: band.actual });
+    if (!band.countOk) errors.push({ code: band.reason, band: band.index, expected: band.expected, actual: band.actual });
     if (!band.nameOk) errors.push({ code: "name", band: band.index });
   }
   const singles = model.members.filter(member => model.assignment[member.id] === null).length;
@@ -159,13 +175,14 @@ export function buildPlan(model) {
   }
   return {
     key: model.key,
+    ...(canAddBands(model.sizeMode) ? { byHand: true } : {}),
     bands: model.expected.map((_, index) => ({
       name: model.names[index].trim(),
       color: model.colors[index],
       mode: model.modes[index],
       captainId: effectiveCaptain(model, index),
       memberIds: model.members.filter(member => model.assignment[member.id] === index).map(member => member.id)
-    })),
+    })).filter(band => band.memberIds.length > 0),
     singleIds: model.members.filter(member => model.assignment[member.id] === null).map(member => member.id)
   };
 }

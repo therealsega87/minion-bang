@@ -1,111 +1,67 @@
-import { FakeElement } from "./helpers/fake-dom.mjs";
+import { FakeElement, makeDocument } from "./helpers/fake-dom.mjs";
+import { check, finish, settings } from "./helpers/fight.mjs";
+import { trackerState } from "../scripts/engine/tracker-state.js";
 
-const settings = { groupsEnabled: true };
-const hooks = {};
-const opened = [];
-let sciActive = false;
+globalThis.document = makeDocument();
+const { drawTrackerPart, readState, registerBandsButton } = await import("../scripts/ui/bands-button.js");
 
-globalThis.Hooks = { on: (name, fn) => { (hooks[name] ??= []).push(fn); } };
-globalThis.game = {
-  settings: { get: (m, k) => settings[k] },
-  modules: { get: id => ({ active: id === "squad-combat-initiative" ? sciActive : false }) },
-  i18n: { localize: k => k, format: k => k },
-  user: { isGM: true }
-};
-globalThis.ui = { notifications: { info() {}, warn() {}, error() {} } };
-globalThis.canvas = { scene: { tokens: [] }, tokens: { controlled: [] } };
-globalThis.foundry = { applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: B => B, DialogV2: {} } } };
-globalThis.document = { createElement: tag => new FakeElement({ tag }) };
+const base = { status: "on", suggest: true, declined: false, hasCombat: true, started: false, minions: 14, loose: 0, bands: 0 };
+const kind = change => { const s = trackerState({ ...base, ...change }); return s.count === undefined ? s.kind : `${s.kind} ${s.count}`; };
+check("bands on: split, add, small icon or nothing", [kind({ loose: 14 }), kind({ loose: 3, bands: 2 }), kind({ bands: 3 }), kind({ minions: 0 })], ["split 14", "add 3", "icon", "none"]);
+check("bands off: the invitation, while a combat is prepared", [kind({ status: "off" }), kind({ status: "off", hasCombat: false }), kind({ status: "off", started: true })], ["invite 14", "none", "none"]);
+check("bands off: not with one minion, not after a no, not after never", [kind({ status: "off", minions: 1 }), kind({ status: "off", declined: true }), kind({ status: "off", suggest: false })], ["none", "none", "none"]);
+check("another module runs the groups: nothing", kind({ status: "blocked", loose: 14 }), "none");
 
-const button = await import("../scripts/ui/bands-button.js");
-
-let failures = 0;
-function check(label, actual, expected) {
-  const pass = JSON.stringify(actual) === JSON.stringify(expected);
-  if (!pass) failures += 1;
-  console.log(`${pass ? "  OK " : "FAIL "} ${label}`);
-  if (!pass) console.log(`      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`);
-}
-
-function tracker({ withHeader = true, withHeaderTag = true } = {}) {
+function tracker() {
   const root = new FakeElement({ tag: "section" });
-  const header = new FakeElement({ tag: "header", className: withHeader ? "combat-tracker-header" : "" });
-  if (withHeaderTag || withHeader) root.append(header);
+  const header = new FakeElement({ tag: "header", className: "combat-tracker-header" });
+  const controls = new FakeElement({ className: "control-buttons" });
+  root.append(header);
+  header.append(controls);
   return { root, header };
 }
-
 {
   const { root, header } = tracker();
-  const b = button.insertBandsButton(root);
-  check("the button goes into the tracker header", [header.children.length, header.children[0] === b], [1, true]);
-  check("the button has the class, the type and the label", [b.className, b.type, b.innerHTML.includes("MINIONBANG.Bands.Button")], ["minion-bang-bands-button", "button", true]);
-  button.insertBandsButton(root);
-  check("inserting again does not duplicate the button", header.children.filter(c => c.classes.has("minion-bang-bands-button")).length, 1);
+  drawTrackerPart(root, { kind: "split", count: 14 });
+  const button = drawTrackerPart(root, { kind: "split", count: 14 });
+  check("drawn twice, there is one button, with the count", [header.children.length, button.children[1].textContent], [2, 'MINIONBANG.Tracker.Split {"count":14}']);
+  check("nothing to show: the button goes away", [drawTrackerPart(root, { kind: "none" }), header.children.length], [null, 1]);
+  const invite = drawTrackerPart(root, { kind: "invite", count: 14 });
+  check("the invitation has three answers", invite.querySelectorAll("button").map(b => b.textContent), ["MINIONBANG.Tracker.Yes", "MINIONBANG.Tracker.No", "MINIONBANG.Tracker.Never"]);
+  const saved = [];
+  game.settings.set = async (id, key, value) => { saved.push([key, value]); };
+  canvas.scene.setFlag = async (id, key, value) => { saved.push([key, value]); };
+  const [, no, never] = invite.querySelectorAll("button");
+  no.fire("click"); never.fire("click");
+  check("no is for this scene, never for the world", saved, [["noBands", true], ["suggestBands", false]]);
 }
+check("a missing root is ignored", [drawTrackerPart(null, { kind: "icon" }), drawTrackerPart({}, { kind: "icon" })], [null, null]);
 
 {
-  const root = new FakeElement({ tag: "section" });
-  const header = new FakeElement({ tag: "header" });
-  root.append(header);
-  const b = button.insertBandsButton(root);
-  check("without the specific class it falls back to the header tag", header.children[0] === b, true);
-}
-
-{
-  const root = new FakeElement({ tag: "section" });
-  const b = button.insertBandsButton(root);
-  check("without any header it falls back to the root", root.children[0] === b, true);
-}
-
-check("a missing root is ignored", [button.insertBandsButton(null), button.insertBandsButton({})], [null, null]);
-
-{
-  const { root, header } = tracker();
-  const b = button.insertBandsButton(root);
-  let thrown = null;
-  const originalOnError = process.listeners("unhandledRejection");
-  b.fire("click");
-  await new Promise(r => setTimeout(r, 20));
-  check("a click does not throw even when the window cannot be opened", thrown, null);
-  void originalOnError; void header;
-}
-
-button.registerBandsButton();
-const hook = hooks.renderCombatTracker?.[0];
-check("the hook renderCombatTracker is registered", typeof hook, "function");
-
-{
-  const { root, header } = tracker();
-  game.user.isGM = true; settings.groupsEnabled = true; sciActive = false;
-  hook({}, root);
-  check("GM with groups on: button inserted", header.children.length, 1);
-}
-{
-  const { root, header } = tracker();
-  hook({}, [root]);
-  check("jQuery-like argument is accepted", header.children.length, 1);
-}
-{
-  const { root, header } = tracker();
-  game.user.isGM = false;
-  hook({}, root);
-  check("a player never gets the button", header.children.length, 0);
-  game.user.isGM = true;
-}
-{
-  const { root, header } = tracker();
-  settings.groupsEnabled = false;
-  hook({}, root);
-  check("with groups off there is no button", header.children.length, 0);
+  const minion = id => ({ id, actor: { flags: { dnd5e: { minionBangMinion: true } }, system: { details: { cr: 1 } } } });
+  const plain = { id: "p", actor: { flags: {}, system: { details: { cr: 1 } } } };
+  canvas.scene.tokens = [minion("a"), minion("b"), minion("c"), plain];
   settings.groupsEnabled = true;
+  const combat = { combatants: [{ tokenId: "a" }], groups: [{ members: [{ actor: minion("a").actor }] }, { members: [{ actor: plain.actor }] }] };
+  game.combat = combat;
+  check("the state is read from the scene and the combat", readState(combat), { kind: "add", count: 2 });
+  settings.groupsEnabled = false;
+  check("bands off: every minion counts, in the combat or not", readState(combat), { kind: "invite", count: 3 });
 }
 {
   const { root, header } = tracker();
-  sciActive = true;
-  hook({}, root);
-  check("with SCI active there is no button", header.children.length, 0);
-  sciActive = false;
+  registerBandsButton();
+  Hooks.callAll("renderCombatTracker", { viewed: game.combat }, [root]);
+  check("the tracker is watched, jQuery-like argument included", header.children.length, 2);
 }
-
-console.log(failures === 0 ? "\nAll bands button checks passed.\n" : `\n${failures} bands button check(s) failed.\n`);
-process.exit(failures === 0 ? 0 : 1);
+{
+  game.user.isGM = false;
+  const { root, header } = tracker();
+  const seen = [];
+  const on = Hooks.on;
+  Hooks.on = name => seen.push(name);
+  registerBandsButton();
+  Hooks.on = on;
+  check("a player never gets it", [seen, header.children.length], [[], 1]);
+}
+finish("tracker button");

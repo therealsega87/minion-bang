@@ -2,11 +2,12 @@ import { givesOverkill, overkillAllowance, resolveHit } from "../engine/minion-r
 import { proposeOverkillTargets } from "../engine/overkill.js";
 import { currentRules } from "../minion-rules-setting.js";
 import { filterMeleeCandidates, filterRangedLineCandidates } from "../engine/geometry.js";
+import { bearingDegrees } from "../engine/overkill-view.js";
 import { clampSelection } from "../engine/selection-limit.js";
 import { requestOverkillConfirmation } from "../net/socket.js";
 import { MODULE_ID, debugLog, warnLog, errorLog, escapeHtml } from "../log.js";
 import { isMinionActor, statBlockKey } from "../minion-flags.js";
-import { opportunityAttackQuestion, killRecord, markDefeated } from "../combat-state.js";
+import { possibleOpportunityAttack, killRecord, markDefeated } from "../combat-state.js";
 import { updateWithKillCredit } from "./combat-stats-credit.js";
 import { isRealDeath } from "../engine/minion-kill.js";
 import { DEATH_FLAG_PATH, expectMinionDeath, newDeathId } from "./minion-kill-hook.js";
@@ -358,12 +359,14 @@ function prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMa
   const otherEligible = byProximityToHit
     .filter(e => !proposedIds.has(e.id))
     .sort((a, b) => a.distance - b.distance);
+  const attackerCenter = tokenCenter(attackerToken);
   const withNames = list => list.map(c => {
     const token = others.find(o => o.id === c.id);
     return {
       id: c.id,
       uuid: token?.document?.uuid ?? null,
       distance: c.distance,
+      bearing: token ? bearingDegrees(attackerCenter, tokenCenter(token)) : null,
       name: token?.name ?? token?.actor?.name ?? c.id,
       img: token?.document?.texture?.src ?? token?.actor?.img ?? DEFAULT_IMAGE
     };
@@ -377,8 +380,8 @@ function prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMa
   const decidingUserId = rules.chooser === "gm" ? null : resolveDecidingUserId(attackerActor);
   const opportunity = rules.opportunity === "allowed"
     ? { ask: false, reason: "the rules allow the overkill on opportunity attacks" }
-    : opportunityAttackQuestion(attackerToken.document);
-  debugLog(`Opportunity attack question: ${opportunity.ask ? "asked" : "not asked"} (${opportunity.reason}).`);
+    : possibleOpportunityAttack(attackerToken.document);
+  debugLog(`Possible opportunity attack: ${opportunity.ask ? "yes" : "no"} (${opportunity.reason}).`);
   const payload = {
     askOpportunityAttack: opportunity.ask,
     // An opportunity attack may give no overkill: somebody has to answer, even when the choice is automatic.
@@ -394,6 +397,9 @@ function prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMa
     proposed: withNames(proposed),
     others: withNames(otherEligible),
     distanceUnits: units,
+    damage: effectiveDamage,
+    excess,
+    hpEach: hpMax,
     shortfall,
     maxSelectable: additionalCount,
     autoSelect: autoSelectEnabled()
@@ -449,31 +455,24 @@ function resolveDecidingUserId(attackerActor) {
   return owner?.id ?? null;
 }
 
-async function announceNoOverkill(payload, emptyConfirm) {
-  const suffix = emptyConfirm ? "NoOverkillConfirmed" : "NoOverkill";
-  const attacker = payload.attackerName;
-  ui.notifications?.info(game.i18n.format(`MINIONBANG.Notify.${suffix}`, { attacker }));
+async function announceNoOverkill(payload) {
   await ChatMessage.create({
-    content: `<p>${game.i18n.format(`MINIONBANG.Chat.${suffix}`, { attacker: escapeHtml(attacker) })}</p>`
+    content: `<p>${game.i18n.format("MINIONBANG.Chat.NoOverkill", { attacker: escapeHtml(payload.attackerName) })}</p>`
   });
 }
 
 async function runOverkillConfirmation(decidingUserId, payload, attack) {
   const answer = payload.automatic
-    ? { selectedIds: payload.proposed.map(c => c.id), opportunityAttack: false }
+    ? { selectedIds: payload.proposed.map(c => c.id) }
     : await requestOverkillConfirmation(decidingUserId, payload);
   if (!answer || typeof answer !== "object") {
     debugLog(`Overkill cancelled: ${payload.attackerName} decided not to overkill.`);
-    await announceNoOverkill(payload, false);
-    return;
-  }
-  if (answer.opportunityAttack) {
-    debugLog("Opportunity attack: no overkill.");
+    await announceNoOverkill(payload);
     return;
   }
   if (!Array.isArray(answer.selectedIds) || !answer.selectedIds.length) {
     debugLog(`No minion selected: ${payload.attackerName} pressed Confirm without choosing any minion.`);
-    await announceNoOverkill(payload, true);
+    await announceNoOverkill(payload);
     return;
   }
 

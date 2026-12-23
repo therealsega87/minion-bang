@@ -1,4 +1,9 @@
 import { MODULE_ID } from "./log.js";
+import { scheduleTokenColors } from "./adapters/token-colors.js";
+import { LAYOUTS } from "./engine/window-place.js";
+import { MARK_STYLES } from "./engine/mark-shapes.js";
+import { refreshBandsWindow } from "./ui/bands-window.js";
+import { BAND_SIZE_MODES } from "./engine/band-size.js";
 import { moduleActive, showVersions } from "./version-gate.js";
 import { runDiagnostics } from "./diagnostics.js";
 import { announceGroupsStatus } from "./groups-status.js";
@@ -8,8 +13,9 @@ import { onRulesChanged } from "./ui/hit-badges.js";
 import { openRulesDialog } from "./ui/rules-dialog.js";
 import { openUnattributedDialog } from "./ui/unattributed-dialog.js";
 import { openMaximumsDialog } from "./ui/maximums-dialog.js";
+import { refreshSummaries, registerSettingsLayout } from "./ui/settings-layout.js";
 
-class DiagnosticsMenu extends foundry.applications.api.ApplicationV2 {
+class AssistanceMenu extends foundry.applications.api.ApplicationV2 {
   async render() {
     await runDiagnostics();
     return this;
@@ -37,20 +43,66 @@ class UnattributedMenu extends foundry.applications.api.ApplicationV2 {
   }
 }
 
-class VersionsMenu extends foundry.applications.api.ApplicationV2 {
-  async render() {
-    await showVersions();
-    return this;
-  }
-}
-
 // While Minion! is inactive a setting can be changed, but nothing reacts to it.
 const whenActive = react => () => {
   if (moduleActive()) react();
 };
 
+export function applyPanelOpacity(value) {
+  const opacity = Number.isFinite(Number(value)) ? Math.min(1, Math.max(0.6, Number(value))) : 1;
+  globalThis.document?.documentElement?.style?.setProperty?.("--minion-bang-panel-opacity", String(opacity));
+  // Fully solid by default: Foundry's own windows let a little of the map through.
+  return opacity;
+}
+
 export function registerSettings() {
   game.settings.register(MODULE_ID, "untestedVersions", { scope: "world", config: false, type: String, default: "" });
+  game.settings.register(MODULE_ID, "bandsLayout", {
+    name: "MINIONBANG.Settings.Layout.Name",
+    hint: "MINIONBANG.Settings.Layout.Hint",
+    scope: "client",
+    config: true,
+    type: String,
+    default: "right",
+    choices: Object.fromEntries(LAYOUTS.map(layout => [layout, `MINIONBANG.BandsLayout.${layout}`])),
+    onChange: whenActive(() => refreshBandsWindow())
+  });
+
+  game.settings.register(MODULE_ID, "bandsMini", {
+    name: "MINIONBANG.Settings.Mini.Name",
+    hint: "MINIONBANG.Settings.Mini.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: whenActive(() => refreshBandsWindow())
+  });
+
+  game.settings.register(MODULE_ID, "tokenMark", {
+    name: "MINIONBANG.Settings.Mark.Name",
+    hint: "MINIONBANG.Settings.Mark.Hint",
+    scope: "client",
+    config: true,
+    type: String,
+    default: "base",
+    choices: Object.fromEntries(MARK_STYLES.map(style => [style, `MINIONBANG.TokenMark.${style}`])),
+    onChange: whenActive(() => {
+      scheduleTokenColors();
+      refreshBandsWindow();
+    })
+  });
+
+  game.settings.register(MODULE_ID, "panelOpacity", {
+    name: "MINIONBANG.Settings.Opacity.Name",
+    hint: "MINIONBANG.Settings.Opacity.Hint",
+    scope: "client",
+    config: true,
+    type: Number,
+    range: { min: 0.6, max: 1, step: 0.05 },
+    default: 1,
+    onChange: value => applyPanelOpacity(value)
+  });
+  applyPanelOpacity(game.settings.get(MODULE_ID, "panelOpacity"));
 
   game.settings.register(MODULE_ID, "debugLogging", {
     name: "MINIONBANG.Settings.Debug.Name",
@@ -61,14 +113,8 @@ export function registerSettings() {
     default: false
   });
 
-  game.settings.register(MODULE_ID, "autoSelectProposal", {
-    name: "MINIONBANG.Settings.AutoSelect.Name",
-    hint: "MINIONBANG.Settings.AutoSelect.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true
-  });
+  // Changed in the window of the minion rules, next to who chooses.
+  game.settings.register(MODULE_ID, "autoSelectProposal", { scope: "world", config: false, type: Boolean, default: true });
 
   game.settings.register(MODULE_ID, "groupsEnabled", {
     name: "MINIONBANG.Settings.Groups.Name",
@@ -78,8 +124,10 @@ export function registerSettings() {
     type: Boolean,
     default: false,
     onChange: whenActive(() => {
-      announceGroupsStatus();
+      announceGroupsStatus({ notify: true });
       reconcileAllCombats();
+      ui.combat?.render();
+      scheduleTokenColors();
     })
   });
 
@@ -114,12 +162,35 @@ export function registerSettings() {
     onChange: whenActive(() => announceGroupSaves())
   });
 
+  game.settings.register(MODULE_ID, "bandSizeMode", {
+    name: "MINIONBANG.Settings.BandSize.Name",
+    hint: "MINIONBANG.Settings.BandSize.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    default: BAND_SIZE_MODES.PROPOSED,
+    choices: Object.fromEntries(Object.values(BAND_SIZE_MODES).map(mode => [mode, `MINIONBANG.BandSize.${mode}`]))
+  });
+
+  game.settings.register(MODULE_ID, "suggestBands", {
+    name: "MINIONBANG.Settings.Suggest.Name",
+    hint: "MINIONBANG.Settings.Suggest.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: whenActive(() => ui.combat?.render())
+  });
+
   game.settings.register(MODULE_ID, "maximumsTable", {
     scope: "world",
     config: false,
     type: String,
     default: "",
-    onChange: whenActive(() => reconcileAllCombats())
+    onChange: () => {
+      refreshSummaries();
+      if (moduleActive()) reconcileAllCombats();
+    }
   });
 
   game.settings.register(MODULE_ID, "minionRules", {
@@ -127,14 +198,18 @@ export function registerSettings() {
     config: false,
     type: String,
     default: "",
-    onChange: whenActive(() => onRulesChanged())
+    onChange: () => {
+      refreshSummaries();
+      if (moduleActive()) onRulesChanged();
+    }
   });
 
   game.settings.register(MODULE_ID, "damageWithoutAttack", {
     scope: "world",
     config: false,
     type: String,
-    default: ""
+    default: "",
+    onChange: () => refreshSummaries()
   });
 
   game.settings.registerMenu(MODULE_ID, "editRules", {
@@ -164,21 +239,14 @@ export function registerSettings() {
     restricted: true
   });
 
-  game.settings.registerMenu(MODULE_ID, "checkVersions", {
-    name: "MINIONBANG.Settings.Versions.Name",
-    label: "MINIONBANG.Settings.Versions.Label",
-    hint: "MINIONBANG.Settings.Versions.Hint",
-    icon: "fa-solid fa-plug-circle-check",
-    type: VersionsMenu,
-    restricted: true
-  });
-
-  game.settings.registerMenu(MODULE_ID, "runDiagnostics", {
-    name: "MINIONBANG.Settings.Diagnostics.Name",
-    label: "MINIONBANG.Settings.Diagnostics.Label",
-    hint: "MINIONBANG.Settings.Diagnostics.Hint",
+  game.settings.registerMenu(MODULE_ID, "assistance", {
+    name: "MINIONBANG.Settings.Assistance.Name",
+    label: "MINIONBANG.Settings.Assistance.Label",
+    hint: "MINIONBANG.Settings.Assistance.Hint",
     icon: "fa-solid fa-stethoscope",
-    type: DiagnosticsMenu,
+    type: AssistanceMenu,
     restricted: false
   });
+
+  registerSettingsLayout();
 }

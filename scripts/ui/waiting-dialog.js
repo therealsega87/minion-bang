@@ -4,15 +4,15 @@ const openWaitingDialogs = new Map();
 
 export async function promptWaitingDialog({ requestId, playerName, attackerName }) {
   const result = await foundry.applications.api.DialogV2.wait({
-    window: { title: "MINIONBANG.Overkill.Title", icon: "fa-solid fa-hourglass-half" },
-    position: { width: 360 },
+    window: { title: "MINIONBANG.Overkill.Title", icon: "minion-bang-icon minion-bang-icon-overkill" },
+    position: { width: 420 },
     content: `<p>${game.i18n.format("MINIONBANG.Waiting.Text", {
       player: escapeHtml(playerName ?? game.i18n.localize("MINIONBANG.Waiting.APlayer")),
       attacker: escapeHtml(attackerName ?? "")
     })}</p>`,
     buttons: [
       { action: "decide", label: "MINIONBANG.Waiting.Decide", icon: "fa-solid fa-user-shield", callback: () => "decide" },
-      { action: "cancel", label: "MINIONBANG.Waiting.Cancel", icon: "fa-solid fa-xmark", callback: () => "cancel" }
+      { action: "cancel", label: "MINIONBANG.Overkill.NobodyElse", icon: "fa-solid fa-xmark", callback: () => "cancel" }
     ],
     rejectClose: false,
     render: (event, dialog) => openWaitingDialogs.set(requestId, dialog)

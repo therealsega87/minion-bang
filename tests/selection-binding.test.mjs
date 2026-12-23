@@ -17,22 +17,9 @@ class FakeInput {
   }
 }
 
-class FakeRadio extends FakeInput {
-  constructor(value, checked, group) {
-    super(value, checked);
-    this.group = group;
-    group.push(this);
-  }
-  click() {
-    this.group.forEach(r => { r.checked = false; });
-    this.checked = true;
-    this.listeners.forEach(fn => fn());
-  }
-}
-
-function makeRoot(inputs, radios = []) {
+function makeRoot(inputs) {
   return {
-    querySelectorAll: selector => (selector.includes("opportunity") ? radios : inputs)
+    querySelectorAll: () => inputs
   };
 }
 
@@ -47,23 +34,18 @@ function check(label, actual, expected) {
   }
 }
 
-function setup(ids, checkedIds, max, withRadios = false) {
+function setup(ids, checkedIds, max) {
   const inputs = ids.map(id => new FakeInput(id, checkedIds.includes(id)));
   const rings = new Map(ids.map(id => [id, checkedIds.includes(id)]));
   const counts = [];
-  const locks = [];
-  const group = [];
-  const radios = withRadios ? [new FakeRadio("no", true, group), new FakeRadio("yes", false, group)] : [];
-  bindSelectionLimit(makeRoot(inputs, radios), {
+  bindSelectionLimit(makeRoot(inputs), {
     max,
     onChange: (id, checked) => rings.set(id, checked),
-    onCount: count => counts.push(count),
-    onLockChange: (locked, selected) => locks.push({ locked, selected })
+    onCount: count => counts.push(count)
   });
   const state = () => inputs.filter(i => i.checked).map(i => i.value);
-  const disabled = () => inputs.filter(i => i.disabled).length;
   const ringState = () => ids.filter(id => rings.get(id));
-  return { inputs, radios, state, disabled, ringState, counts, locks };
+  return { inputs, state, ringState, counts };
 }
 
 {
@@ -103,45 +85,6 @@ function setup(ids, checkedIds, max, withRadios = false) {
   const t = setup(["a", "b"], ["a"], undefined);
   t.inputs[1].click();
   check("no limit given: no capping", t.state(), ["a", "b"]);
-}
-
-{
-  const t = setup(["a", "b", "c", "d"], ["a", "b"], 2, true);
-  const [no, yes] = t.radios;
-  check("opportunity question: starts unlocked", t.locks, []);
-  yes.click();
-  check("Yes: all boxes unchecked", t.state(), []);
-  check("Yes: all boxes disabled", t.disabled(), 4);
-  check("Yes: lock reported with no selection", t.locks.at(-1), { locked: true, selected: [] });
-  check("Yes: rings of the previous selection are reset", t.ringState(), []);
-  t.inputs[2].click();
-  check("Yes: clicks on boxes do nothing", t.state(), []);
-  no.click();
-  check("No again: previous selection restored", t.state(), ["a", "b"]);
-  check("No again: boxes enabled", t.disabled(), 0);
-  check("No again: unlock reported with the restored selection", t.locks.at(-1), { locked: false, selected: ["a", "b"] });
-  check("No again: counter back to 2", t.counts.at(-1), 2);
-  t.inputs[2].click();
-  check("No again: limit 2 still applies (c replaces a)", t.state(), ["b", "c"]);
-}
-
-{
-  const t = setup(["a", "b", "c"], ["a"], 1, true);
-  const [no, yes] = t.radios;
-  yes.click();
-  yes.click();
-  check("Yes twice: reported as locked only once", t.locks.filter(l => l.locked).length, 1);
-  no.click();
-  no.click();
-  check("No twice: reported as unlocked only once", t.locks.filter(l => !l.locked).length, 1);
-  check("Yes then No twice: selection intact", t.state(), ["a"]);
-}
-
-{
-  const t = setup(["a", "b"], ["a"], 1, false);
-  check("no opportunity question in the dialog: no lock", t.locks, []);
-  t.inputs[1].click();
-  check("no opportunity question: selection works as before", t.state(), ["b"]);
 }
 
 console.log(failures === 0 ? "\nAll selection binding checks passed.\n" : `\n${failures} selection binding check(s) failed.\n`);

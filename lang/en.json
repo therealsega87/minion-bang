@@ -3,116 +3,152 @@
     "Unknown": "Unknown",
     "Settings": {
       "Debug": {
-        "Name": "Enable Debug",
-        "Hint": "Prints detailed step-by-step logs to the browser console for every minion damage event. Leave this off for normal play."
-      },
-      "AutoSelect": {
-        "Name": "Preselect the proposed minions",
-        "Hint": "When on, the overkill dialog opens with the nearest minions already checked. When off, nothing is checked and the player picks the minions."
-      },
-      "Diagnostics": {
-        "Name": "Run Diagnostics",
-        "Label": "Run Diagnostics",
-        "Hint": "Runs a self-test of the module's rules engine and lets you download a report to share when asking for help."
+        "Name": "Detailed logs",
+        "Hint": "Keep it off, unless you are looking for a problem."
       },
       "Rules": {
         "Name": "Minion rules",
-        "Label": "Change the rules",
-        "Hint": "When a minion falls, how many hits it takes, what gives overkill and to whom. The default is the rules of Flee, Mortals!."
+        "Label": "Change",
+        "Hint": "When a minion falls and how overkill works."
       },
       "Unattributed": {
         "Name": "Damage without an attack",
-        "Label": "Choose what to do",
-        "Hint": "What Minion! does when a minion takes damage from a chat card without having been targeted, or when its hit points are edited by hand."
+        "Label": "Change",
+        "Hint": "What to do when it isn't clear who hit."
       },
       "Groups": {
-        "Name": "Shared turns and bands",
-        "Hint": "Groups the minions of the same stat block under one initiative and lets the GM split them into bands. Not compatible with Squad Combat Initiative: turn that module off first."
+        "Name": "Bands and shared turns",
+        "Hint": "The minions of a band act in the same turn."
       },
       "GroupMode": {
-        "Name": "Initiative of the groups",
-        "Hint": "How the initiative of a group is decided. With \"One roll per group\" a single roll counts for the whole group: the captain's, in the bands that have one. With the other modes every member rolls and the group takes the average, the highest, the lowest or the median of the rolls (averages round up). Applies only when \"Shared turns and bands\" is on. Each band made with the \"Groups and bands\" window can have its own mode and captain."
+        "Name": "Initiative",
+        "Hint": "Who rolls for the band. Each band can have its own choice."
       },
       "GroupSaves": {
         "Name": "Group saving throws",
-        "Hint": "One saving throw for several minions of the same band when the same effect targets them. \"Up to 5 minions\" is the optional rule of Flee, Mortals!. With \"The whole band\" everyone saves or everyone fails, even in bands of 8 or 10. Minions in different circumstances (restrained, behind cover, with a bonus) roll separately. Works only in combat and when \"Shared turns and bands\" is on."
+        "Hint": "One roll for the minions of a band hit by the same effect. Only in combat."
       },
       "Maximums": {
-        "Name": "Maximum band size",
-        "Label": "Edit the table",
-        "Hint": "The maximum number of creatures in a band for each challenge rating. The default is the table of the rules. Changing it affects game balance. Applies to the whole world."
+        "Name": "Proposed size",
+        "Label": "Change",
+        "Hint": "How many minions Minion! puts in a band, for each challenge rating."
       },
-      "Versions": {
-        "Name": "Versions",
-        "Label": "Check the versions",
-        "Hint": "Shows which versions of Foundry, dnd5e and the required modules are installed, and whether Minion! works with them."
+      "Opacity": {
+        "Name": "Opacity",
+        "Hint": "With lower values you see the map behind the windows of Minion!. In the light theme they are on Foundry's parchment, which is always solid."
+      },
+      "Section": {
+        "Rules": "Rules",
+        "Bands": "Bands",
+        "Look": "Appearance",
+        "Help": "Help"
+      },
+      "Scope": {
+        "World": "for the whole world",
+        "User": "only for you"
+      },
+      "Summary": {
+        "fleeMortals": "Flee, Mortals!",
+        "generous": "Generous",
+        "sturdy": "Sturdy minions",
+        "custom": "Custom",
+        "TableDefault": "Default",
+        "TableCustom": "Changed",
+        "Ok": "All fine",
+        "Untested": "Newer versions than tested",
+        "Inactive": "Minion! is inactive"
+      },
+      "BandSize": {
+        "Name": "Band size",
+        "Hint": "How much you can change the bands Minion! proposes."
+      },
+      "Suggest": {
+        "Name": "Suggest the bands",
+        "Hint": "A line in the combat tracker when the bands are off and there are at least 2 minions."
+      },
+      "Assistance": {
+        "Name": "Check Minion!",
+        "Label": "Open",
+        "Hint": "Versions, a test of the rules and the report to attach when you ask for help."
+      },
+      "Layout": {
+        "Name": "Bands window",
+        "Hint": "Where it opens. Only the GM sees it."
+      },
+      "Mini": {
+        "Name": "Small bands window",
+        "Hint": "Only the numbers and the counts: you work on the map."
+      },
+      "Mark": {
+        "Name": "Mark on the tokens",
+        "Hint": "How you see the bands and the overkill on the map. Only the GM sees the bands."
       }
     },
     "Flag": {
       "Name": "Minion",
-      "Hint": "This actor is treated as a Minion by the Minion! module: reduced to 0 HP by the Minion trait, eligible for overkill.",
+      "Hint": "Minion! treats this creature as a minion: it falls and can be reached by an overkill.",
       "Section": "Minion!"
     },
     "Hud": {
-      "Toggle": "Toggle Minion"
+      "Toggle": "Minion: on or off",
+      "FromBook": "Minion (from Flee, Mortals!)",
+      "Several": "For the {count} selected tokens"
     },
     "Overkill": {
-      "Title": "Minion! - Overkill",
-      "Intro": "<strong>{attacker}</strong> hits <strong>{target}</strong> with <strong>{weapon}</strong> and deals enough damage to involve other minions.",
-      "OpportunityQuestion": "Was this an opportunity attack?",
-      "OpportunityNo": "No",
-      "OpportunityYes": "Yes (no overkill)",
-      "NoCandidates": "No other minion in range: overkill only affects the target already hit.",
-      "Limit": "You can select at most {max} minion(s). Selected: {selected}.",
-      "Locked": "Opportunity attacks cause no overkill. Press Confirm to close.",
-      "Shortfall": "The excess damage would be enough for {count} more minion(s), but there are no others in range.",
-      "Confirm": "Confirm",
-      "Cancel": "Cancel"
+      "Title": "Overkill",
+      "HeadlineOne": "You can drop 1 more minion",
+      "Headline": "You can drop {count} more minions",
+      "Calculation": "{attacker}, {weapon}: {damage} damage, {target} to the target and {excess} left over. Each minion has {hp} HP.",
+      "Source": "{attacker}, {weapon}.",
+      "Nearest": "Nearest first",
+      "Limit": "{selected} of {max}",
+      "NoCandidates": "No other minion in range.",
+      "Shortfall": "The damage is enough for {count} more, but there is nobody else in range.",
+      "ConfirmCount": "Drop {count}",
+      "NobodyElse": "Nobody else falls",
+      "Bearing": "Direction from the attacker",
+      "OpportunityHint": "It isn't {attacker}'s turn. If this is an opportunity attack, there is no overkill."
     },
     "Waiting": {
-      "Text": "Waiting for <strong>{player}</strong> to resolve <strong>{attacker}</strong>'s overkill.",
+      "Text": "Waiting for <strong>{player}</strong> to choose who else falls to the hit of <strong>{attacker}</strong>.",
       "APlayer": "a player",
-      "Decide": "Decide for them",
-      "Cancel": "Cancel overkill"
+      "Decide": "Decide for them"
     },
     "Chat": {
       "OneMore": "<strong>{attacker}</strong> lands an overkill! Besides <strong>{target}</strong>, one more enemy falls.",
       "ManyMore": "<strong>{attacker}</strong> lands an overkill! Besides <strong>{target}</strong>, {count} more enemies fall.",
-      "NoOverkill": "<strong>{attacker}</strong> decided not to overkill.",
-      "NoOverkillConfirmed": "<strong>{attacker}</strong> pressed Confirm but chose no minion: no overkill.",
+      "NoOverkill": "No other minion falls to the hit of <strong>{attacker}</strong>.",
       "OverkillUndone": "<strong>{attacker}</strong>'s overkill is undone: {count} minion(s) stand up again.",
       "OverkillHits": "The overkill also hits {count} more minions, which hold on (they need {needed} hits)."
     },
     "Notify": {
-      "SceneNotViewed": "Minion! overkill skipped: the GM is not viewing the scene where the attack happened.",
-      "OverkillFailed": "Minion!: the overkill could not down {names}. See the console for details.",
-      "NoOverkill": "{attacker} decided not to overkill.",
-      "NoOverkillConfirmed": "{attacker} pressed Confirm but chose no minion: no overkill."
+      "SceneNotViewed": "Minion!: no overkill, because the GM is on another scene.",
+      "OverkillFailed": "Minion!: the overkill could not drop {names}. If it happens again, save the report from the settings: Check Minion!."
     },
     "Diagnostics": {
-      "Title": "Minion! - Diagnostics",
-      "Passed": "Engine self-test: <strong>{passed}/{total}</strong> passed.",
-      "Failed": "Engine self-test: <strong>{passed}/{total}</strong> passed, <strong>{failed} failed</strong>. Please attach the full report when asking for help.",
-      "SaveHint": "Click \"Save Report\" to download the full diagnostics file.",
+      "Title": "Check Minion!",
+      "Passed": "Test of the rules: <strong>{passed}/{total}</strong> passed.",
+      "Failed": "Test of the rules: <strong>{passed}/{total}</strong> passed, <strong>{failed} failed</strong>. Attach the report when you ask for help.",
+      "SaveHint": "If something is wrong, save the report and attach it when you ask for help.",
       "Save": "Save Report",
       "Close": "Close"
     },
     "Groups": {
-      "BlockedBySci": "Minion!: “Shared turns and bands” is on, but Squad Combat Initiative is active and manages the same groups. Turn Squad Combat Initiative off in the module list. While it stays active, the Minion! groups remain off."
+      "StepAside": "Squad Combat Initiative already runs the groups of this combat: Minion! leaves them to it and keeps its own bands off."
     },
     "GroupMode": {
-      "captain": "One roll per group (the captain's)",
-      "average": "Average of all the members",
+      "captain": "The captain rolls",
+      "average": "Average of the members",
       "highest": "Highest roll",
       "lowest": "Lowest roll",
-      "median": "Median of all the members"
+      "median": "Median of the members"
     },
     "GroupSaves": {
-      "off": "Off: every minion rolls",
-      "five": "One roll for up to 5 minions (Flee, Mortals!)",
+      "off": "Every minion rolls",
+      "five": "One roll for up to 5 minions",
       "band": "One roll for the whole band",
       "Unavailable": "Minion!: group saving throws don't work with this version of Midi-QOL. Every minion rolls its own saving throw.",
-      "NeedsBands": "Minion!: group saving throws start working when \"Shared turns and bands\" is on.",
+      "NeedsBands": "Minion!: group saving throws work only with \"Bands and shared turns\" on.",
       "NeedsMidiSaves": "Minion!: group saving throws need Midi-QOL to check the saves. Turn on \"Auto check Saves\" in its workflow settings."
     },
     "GroupCard": {
@@ -120,65 +156,41 @@
       "Result": "Initiative"
     },
     "BandTurns": {
-      "Failed": "Minion!: the turn could not move through every member of the band. See the console for details."
+      "Failed": "Minion!: the turn could not pass over the whole band. If it happens again, save the report from the settings: Check Minion!."
     },
     "GroupInitiative": {
-      "Incomplete": "Minion!: not every member of {group} has rolled initiative, so the group value was not calculated.",
-      "Failed": "Minion!: could not complete the initiative of {group}. See the console for details."
+      "Incomplete": "Minion!: not everybody in {group} has rolled initiative yet.",
+      "Failed": "Minion!: the initiative of {group} could not be set. If it happens again, save the report from the settings: Check Minion!."
     },
     "Maximums": {
-      "Title": "Maximum band size",
-      "Intro": "Maximum creatures per band for each challenge rating. A creature above CR 21 uses the last row.",
-      "Warning": "Changing these values from the table of the rules affects game balance.",
+      "Title": "Proposed size of the bands",
+      "Intro": "How many minions Minion! puts in a band, for each challenge rating. Above CR 21 the last row counts.",
+      "Warning": "The default numbers are how many minions Flee, Mortals! counts as one ordinary monster when building an encounter. Bigger bands hit harder in a single turn.",
       "Cr": "CR",
-      "Max": "Maximum",
+      "Max": "Minions",
       "Default": "Default",
       "Save": "Save",
       "Reset": "Restore default",
       "Cancel": "Cancel",
-      "Saved": "Maximum table saved.",
-      "ResetDone": "Maximum table restored to the default.",
-      "Invalid": "Every maximum must be a whole number of at least 2. The table was not saved.",
-      "Corrupt": "Minion!: the stored maximum table is not valid, so the default table is being used. Open the table from the settings to fix it."
+      "Saved": "Proposed sizes saved.",
+      "ResetDone": "Proposed sizes back to the default.",
+      "Invalid": "Every size must be a whole number of at least 2. Nothing was saved.",
+      "Corrupt": "Minion!: the saved band sizes are not valid, so the default ones are used. Open them in the settings to fix them."
     },
     "Bands": {
-      "Button": "Groups and bands",
-      "Title": "Groups and bands",
-      "GroupsOff": "Groups and bands needs \"Shared turns and bands\" to be on in the module settings.",
-      "NoCandidates": "No minion available: the ones already in the combat and the ones without a challenge rating are not shown.",
-      "OpenFailed": "Minion!: the groups and bands window could not be opened. See the console for details.",
-      "Question": {
-        "Title": "Selected tokens",
-        "Content": "Do you want to use only the selected monsters?",
-        "Yes": "Yes, only the selected ones",
-        "No": "No, all the ones in the scene"
-      },
-      "Header": "{count} minions · CR {cr} · maximum {maximum} per band",
-      "Plan": "Bands: {sizes}.",
-      "PlanSingles": "{count} alone.",
-      "PlanNone": "A single minion does not make a band: it will be added alone.",
-      "Band": "Band {number}",
-      "Member": "Minion",
-      "Single": "Alone",
-      "Ok": "All in order.",
+      "Title": "Bands",
+      "GroupsOff": "The bands need \"Bands and shared turns\" on in the module settings.",
+      "NoCandidates": "No minion to arrange in this scene.",
+      "OpenFailed": "Minion!: the bands could not be opened. Reload the page. If it happens again, save the report from the settings: Check Minion!.",
       "Error": {
-        "Count": "Band {band}: it needs {expected} members, it has {actual}.",
-        "Name": "Band {band}: the name cannot be empty."
+        "Name": "Band {band}: the name cannot be empty.",
+        "TooSmall": "Band {band}: a band needs at least 2 minions.",
+        "TooBig": "Band {band}: {actual} minions, the limit is {maximum}.",
+        "Count": "Band {band}: it needs {expected} minions, it has {actual}."
       },
-      "FixErrors": "Fix the errors to be able to apply.",
-      "Apply": "Apply",
-      "Close": "Close",
       "Color": "Color",
-      "Stale": "Some creatures are no longer available: {names}. Close the window and open it again.",
       "Applied": "Bands applied: {groups} groups and {singles} creatures alone added to the combat.",
-      "ApplyFailed": "Minion!: the bands could not be applied completely ({groups} groups and {combatants} combatants had already been created). See the console for details.",
-      "Confirm": {
-        "Title": "Apply the bands",
-        "Content": "You are about to add {count} types of monsters to the combat. Have you checked all the bands?",
-        "Line": "{name}: {bands} bands, {singles} alone ({total} creatures)",
-        "Yes": "Yes, apply",
-        "No": "No, go back"
-      },
+      "ApplyFailed": "Minion!: only part of the bands was made ({groups} bands, {combatants} minions). If it happens again, save the report from the settings: Check Minion!.",
       "Captain": "Captain",
       "Mode": "Initiative",
       "ModeDefault": "Settings: {mode}",
@@ -190,20 +202,44 @@
         "lowest": "Lowest",
         "median": "Median"
       },
-      "NoCaptain": "No captain",
-      "ExistingTab": "Existing bands",
-      "ExistingHeader": "Bands already in the combat. The color can always be changed. The initiative mode and the captain can only be changed before the band rolls initiative.",
-      "ExistingLocked": "This band has already rolled initiative: the mode and the captain can no longer be changed.",
       "ExistingApplied": "Bands updated: {count}.",
-      "ExistingFailed": "Minion!: the existing bands could not be updated. See the console for details."
+      "ExistingFailed": "Minion!: the bands could not be updated. If it happens again, save the report from the settings: Check Minion!.",
+      "DefaultName": "{name} band",
+      "AddBand": "Add band",
+      "Over": "{actual}, proposed {maximum}",
+      "OverHint": "More minions than proposed in one turn: they hit harder.",
+      "Single": "Alone",
+      "SingleHint": "Drop here the minions that act in their own turn.",
+      "Stale": "Not available any more: {names}. Restore the proposal to go on.",
+      "ExistingLocked": "Initiative rolled: only the colour can change.",
+      "TypeInfo": "{count} minions, proposed {maximum} per band",
+      "Selected": "{count} selected",
+      "SelectedOne": "1 selected",
+      "MakeCaptain": "Make captain",
+      "MoveHint": "To move: click a band, or press {keys} or 0 (alone).",
+      "MoveHere": "Move to band {band}",
+      "Gear": "Name, colour and initiative of band {band}",
+      "Empty": "Empty",
+      "InCombat": "Already in the combat",
+      "Help": "Drag the portraits, or the tokens from the map, onto a band. While this window is open, tokens do not move.",
+      "HelpFixed": "Drag a minion, here or from the map, onto one of another band: they swap. While this window is open, tokens do not move.",
+      "MiniHelp": "Drag the tokens onto a band, or select them and press its number.",
+      "TokensLocked": "Close the bands window to move the tokens.",
+      "IncludeAll": "Start again with all {count} minions",
+      "Apply": "Add to the combat",
+      "Save": "Save",
+      "Reset": "Restore the proposal",
+      "LayoutButton": "Place: {layout}. Click to change it",
+      "MiniOn": "Small version",
+      "MiniOff": "Full version"
     },
     "Rules": {
-      "Title": "Minion! - Minion rules",
+      "Title": "Minion rules",
       "Intro": "Choose a ready-made profile or change the single rules. They apply from the next hit, for the whole world.",
       "Save": "Save",
       "Cancel": "Cancel",
       "Saved": "Minion rules saved. Profile: {profile}.",
-      "NotSaved": "Not saved: see the console.",
+      "NotSaved": "Not saved. Try again. If it happens again, save the report from the settings: Check Minion!.",
       "Corrupt": "Minion!: the saved minion rules are not valid. The rules of Flee, Mortals! are used.",
       "FallTitle": "When a minion falls",
       "OverkillTitle": "Overkill",
@@ -211,34 +247,34 @@
       "Profile": {
         "Label": "Profile",
         "fleeMortals": "Flee, Mortals! (default)",
-        "generous": "Generous: spell attacks and opportunity attacks give overkill too",
-        "sturdy": "Sturdy minions: 2 hits, overkill only in melee",
+        "generous": "Generous: more overkill",
+        "sturdy": "Sturdy minions: 2 hits",
         "custom": "Custom"
       },
       "attackHit": {
         "Label": "Hit by an attack",
-        "falls": "It falls",
-        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
+        "falls": "Always",
+        "atMax": "Only if the damage reaches its max HP",
         "normal": "Ordinary damage"
       },
       "failedSave": {
         "Label": "Fails a saving throw",
-        "falls": "It falls",
-        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
+        "falls": "Always",
+        "atMax": "Only if the damage reaches its max HP",
         "normal": "Ordinary damage"
       },
       "savedSave": {
         "Label": "Succeeds on a saving throw",
-        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
-        "unharmed": "It takes nothing",
-        "falls": "It falls",
+        "atMax": "Only if the damage reaches its max HP",
+        "unharmed": "Never: it takes nothing",
+        "falls": "Always",
         "normal": "Ordinary damage"
       },
       "otherEffect": {
         "Label": "Any other damage",
-        "atMax": "It falls if the damage reaches its maximum hit points, otherwise nothing",
-        "unharmed": "It takes nothing",
-        "falls": "It falls",
+        "atMax": "Only if the damage reaches its max HP",
+        "unharmed": "Never: it takes nothing",
+        "falls": "Always",
         "normal": "Ordinary damage"
       },
       "hits": {
@@ -280,7 +316,7 @@
       },
       "opportunity": {
         "Label": "Opportunity attacks",
-        "never": "No overkill (Minion! asks)",
+        "never": "No overkill (the window says so)",
         "allowed": "Overkill as usual"
       },
       "chooser": {
@@ -294,6 +330,15 @@
         "off": "No",
         "gm": "Only to the GM",
         "everyone": "To everyone"
+      },
+      "Changed": "Changed. In Flee, Mortals!: {original}",
+      "CustomCount": "Custom ({count} changed)",
+      "On": "on",
+      "Off": "off",
+      "None": "None",
+      "Preselect": {
+        "Label": "Preselect the nearest minions",
+        "Hint": "The overkill window opens with them already chosen."
       }
     },
     "Unattributed": {
@@ -307,7 +352,7 @@
       "Confirm": "Apply the minion rules",
       "Leave": "Leave the damage as it was",
       "UnknownWeapon": "an unknown weapon",
-      "Failed": "Minion!: the damage to {name} could not be applied. See the console.",
+      "Failed": "Minion!: the damage could not be applied to {name}. If it happens again, save the report from the settings: Check Minion!.",
       "Kind": {
         "weaponAttack": "Weapon attack",
         "spellAttack": "Spell attack",
@@ -335,7 +380,9 @@
       }
     },
     "BandStatus": {
-      "Label": "Standing: {standing} of {total}"
+      "Label": "Standing: {standing} of {total}",
+      "Find": "Show on the map",
+      "Fallen": "Band down"
     },
     "Explain": {
       "Title": "Minion rules",
@@ -376,6 +423,40 @@
         "off": "Not enabled",
         "wrong": "Another game system"
       }
+    },
+    "BandSize": {
+      "proposed": "As proposed",
+      "upTo": "Free, up to the proposed size",
+      "free": "Free, no limit",
+      "Note": {
+        "upTo": "You can make smaller bands and add more. More bands means more turns for the minions.",
+        "free": "Careful: many minions acting in the same turn hit much harder and can make the fight deadly."
+      }
+    },
+    "Tracker": {
+      "Split": "Split into bands ({count} minions)",
+      "Add": "Add {count} minions to the bands",
+      "Edit": "Bands",
+      "InviteTitle": "{count} minions in this scene",
+      "InviteText": "Split them into bands? Each band acts in one turn.",
+      "Yes": "Yes",
+      "No": "No",
+      "Never": "Don't ask again",
+      "MenuFind": "Show on the map",
+      "MenuEdit": "Change the bands",
+      "MenuReroll": "Roll the initiative again"
+    },
+    "BandsLayout": {
+      "right": "Vertical, on the right",
+      "bottom": "Horizontal, at the bottom",
+      "left": "Vertical, on the left",
+      "top": "Horizontal, at the top"
+    },
+    "TokenMark": {
+      "base": "Base under the token",
+      "border": "Border",
+      "square": "Coloured square",
+      "arc": "Arc"
     }
   }
 }

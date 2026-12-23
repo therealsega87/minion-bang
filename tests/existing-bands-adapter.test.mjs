@@ -58,14 +58,14 @@ function check(label, actual, expected) {
   const g = new MockGroup("g1", "Alpha", { color: "#ff0000", mode: "average", captain: "t-b" });
   g.add("t-a", "A"); g.add("t-b", "B");
   const live = readLiveGroups(combatWith(g));
-  check("a live band is read with colour, mode, captain and members", live, [{ id: "g1", name: "Alpha", members: [{ id: "t-a", name: "A" }, { id: "t-b", name: "B" }], rolled: false, color: "#ff0000", mode: "average", captain: "t-b" }]);
+  check("a live band is read with colour, mode, captain and members", live, [{ id: "g1", name: "Alpha", members: [{ id: "t-a", name: "A", creature: null }, { id: "t-b", name: "B", creature: null }], rolled: false, color: "#ff0000", mode: "average", captain: "t-b" }]);
 }
 
 {
   const g = new MockGroup("g1", "Alpha");
   g.add("t-a", "A");
   g.members.add({ name: "no token", _source: { initiative: null } });
-  check("a member without a token is not listed", readLiveGroups(combatWith(g))[0].members, [{ id: "t-a", name: "A" }]);
+  check("a member without a token is not listed", readLiveGroups(combatWith(g))[0].members, [{ id: "t-a", name: "A", creature: null }]);
 }
 
 check("no combat: no bands", [readLiveGroups(null), readLiveGroups({})], [[], []]);

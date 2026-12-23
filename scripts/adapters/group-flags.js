@@ -4,6 +4,8 @@ export const ALONE_FLAG = "alone";
 export const COLOR_FLAG = "color";
 export const MODE_FLAG = "mode";
 export const CAPTAIN_FLAG = "captain";
+// Sizes chosen by the GM: newcomers are not added to this band.
+export const BY_HAND_FLAG = "byHand";
 export const LOCK_FLAG = "lockedInitiative";
 
 export function readGroupFlag(group, key) {

@@ -1,3 +1,4 @@
+import { FakeGraphics } from "./helpers/pixi.mjs";
 const handlers = new Map();
 let nextHookId = 1;
 globalThis.Hooks = {
@@ -20,13 +21,9 @@ globalThis.Hooks = {
 const minionKills = [];
 Hooks.on("minion-bang.minionKill", data => { minionKills.push(data); });
 
-class FakeGraphics {
-  constructor() { this.destroyed = false; this.alpha = null; }
-  lineStyle(width, color, alpha) { this.alpha = alpha; }
-  drawCircle() {}
-  destroy() { this.destroyed = true; }
-}
-globalThis.PIXI = { Graphics: FakeGraphics };
+globalThis.PIXI = { Graphics: FakeGraphics, Text: class {} };
+// A candidate that falls is red; the others have only the letter.
+const ringState = token => token.rings.filter(g => !g.destroyed).map(g => (g.calls.some(c => c[0] === "beginFill" && c[1] === 0xff3b30) ? "falls" : "stays"));
 
 globalThis.document = {
   createElement: () => {
@@ -136,7 +133,7 @@ globalThis.foundry = {
             },
             querySelectorAll: selector => (selector.includes("opportunity") ? radios : inputs)
           };
-          dialogState.ringsAtOpen = canvasTokens.map(t => t.rings.filter(g => !g.destroyed).map(g => g.alpha));
+          dialogState.ringsAtOpen = canvasTokens.map(ringState);
           config.render(null, { element });
           dialogState.limitLine = limitLine;
           dialogState.list = list;
@@ -149,7 +146,7 @@ globalThis.foundry = {
             if (typeof step === "number") inputs[step].click();
             else radios.find(r => r.value === step).click();
           }
-          dialogState.ringsAfterScript = Object.fromEntries(canvasTokens.map(t => [t.id, t.rings.filter(g => !g.destroyed).map(g => g.alpha)]));
+          dialogState.ringsAfterScript = Object.fromEntries(canvasTokens.map(t => [t.id, ringState(t)]));
           const form = {
             querySelectorAll: selector => (selector.includes(":checked") ? inputs.filter(i => i.checked) : inputs),
             querySelector: selector => (selector.includes("opportunity") ? radios.find(r => r.checked) ?? null : null)
@@ -212,7 +209,7 @@ function makeToken(id, name, gx, gy, { type = "npc", minion = true } = {}) {
     w: 100,
     h: 100,
     rings: [],
-    addChild(graphics) { this.rings.push(graphics); }
+    addChild(graphics) { this.rings.push(graphics); return graphics; }
   };
   token.document = {
     uuid: `Scene.s.Token.${id}`,
@@ -341,27 +338,8 @@ function check(label, actual, expected) {
   check("19 damage, selection below the limit with an unknown id: only g3 is killed", r.killed, ["g3"]);
 }
 
-{
-  const r = await runScenario({ damage: 10, script: ["yes"] });
-  check("opportunity attack Yes: the list is greyed out", r.list.locked, true);
-  check("opportunity attack Yes: the limit line explains why", r.limitLine.textContent, "MINIONBANG.Overkill.Locked");
-  check("opportunity attack Yes: boxes are disabled and empty", r.inputs.every(i => i.disabled && !i.checked), true);
-  check("opportunity attack Yes: nobody else is killed", r.killed, []);
-  check("opportunity attack Yes: the hit minion still dies", r.updates["system.attributes.hp.value"], 0);
-  check("opportunity attack Yes: no chat message", r.chat.length, 0);
-}
 
-{
-  const r = await runScenario({ damage: 10, script: ["yes", 2, "no"] });
-  check("Yes then No: list active again", r.list.locked, false);
-  check("Yes then No: original proposal restored and killed", r.killed, ["g1"]);
-  check("Yes then No: limit line back to the counter", r.limitLine.textContent.includes('"selected":1'), true);
-}
 
-{
-  const r = await runScenario({ damage: 19, script: [3, "yes", "no", 0] });
-  check("19 damage: g4 checked, Yes, No, g1 checked -> limit 3 still holds, oldest (g2) dropped", r.killed, ["g1", "g3", "g4"]);
-}
 
 {
   const r = await runScenario({
@@ -430,7 +408,7 @@ function check(label, actual, expected) {
 
 {
   const x = await runScenario({ damage: 10, closeWithX: true });
-  check("X: one chat message, the plain one", x.chat.length === 1 && x.chat[0].content.includes("MINIONBANG.Chat.NoOverkill ") && x.notices.length === 1, true);
+  check("X: one chat message, the plain one", x.chat.length === 1 && x.chat[0].content.includes("MINIONBANG.Chat.NoOverkill ") && x.notices.length === 0, true);
   check("X: nobody else is killed", x.killed, []);
 }
 
@@ -439,7 +417,7 @@ function check(label, actual, expected) {
   check("Cancel button: the hit minion still dies", r.updates["system.attributes.hp.value"], 0);
   check("Cancel button: nobody else is killed", r.killed, []);
   check("Cancel button: one public chat message naming the attacker", r.chat.length === 1 && r.chat[0].content.includes("MINIONBANG.Chat.NoOverkill ") && r.chat[0].content.includes("Akra"), true);
-  check("Cancel button: one notification for the GM", r.notices.length === 1 && r.notices[0].includes("MINIONBANG.Notify.NoOverkill ") && r.notices[0].includes("Akra"), true);
+  check("Cancel button: said once, in the chat", r.notices.length, 0);
   const logged = logModule.getRecentLogs().some(l => l.text.includes("Akra decided not to overkill"));
   check("Cancel button: the log says who decided", logged, true);
 }
@@ -447,14 +425,9 @@ function check(label, actual, expected) {
 {
   const r = await runScenario({ damage: 10, script: [0] });
   check("Confirm with no minion chosen: nobody else is killed", r.killed, []);
-  check("Confirm with no minion chosen: the chat says Confirm was pressed", r.chat.length === 1 && r.chat[0].content.includes("MINIONBANG.Chat.NoOverkillConfirmed"), true);
-  check("Confirm with no minion chosen: the notification says so too", r.notices.length === 1 && r.notices[0].includes("MINIONBANG.Notify.NoOverkillConfirmed"), true);
+  check("Confirm with no minion chosen: the same message", r.chat.length === 1 && r.chat[0].content.includes("MINIONBANG.Chat.NoOverkill "), true);
 }
 
-{
-  const r = await runScenario({ damage: 10, script: ["yes"] });
-  check("opportunity attack Yes: no 'decided not to overkill' message", r.chat.length === 0 && r.notices.length === 0, true);
-}
 
 {
   const calls = [];
@@ -486,12 +459,12 @@ function check(label, actual, expected) {
   const r = await runScenario({ damage: 10, autoSelect: false, script: [0] });
   const chosen = r.template.candidates[0].id;
   const others = r.template.candidates.slice(1).map(c => r.ringsAfterScript[c.id]);
-  check("checking a minion makes its ring solid, the others stay faint", [r.ringsAfterScript[chosen], others.every(rings => JSON.stringify(rings) === "[0.3]")], [[0.9], true]);
+  check("checking a minion makes its ring solid, the others stay faint", [r.ringsAfterScript[chosen], others.every(rings => JSON.stringify(rings) === '["stays"]')], [["falls"], true]);
 }
 
 {
   const r = await runScenario({ damage: 10, autoSelect: true, script: [0] });
-  check("unchecking a proposed minion makes its ring faint", r.ringsAfterScript[r.template.candidates[0].id], [0.3]);
+  check("unchecking a proposed minion makes its ring faint", r.ringsAfterScript[r.template.candidates[0].id], ["stays"]);
 }
 
 {
@@ -520,7 +493,7 @@ function check(label, actual, expected) {
 {
   const r = await runScenario({ damage: 10 });
   check("preselection on: the nearest is checked and its ring is solid", r.template.candidates.map(c => c.checked), [true, false, false, false]);
-  check("preselection on: rings at open (attacker, hit, g1..g4)", r.ringsAtOpen.slice(2), [[0.9], [0.3], [0.3], [0.3]]);
+  check("preselection on: rings at open (attacker, hit, g1..g4)", r.ringsAtOpen.slice(2), [["falls"], ["stays"], ["stays"], ["stays"]]);
 }
 
 {
@@ -528,8 +501,8 @@ function check(label, actual, expected) {
   check("preselection off: nothing is checked", r.template.candidates.map(c => c.checked), [false, false, false, false]);
   check("preselection off: every candidate is listed, nearest first", r.template.candidates.map(c => c.id), ["g1", "g2", "g3", "g4"]);
   check("preselection off: the limit line starts at 0 selected", r.template.limitText.includes('"selected":0') && r.template.limitText.includes('"max":1'), true);
-  check("preselection off: every ring is faint", r.ringsAtOpen.slice(2), [[0.3], [0.3], [0.3], [0.3]]);
-  check("preselection off: Confirm without choosing says so", r.chat.length === 1 && r.chat[0].content.includes("NoOverkillConfirmed") && r.killed.length === 0, true);
+  check("preselection off: every ring is faint", r.ringsAtOpen.slice(2), [["stays"], ["stays"], ["stays"], ["stays"]]);
+  check("preselection off: Confirm without choosing says so", r.chat.length === 1 && r.chat[0].content.includes("NoOverkill ") && r.killed.length === 0, true);
 }
 
 {
@@ -547,15 +520,7 @@ function check(label, actual, expected) {
   check("preselection off, limit 3: four picks keep the last three", r.killed, ["g2", "g3", "g4"]);
 }
 
-{
-  const r = await runScenario({ damage: 10, autoSelect: false, script: ["yes", "no", 1] });
-  check("preselection off: Yes then No restores an empty selection, then a pick works", r.killed, ["g2"]);
-}
 
-{
-  const r = await runScenario({ damage: 10, autoSelect: false, script: ["yes"] });
-  check("preselection off with opportunity attack Yes: no message, nobody falls", r.chat.length === 0 && r.killed.length === 0, true);
-}
 
 {
   const r = await runScenario({ damage: 6 });
@@ -580,8 +545,6 @@ function check(label, actual, expected) {
   check("contract 1: a minion killed with no overkill makes one direct event", r.minionKills.map(e => [e.cause, e.attacker?.name]), [["direct", "Akra"]]);
 }
 {
-  const r = await runScenario({ damage: 10, script: ["yes"] });
-  check("contract 5: opportunity attack, only the hit minion", r.minionKills.map(e => e.cause), ["direct"]);
   const c = await runScenario({ damage: 10, cancel: true });
   check("contract 5: overkill cancelled, only the hit minion", c.minionKills.map(e => e.cause), ["direct"]);
 }

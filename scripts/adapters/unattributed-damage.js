@@ -1,3 +1,4 @@
+import { wrapMethod } from "../wrap.js";
 import { buildCapture, kindFromCard } from "../engine/unattributed-damage.js";
 import { currentUnattributedOptions } from "../unattributed-setting.js";
 import { isMinionActor } from "../minion-flags.js";
@@ -40,19 +41,17 @@ function originMessage(options) {
 }
 
 export function wrapCardMenu() {
-  let proto = globalThis.CONFIG?.ChatMessage?.documentClass?.prototype ?? null;
-  while (proto && !Object.hasOwn(proto, "applyChatCardDamage")) proto = Object.getPrototypeOf(proto);
-  const original = proto?.applyChatCardDamage;
-  if (typeof original !== "function" || original.minionBangWrapped) return false;
-  const wrapped = function (...args) {
-    const before = menuMessage;
-    menuMessage = this;
-    // dnd5e calls dnd5e.preApplyDamage before its first pause, so the message is needed only until this returns.
-    try { return original.apply(this, args); } finally { menuMessage = before; }
-  };
-  wrapped.minionBangWrapped = true;
-  proto.applyChatCardDamage = wrapped;
-  return true;
+  return wrapMethod({
+    target: "CONFIG.ChatMessage.documentClass.prototype.applyChatCardDamage",
+    prototype: globalThis.CONFIG?.ChatMessage?.documentClass?.prototype,
+    name: "applyChatCardDamage",
+    build: original => function (...args) {
+      const before = menuMessage;
+      menuMessage = this;
+      // dnd5e calls dnd5e.preApplyDamage before its first pause, so the message is needed only until this returns.
+      try { return original.apply(this, args); } finally { menuMessage = before; }
+    }
+  });
 }
 
 export function originMessageUuid(options) {

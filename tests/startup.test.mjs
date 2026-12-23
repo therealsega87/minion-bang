@@ -26,7 +26,7 @@ const minionModule = { version: "9.9.9", active: true };
 const settingValues = {};
 const activeModules = new Set(["minion-bang"]);
 const notifications = [];
-globalThis.ui = { notifications: { warn: (text, options) => notifications.push({ text, options }) } };
+globalThis.ui = { notifications: { info: (text, options) => notifications.push({ text, options }), warn: (text, options) => notifications.push({ text, options }) } };
 
 const versions = { "midi-qol": "14.7.4", dae: "14.6.13", socketlib: "1.1.4", "lib-wrapper": "1.13.5.1" };
 globalThis.game = {
@@ -85,7 +85,9 @@ function check(label, actual, expected) {
 for (const fn of handlers.get("init") ?? []) fn();
 check("settings: debug logging is per client and off", [registered.debugLogging?.scope, registered.debugLogging?.default], ["client", false]);
 check("settings: preselection is a world setting, on by default", [registered.autoSelectProposal?.scope, registered.autoSelectProposal?.default, registered.autoSelectProposal?.type === Boolean], ["world", true, true]);
-check("settings: preselection is shown in the configuration", registered.autoSelectProposal?.config, true);
+check("settings: preselection is changed in the rules window, not in the list", registered.autoSelectProposal?.config, false);
+check("settings: the band sizes are the proposed ones by default", [registered.bandSizeMode?.scope, registered.bandSizeMode?.default, Object.keys(registered.bandSizeMode?.choices ?? {})], ["world", "proposed", ["proposed", "upTo", "free"]]);
+check("settings: the bands are suggested, for the world", [registered.suggestBands?.scope, registered.suggestBands?.default], ["world", true]);
 check("settings: shared turns and bands is a world setting, off by default", [registered.groupsEnabled?.scope, registered.groupsEnabled?.default, registered.groupsEnabled?.type === Boolean, registered.groupsEnabled?.config], ["world", false, true, true]);
 check("settings: the group initiative mode is a world choice, one roll per group by default", [registered.groupInitiativeMode?.scope, registered.groupInitiativeMode?.default, registered.groupInitiativeMode?.type === String, Object.keys(registered.groupInitiativeMode?.choices ?? {})], ["world", "captain", true, ["captain", "average", "highest", "lowest", "median"]]);
 check("settings: group saving throws are a world choice, off by default", [registered.groupSavesMode?.scope, registered.groupSavesMode?.default, registered.groupSavesMode?.config, Object.keys(registered.groupSavesMode?.choices ?? {})], ["world", "off", true, ["off", "five", "band"]]);
@@ -93,7 +95,7 @@ check("settings: the maximum table is stored for the world, hidden, empty means 
 check("settings: rules and damage without an attack are stored for the world, hidden, empty means default", ["minionRules", "damageWithoutAttack"].map(key => [registered[key]?.scope, registered[key]?.config, registered[key]?.default]), [["world", false, ""], ["world", false, ""]]);
 check("settings: their menus are for the GM only", ["menu:editRules", "menu:editUnattributed"].map(key => [registered[key]?.restricted, typeof registered[key]?.type]), [[true, "function"], [true, "function"]]);
 check("settings: the maximum table menu is for the GM only", [registered["menu:editMaximums"]?.restricted, typeof registered["menu:editMaximums"]?.type], [true, "function"]);
-check("settings: the diagnostics menu is registered", "menu:runDiagnostics" in registered, true);
+check("settings: one help window, for everybody", [registered["menu:assistance"]?.restricted, "menu:runDiagnostics" in registered, "menu:checkVersions" in registered], [false, false, false]);
 const api = minionModule.api;
 check("api after init: isMinion and the schema version, on every client", [typeof api?.isMinion, api?.minionKillSchemaVersion], ["function", 1]);
 check("api.isMinion: null and undefined are not minions", [api.isMinion(null), api.isMinion(undefined)], [false, false]);
@@ -123,12 +125,12 @@ check("GM: the damage hook is registered", (handlers.get("dnd5e.preApplyDamage")
 check("GM: the Token HUD hook is registered", (handlers.get("renderTokenHUD") ?? []).length, 1);
 check("GM: the grouping hook, the group initiative hook and the turn synchronisation hooks are registered", [(handlers.get("createCombatant") ?? []).length, (handlers.get("updateCombatant") ?? []).length, (handlers.get("createCombatantGroup") ?? []).length, (handlers.get("updateCombatantGroup") ?? []).length, (handlers.get("deleteCombatantGroup") ?? []).length], [2, 3, 2, 3, 2]);
 check("GM: the band turn hooks are registered, a player has none", [(handlers.get("updateCombat") ?? []).length, (handlers.get("deleteCombat") ?? []).length], [1, 3]);
-check("GM: the bands button hook is registered and the api opens the window", [(handlers.get("renderCombatTracker") ?? []).length, typeof minionModule.api?.openBandsWindow], [2, "function"]);
+check("GM: the bands button hook is registered and the api opens the window", [(handlers.get("renderCombatTracker") ?? []).length, typeof minionModule.api?.openBandsWindow], [3, "function"]);
 check("GM: the api keeps isMinion and the schema version next to the bands window", [typeof minionModule.api?.isMinion, minionModule.api?.minionKillSchemaVersion], ["function", 1]);
 check("GM: the minion death watch is registered next to the ring repair", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [4, 2]);
 check("GM: the ring repair and the tracker watch the Dead status too", [(handlers.get("createActiveEffect") ?? []).length, (handlers.get("deleteActiveEffect") ?? []).length], [2, 2]);
 check("the captaincy is passed on by the GM only (the colours are everybody's)", [(handlers.get("deleteCombatant") ?? []).length], [2]);
-check("every client watches the changes to colour the tokens", [handlers.has("canvasReady"), handlers.has("updateToken"), handlers.has("deleteCombatant")], [true, true, true]);
+check("every client watches the changes to mark the tokens", [handlers.has("canvasReady"), handlers.has("updateCombatantGroup"), handlers.has("deleteCombatant")], [true, true, true]);
 check("the line also reaches the diagnostics buffer", getRecentLogs().some(l => l.level === "info" && l.text.includes("9.9.9")), true);
 
 startAs(true);
@@ -142,13 +144,15 @@ check("groups off with SCI active: the log says off", consoleLines.some(l => l.i
 
 settingValues.groupsEnabled = true;
 startAs(true);
-check("groups on with SCI active, GM: a permanent warning is shown", notifications.map(n => [n.text, n.options?.permanent]), [["MINIONBANG.Groups.BlockedBySci", true]]);
-check("groups on with SCI active, GM: the log says blocked", consoleLines.some(l => l.includes("Shared turns and bands: blocked by Squad Combat Initiative.")), true);
-check("groups on with SCI active, GM: the warning reaches the diagnostics buffer", getRecentLogs().some(l => l.level === "warn" && l.text.includes("Squad Combat Initiative is active")), true);
+check("groups on with SCI active, GM: nothing is said while no combat is prepared", notifications.length, 0);
+for (const fn of (handlers.get("createCombat") ?? []).slice(-1)) { fn(); fn(); }
+check("groups on with SCI active, GM: told once, when a combat is made", notifications.map(n => n.text), ["MINIONBANG.Groups.StepAside"]);
+check("groups on with SCI active, GM: the log says blocked", consoleLines.some(l => l.includes("Shared turns and bands: stepping aside for Squad Combat Initiative.")), true);
+check("groups on with SCI active, GM: the diagnostics report says so", getRecentLogs().some(l => l.text.includes("stepping aside for Squad Combat Initiative")), true);
 
 startAs(false);
 check("groups on with SCI active, player: no warning", notifications.length, 0);
-check("groups on with SCI active, player: the log still says blocked", consoleLines.some(l => l.includes("blocked by Squad Combat Initiative")), true);
+check("groups on with SCI active, player: the log still says blocked", consoleLines.some(l => l.includes("stepping aside for Squad Combat Initiative")), true);
 
 activeModules.delete("squad-combat-initiative");
 startAs(true);
