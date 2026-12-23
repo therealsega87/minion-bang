@@ -60,7 +60,7 @@ function guardClose(dialog, mayClose) {
 
 export async function promptOverkillDialog(payload, { mayClose = null } = {}) {
   const { requestId, attackerName, proposed, others, shortfall, maxSelectable, autoSelect = true, distanceUnits = "ft",
-    askOpportunityAttack = false, fallenNames = [] } = payload;
+    askOpportunityAttack = false, fallenNames = [], keptIds = [] } = payload;
   const lettered = letterCandidates(proposed, others);
   // "All those in range" has no limit but the list.
   const limit = Math.min(Number.isFinite(maxSelectable) ? maxSelectable : lettered.length, lettered.length);
@@ -68,15 +68,16 @@ export async function promptOverkillDialog(payload, { mayClose = null } = {}) {
   const confirmText = count => text("ConfirmCount", { count });
   const formatDistance = d => `${Math.round(d * 10) / 10} ${distanceUnits}`;
 
-  const proposedSet = new Set(proposed.map(c => c.id));
+  // Asked again, those already chosen stay checked even without the preselection.
+  const checkedIds = new Set(autoSelect ? proposed.map(c => c.id) : keptIds);
   const candidates = lettered.map(c => ({
     ...c,
-    checked: proposedSet.has(c.id) && autoSelect,
+    checked: checkedIds.has(c.id),
     distanceLabel: formatDistance(c.distance),
     hasBearing: Number.isFinite(c.bearing)
   }));
   const labels = new Map(lettered.map(c => [c.id, c.letter]));
-  const chosenAtOpen = autoSelect ? Math.min(proposed.length, limit) : 0;
+  const chosenAtOpen = Math.min(checkedIds.size, limit);
 
   const content = await foundry.applications.handlebars.renderTemplate(TEMPLATE_PATH, {
     headline: limit === 1 ? text("HeadlineOne") : text("Headline", { count: limit }),
@@ -88,10 +89,7 @@ export async function promptOverkillDialog(payload, { mayClose = null } = {}) {
     limitText: limitText(chosenAtOpen)
   });
 
-  const proposedIds = proposed.map(c => c.id);
-  const otherIds = others.map(c => c.id);
-  if (autoSelect) highlightCandidates(proposedIds, otherIds, labels);
-  else highlightCandidates([], [...proposedIds, ...otherIds], labels);
+  highlightCandidates([...checkedIds], lettered.map(c => c.id).filter(id => !checkedIds.has(id)), labels);
 
   let result;
   try {

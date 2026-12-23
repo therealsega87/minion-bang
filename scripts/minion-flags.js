@@ -35,8 +35,8 @@ export function statBlockKey(actor) {
   if (!actor) return null;
   const base = statBlockActor(actor);
   const source = actor._stats?.compendiumSource ?? base._stats?.compendiumSource ?? null;
-  // The world actor was deleted: the name left is the one of the token, which says nothing about the creature.
-  if (actor.isToken && !actor.token?.baseActor && source) return source;
+  // The world actor was deleted: what is left is the compendium entry or, without one, the name of the token.
+  if (actor.isToken && !actor.token?.baseActor) return source ?? actor.name ?? null;
   const name = base.name ?? actor.name ?? null;
   const id = source ?? base.uuid ?? base.id ?? null;
   if (name === null) return id;

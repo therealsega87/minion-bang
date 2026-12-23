@@ -3,6 +3,7 @@ import { currentRules } from "../minion-rules-setting.js";
 const NON_DAMAGE_TYPES = new Set(["healing", "temphp"]);
 const PASSES = ["default", "other", "bonus"];
 
+// { attack, workflow } of the attack under way on each target.
 const attackByTarget = new Map();
 
 function singleDamageCalculation() {
@@ -16,10 +17,10 @@ function attachPayload(options, payload) {
 
 const passesByTarget = new Map();
 
-// Midi-QOL calculates the damage of an attack once per part, and says so in its options. applyTokenDamage, which macros
-// call, calculates it only once: that call is complete, and belongs to no attack.
+// Midi-QOL leaves one of these in the options when it calculates the damage of an attack or of a spell. applyTokenDamage,
+// which macros call, never does: its only calculation is complete, and belongs to no attack, even in the middle of one.
 function belongsToAttack(midi) {
-  return Object.hasOwn(midi, "challengeModeAR") || midi.applyDamage === true || Boolean(midi.itemCardUuid) || attackByTarget.has(midi.targetUuid);
+  return Object.hasOwn(midi, "challengeModeAR") || midi.applyDamage === true || Boolean(midi.itemCardUuid);
 }
 
 function emptyPayload(attack) {
@@ -32,11 +33,12 @@ function addPass(payload, name, damages, options) {
   payload.tempHp += sumOfType(damages, "temphp");
 }
 
-// An attack that ended without damage, such as a fumble, must not explain the next damage of the same minion.
+// An attack that ended without damage must not explain the next damage of the same minion. Midi-QOL says that an attack
+// has ended late, when the next one on the same minion may have started: only the data of this one go.
 function forgetAttack(workflow) {
   for (const token of workflow?.targets ?? []) {
     const uuid = tokenUuid(token);
-    if (!uuid) continue;
+    if (!uuid || attackByTarget.get(uuid)?.workflow !== workflow) continue;
     attackByTarget.delete(uuid);
     passesByTarget.delete(uuid);
   }
@@ -79,10 +81,11 @@ function buildAttackDetails(workflow) {
 const rolledValues = new WeakMap();
 
 // The damage that counts for the minion rules. Rules that ignore resistances and immunities take it as rolled,
-// with only the saving throw applied.
+// with only the saving throw applied. With the orders "Save..." Midi-QOL has already applied it there.
 function sumDamage(damages, options, rules) {
   const rolled = rules.traitsFirst ? null : rolledValues.get(damages);
-  const saveMultiplier = options?.midi?.saved ? Number(options.midi.saveMultiplier ?? 1) : 1;
+  const savedBefore = String(globalThis.MidiQOL?.configSettings?.()?.saveDROrder ?? "").startsWith("Save");
+  const saveMultiplier = options?.midi?.saved && !savedBefore ? Number(options.midi.saveMultiplier ?? 1) : 1;
   return (damages ?? []).reduce((total, damage, index) => {
     if (NON_DAMAGE_TYPES.has(damage.type) || rules.excludedTypes.includes(damage.type)) return total;
     const value = rolled ? rolled[index] * saveMultiplier : damage.value;
@@ -100,13 +103,14 @@ export function registerDamageCapture() {
   if (!game.modules.get("midi-qol")?.active) return;
 
   Hooks.on("midi-qol.DamageRollComplete", (workflow) => {
-    forgetAttack(workflow);
+    // After a fumble Midi-QOL calculates no damage.
     if (workflow?.isFumble) return;
     const attack = buildAttackDetails(workflow);
     for (const token of workflow?.targets ?? []) {
       const uuid = tokenUuid(token);
       if (!uuid) continue;
-      attackByTarget.set(uuid, attack);
+      attackByTarget.set(uuid, { attack, workflow });
+      passesByTarget.delete(uuid);
     }
   });
 
@@ -130,7 +134,7 @@ export function registerDamageCapture() {
       return;
     }
     if (!entry) {
-      entry = { payload: emptyPayload(attackByTarget.get(uuid) ?? null), pass: 0 };
+      entry = { payload: emptyPayload(attackByTarget.get(uuid)?.attack ?? null), pass: 0 };
       attachPayload(options, entry.payload);
       passesByTarget.set(uuid, entry);
     }

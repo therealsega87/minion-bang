@@ -439,10 +439,17 @@ function createWindowClass() {
     async apply() {
       if (this.applying) return false;
       this.applying = true;
-      const done = await applyBoard(this.board);
-      this.applying = false;
+      let done = false;
+      try {
+        done = await applyBoard(this.board);
+      } catch (error) {
+        errorLog("The bands could not be applied:", error);
+        ui.notifications.error(text("ApplyFailed", { groups: 0, combatants: 0 }));
+      } finally {
+        this.applying = false;
+      }
       if (done) await this.close();
-      else await this.render();
+      else this.refreshWorld();
       return done;
     }
 

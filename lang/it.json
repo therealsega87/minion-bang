@@ -125,7 +125,11 @@
     },
     "Notify": {
       "SceneNotViewed": "Minion!: nessun overkill, perché il GM sta guardando un'altra scena.",
-      "OverkillUndone": "Minion!: l'attacco è stato annullato, quindi niente overkill.",
+      "OverkillUndone": "Minion!: il minion colpito è di nuovo in piedi, quindi niente overkill.",
+      "NoAttackerToken": "Minion!: nessun overkill, perché il token di {attacker} non è sulla scena.",
+      "NoRange": "Minion!: nessun overkill, perché {weapon} non ha una gittata sulla scheda.",
+      "OverkillLost": "Minion!: qualcosa è andato storto con l'overkill di {attacker}. Salva il report dalle impostazioni: Controllo di Minion!.",
+      "UndoFailed": "Minion!: l'annullamento non è riuscito per: {names}. Rimediali a mano.",
       "OverkillFailed": "Minion!: l'overkill non è riuscito ad abbattere {names}. Se succede ancora, salva il report dalle impostazioni: Controllo di Minion!."
     },
     "Diagnostics": {
@@ -300,8 +304,8 @@
       },
       "overkillTargets": {
         "Label": "A chi passa",
-        "sameStatBlock": "Stesso stat block",
-        "band": "Stessa banda (stesso stat block se non c'è una banda)",
+        "sameStatBlock": "Stessa creatura",
+        "band": "Stessa banda (stessa creatura se non c'è una banda)",
         "anyMinion": "Qualsiasi minion"
       },
       "overkillReach": {
@@ -345,6 +349,7 @@
       }
     },
     "Unattributed": {
+      "WindowFailed": "Minion!: la finestra che chiede chi ha colpito non si è aperta. Il danno segue la scelta fatta nelle impostazioni per la finestra chiusa.",
       "Title": "Minion! - Chi ha colpito?",
       "Intro": "Un minion sta subendo danni da un attacco che Minion! non conosce.",
       "Attacker": "Chi ha colpito",

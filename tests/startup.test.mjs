@@ -127,7 +127,7 @@ check("GM: the grouping hook, the group initiative hook and the turn synchronisa
 check("GM: the band turn hooks are registered, a player has none", [(handlers.get("updateCombat") ?? []).length, (handlers.get("deleteCombat") ?? []).length], [1, 3]);
 check("GM: the bands button hook is registered and the api opens the window", [(handlers.get("renderCombatTracker") ?? []).length, typeof minionModule.api?.openBandsWindow], [3, "function"]);
 check("GM: the api keeps isMinion and the schema version next to the bands window", [typeof minionModule.api?.isMinion, minionModule.api?.minionKillSchemaVersion], ["function", 1]);
-check("GM: the minion death watch is registered next to the ring repair", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [4, 2]);
+check("GM: the minion death watch is registered next to the ring repair", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [5, 2]);
 check("GM: the ring repair and the tracker watch the Dead status too", [(handlers.get("createActiveEffect") ?? []).length, (handlers.get("deleteActiveEffect") ?? []).length], [2, 2]);
 check("the captaincy and the empty bands are looked after by the GM only (the colours are everybody's)", [(handlers.get("deleteCombatant") ?? []).length], [3]);
 check("every client watches the changes to mark the tokens", [handlers.has("canvasReady"), handlers.has("updateCombatantGroup"), handlers.has("deleteCombatant")], [true, true, true]);

@@ -124,7 +124,8 @@ export async function midiUse({ attacker, targets, damage, type = "slashing", ac
   const used = [];
   for (const token of targets) {
     const didSave = saved.includes(token);
-    const options = { midi: { targetUuid: token.document.uuid, itemCardUuid: id, saved: didSave, saveMultiplier: 0.5 } };
+    // The mark Midi-QOL leaves on the damage of an attack, in every version Minion! works with.
+    const options = { midi: { targetUuid: token.document.uuid, challengeModeAR: 0, saved: didSave, saveMultiplier: 0.5 } };
     const damages = [{ type, value: damage }];
     Hooks.callAll("midi-qol.dnd5ePreCalculateDamage", token.actor, damages, options);
     damages[0].value = value(didSave ? Math.floor(damage / 2) : damage, token);

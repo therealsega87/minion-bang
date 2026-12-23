@@ -18,7 +18,7 @@ export function fightOf(tokenDocument) {
   return found.find(entry => entry.combat.started) ?? found[0] ?? null;
 }
 
-// The combat going on around a token, or the one on the screen for a token outside of every combat.
+// The combat going on around a token. Without one, the combat on the screen, if it has started.
 export function startedCombat(tokenDocument = null) {
   const own = fightOf(tokenDocument)?.combat;
   if (own?.started) return own;

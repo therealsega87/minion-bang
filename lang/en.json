@@ -125,7 +125,11 @@
     },
     "Notify": {
       "SceneNotViewed": "Minion!: no overkill, because the GM is on another scene.",
-      "OverkillUndone": "Minion!: the attack was undone, so there is no overkill.",
+      "OverkillUndone": "Minion!: the minion that was hit is standing again, so there is no overkill.",
+      "NoAttackerToken": "Minion!: no overkill, because the token of {attacker} is not on the scene.",
+      "NoRange": "Minion!: no overkill, because {weapon} has no range on its sheet.",
+      "OverkillLost": "Minion!: something went wrong with the overkill of {attacker}. Save the report from the settings: Check Minion!.",
+      "UndoFailed": "Minion!: the undo could not put these back: {names}. Do it by hand.",
       "OverkillFailed": "Minion!: the overkill could not drop {names}. If it happens again, save the report from the settings: Check Minion!."
     },
     "Diagnostics": {
@@ -300,8 +304,8 @@
       },
       "overkillTargets": {
         "Label": "Who it passes to",
-        "sameStatBlock": "Same stat block",
-        "band": "Same band (same stat block when there is no band)",
+        "sameStatBlock": "Same creature",
+        "band": "Same band (same creature when there is no band)",
         "anyMinion": "Any minion"
       },
       "overkillReach": {
@@ -345,6 +349,7 @@
       }
     },
     "Unattributed": {
+      "WindowFailed": "Minion!: the window that asks who hit could not open. The damage follows the choice made in the settings for a closed window.",
       "Title": "Minion! - Who hit?",
       "Intro": "A minion is taking damage from an attack Minion! doesn't know about.",
       "Attacker": "Who hit",

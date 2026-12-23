@@ -266,7 +266,7 @@ async function runScenario({ damage, script = [], forced = null, cancel = false,
     actor: attacker.actor,
     targets: [hit]
   };
-  const options = { midi: { targetUuid: hit.document.uuid, sourceActorUuid: attacker.actor.uuid } };
+  const options = { midi: { challengeModeAR: 0, targetUuid: hit.document.uuid, sourceActorUuid: attacker.actor.uuid } };
 
   Hooks.call("midi-qol.DamageRollComplete", workflow);
   if (flow === "three") {
@@ -277,7 +277,7 @@ async function runScenario({ damage, script = [], forced = null, cancel = false,
     const all = [{ type: "slashing", value: damage }];
     if (other) all.push({ type: "poison", value: other });
     Hooks.call("midi-qol.dnd5eCalculateDamage", hit.actor, all, options);
-    if (flow === "render") Hooks.call("midi-qol.dnd5eCalculateDamage", hit.actor, all, { midi: { targetUuid: hit.document.uuid } });
+    if (flow === "render") Hooks.call("midi-qol.dnd5eCalculateDamage", hit.actor, all, { midi: { challengeModeAR: 0, targetUuid: hit.document.uuid } });
   }
 
   const updates = applyUpdates ? { ...applyUpdates } : {};

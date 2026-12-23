@@ -64,12 +64,18 @@ export async function undoOverkill(hitDocument, hitActor, attackId) {
     return 0;
   }
   const raised = [];
+  const failed = [];
   for (const victim of record.victims ?? []) {
     const document = fromUuidSync(victim.tokenUuid);
     const actor = document?.actor;
     if (!actor) continue;
     if (victim.hitOnly) {
-      if (hitsOf(actor).includes(attackId)) await actor.update({ [HITS_PATH]: withoutHit(actor, attackId) });
+      try {
+        if (hitsOf(actor).includes(attackId)) await actor.update({ [HITS_PATH]: withoutHit(actor, attackId) });
+      } catch (error) {
+        warnLog(`${document.name}: the hit could not be taken off after the undo:`, error);
+        failed.push(document.name);
+      }
       continue;
     }
     if ((actor.system?.attributes?.hp?.value ?? 0) > 0) continue;
@@ -85,15 +91,21 @@ export async function undoOverkill(hitDocument, hitActor, attackId) {
       });
     } catch (error) {
       warnLog(`${document.name} could not stand up again after the undo:`, error);
+      failed.push(document.name);
       continue;
     }
     raised.push(document);
   }
-  await hitActor.unsetFlag(MODULE_ID, OVERKILL_FLAG);
+  if (failed.length > 0) ui.notifications?.error(game.i18n.format("MINIONBANG.Notify.UndoFailed", { names: failed.join(", ") }));
   debugLog(`Overkill undone: ${raised.length} minions stand up again.`);
-  if (raised.length > 0) {
-    const text = game.i18n.format("MINIONBANG.Chat.OverkillUndone", { attacker: escapeHtml(record.attackerName ?? ""), count: raised.length });
-    await ChatMessage.create({ content: `<p>${text}</p>`, whisper: ChatMessage.getWhisperRecipients("GM").map(user => user.id) });
+  try {
+    await hitActor.unsetFlag(MODULE_ID, OVERKILL_FLAG);
+    if (raised.length > 0) {
+      const text = game.i18n.format("MINIONBANG.Chat.OverkillUndone", { attacker: escapeHtml(record.attackerName ?? ""), count: raised.length });
+      await ChatMessage.create({ content: `<p>${text}</p>`, whisper: ChatMessage.getWhisperRecipients("GM").map(user => user.id) });
+    }
+  } catch (error) {
+    warnLog("The undo could not be told in the chat:", error);
   }
   await standUp([hitDocument, ...raised]);
   return raised.length;

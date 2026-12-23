@@ -35,10 +35,17 @@ async function openOnPlayer(userId, requestId) {
 }
 
 async function askHere(request, signal) {
-  const stop = () => closeOverkillDialog(request.requestId);
+  let stop = null;
+  // The answer does not wait for the window to close: one that cannot would block every overkill after this.
+  const stopped = new Promise(resolve => {
+    stop = () => {
+      closeOverkillDialog(request.requestId);
+      resolve(null);
+    };
+  });
   signal?.addEventListener("abort", stop, { once: true });
   try {
-    return await promptOverkillDialog(request);
+    return await Promise.race([promptOverkillDialog(request), stopped]);
   } finally {
     signal?.removeEventListener("abort", stop);
   }
@@ -70,7 +77,7 @@ export async function requestOverkillConfirmation(userId, payload, { signal = nu
       debugLog(`Overkill decided by ${decidedBy}.`);
       closeWaitingDialog(requestId);
       closeOverkillDialog(requestId);
-      if (decidedBy !== "the player" && !playerGone) socket.executeAsUser("closeOverkill", userId, requestId).catch(() => {});
+      if (decidedBy !== "the player" && !playerGone) socket.executeAsUser("closeOverkill", userId, requestId).catch(error => warnLog("The window of the player could not be closed:", error));
       resolve(result);
     }
 
@@ -89,7 +96,10 @@ export async function requestOverkillConfirmation(userId, payload, { signal = nu
         finish(await promptOverkillDialog(request, { mayClose }), decidedBy);
       } catch (error) {
         errorLog("The overkill window could not be shown to the GM:", error);
-        finish(null, "nobody (the window failed)");
+        ui.notifications?.error(game.i18n.format("MINIONBANG.Notify.OverkillLost", { attacker: payload.attackerName }));
+        // The player can still choose. Without the player nobody can.
+        deciding = false;
+        if (playerGone) finish(null, "nobody (the window failed)");
       }
     }
 
@@ -109,7 +119,9 @@ export async function requestOverkillConfirmation(userId, payload, { signal = nu
         if (settled || deciding) return undefined;
         return choice === "decide" ? decideHere("the GM (on behalf of the player)") : finish(null, "the GM (cancelled)");
       })
-      // Without this window the player still chooses.
-      .catch(error => errorLog("The waiting window could not be shown:", error));
+      .catch(error => {
+        errorLog("The waiting window could not be shown, the GM gets the choice:", error);
+        return decideHere("the GM (on behalf of the player)");
+      });
   });
 }

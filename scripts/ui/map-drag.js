@@ -15,8 +15,8 @@ export function takeOverDrag({ isMember, onStart, onMove, onDrop, onEnd }) {
     if (!manager?.callbacks || saved.has(token)) return;
     const { callbacks, permissions } = manager;
     saved.set(token, { manager, callbacks: Object.fromEntries(ACTIONS.map(name => [name, callbacks[name]])), permission: permissions.dragLeftStart });
-    const member = isMember(token.id);
-    permissions.dragLeftStart = () => member;
+    // Asked every time: the window can take in more minions while it is open.
+    permissions.dragLeftStart = () => isMember(token.id);
     callbacks.dragLeftStart = event => { onStart(token.id, pointOf(event)); };
     callbacks.dragLeftMove = event => { onMove(pointOf(event)); };
     // False: Foundry leaves the token where it was.

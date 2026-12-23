@@ -1,3 +1,5 @@
+import { warnLog } from "../log.js";
+
 const REMEMBERED = 50;
 
 // The open windows of one kind, by the id of the request they answer, so that they can be closed from elsewhere.
@@ -6,7 +8,7 @@ export function createDialogRegistry() {
   // Asked to close before they were drawn: they close as soon as they are.
   const early = new Set();
   // Tells this from the GM who closes the window by hand.
-  const close = dialog => Promise.resolve(dialog.close({ minionBang: true })).catch(() => {});
+  const close = dialog => Promise.resolve(dialog.close({ minionBang: true })).catch(error => warnLog("A window could not be closed:", error));
   return {
     has: id => open.has(id),
     add(id, dialog) {

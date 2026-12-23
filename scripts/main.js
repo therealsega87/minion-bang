@@ -1,4 +1,4 @@
-import { applyCapture, applyMinionDamage } from "./adapters/damage-context.js";
+import { applyCapture, applyMinionDamage, registerOverkillWatch } from "./adapters/damage-context.js";
 import { registerHpEditWatch, wrapCardMenu } from "./adapters/unattributed-damage.js";
 import { registerHitCountReset } from "./adapters/hit-count.js";
 import { registerBandStatus } from "./ui/band-status.js";
@@ -14,6 +14,7 @@ import { registerGroupSaves } from "./adapters/group-saves.js";
 import { registerTurnSync } from "./adapters/turn-sync.js";
 import { registerTokenColors } from "./adapters/token-colors.js";
 import { registerRingRepair } from "./adapters/ring-repair.js";
+import { wrapTurnOrder } from "./adapters/turn-order.js";
 import { registerBandTurns } from "./adapters/band-turns.js";
 import { registerBandsButton } from "./ui/bands-button.js";
 import { registerBandMenu } from "./ui/band-menu.js";
@@ -58,6 +59,11 @@ Hooks.once("i18nInit", () => {
   if (!yieldsToStable() && moduleActive()) registerMinionCharacterFlag();
 });
 
+// Before Foundry loads the combats: it sorts their turns only once, and every client must have the same order.
+Hooks.once("setup", () => {
+  if (!yieldsToStable() && moduleActive()) wrapTurnOrder();
+});
+
 Hooks.once("ready", () => {
   if (yieldsToStable()) {
     const message = `${MODULE_TITLE} is off: ${STABLE_MODULE_ID} is active in this world. Turn one of the two off.`;
@@ -69,6 +75,17 @@ Hooks.once("ready", () => {
   if (!moduleActive()) return;
   initSocket();
   registerDamageCapture();
+  // First of all: if something below fails, minions still fall.
+  if (game.user.isGM) {
+    registerOverkillWatch();
+    Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+      try {
+        return applyMinionDamage(actor, amount, updates, options);
+      } catch (err) {
+        errorLog("Error while applying minion damage:", err);
+      }
+    });
+  }
 
   const version = game.modules.get(MODULE_ID)?.version ?? "unknown";
   infoLog(`${MODULE_TITLE} ${version} ready (${game.user.isGM ? "GM" : "player"}).`);
@@ -98,12 +115,4 @@ Hooks.once("ready", () => {
   registerHpEditWatch(applyCapture);
   wrapCardMenu();
   reconcileAllCombats();
-
-  Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
-    try {
-      return applyMinionDamage(actor, amount, updates, options);
-    } catch (err) {
-      errorLog("Error while applying minion damage:", err);
-    }
-  });
 });

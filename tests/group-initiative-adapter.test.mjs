@@ -690,5 +690,32 @@ for (const mode of ["captain", "average"]) {
   check("typed before any roll: the captain does not roll over it", [group.initiative, combat.rollCalls.length], [17, 0]);
 }
 
+{
+  // The number is the one the member had rolled: Foundry sends no update.
+  const { combat, group, members } = scenario(["a", "b"], "average");
+  combat.script = [14];
+  await pressRoll(combat, members[0], 10);
+  members[0].update = async () => {};
+  const before = group.initiative;
+  combat.combatants.get = id => combat.combatants.find(c => c.id === id);
+  await MockTracker.prototype._onUpdateInitiative.call({ viewed: combat }, { target: { combatant: members[0], value: "10", closest: () => ({ dataset: { combatantId: members[0].id } }) } });
+  await flush();
+  check("a typed number equal to the roll of that member counts too", [before, group.initiative], [12, 10]);
+}
+{
+  const { group, members } = scenario(["a", "b"], "average");
+  state.activeGmIsMe = false;
+  await type(members[0], 17);
+  state.activeGmIsMe = true;
+  await releaseInitiative(group);
+  members[0].parent.script = [5];
+  await pressRoll(members[0].parent, members[1], 5);
+  check("a value typed while another GM was the active one does not come back", group.initiative === 17, false);
+}
+{
+  const { typedNumber } = await import("../scripts/adapters/group-initiative.js");
+  check("what Foundry reads in the field", [["12", 5], ["=7", 5], ["+2", 5], ["-1", 5], ["", 5], ["x", 5]].map(args => typedNumber(...args)), [12, 7, 7, 4, null, null]);
+}
+
 console.log(failures === 0 ? "\nAll group initiative checks passed.\n" : `\n${failures} group initiative check(s) failed.\n`);
 process.exit(failures === 0 ? 0 : 1);

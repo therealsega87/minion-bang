@@ -1,10 +1,11 @@
-import { answers, chat, check, dialogs, finish, hpOf, makeToken, midiUse, newFight, notices, pause, startCombat } from "./helpers/fight.mjs";
-import { applyMinionDamage } from "../scripts/adapters/damage-context.js";
+import { answers, chat, check, dialogs, finish, hpOf, makeToken, midiUse, newFight, notices, pause, settings, startCombat } from "./helpers/fight.mjs";
+import { applyMinionDamage, registerOverkillWatch } from "../scripts/adapters/damage-context.js";
 import { registerDamageCapture } from "../scripts/adapters/damage-capture.js";
 import { initSocket } from "../scripts/net/socket.js";
 
 game.modules.get = () => ({ active: true });
 registerDamageCapture();
+registerOverkillWatch();
 Hooks.on("dnd5e.preApplyDamage", (actor, amount, updates, options) => applyMinionDamage(actor, amount, updates, options));
 
 // Windows that stay open until the test presses something. press(null) is the X.
@@ -61,10 +62,9 @@ async function undo(token, options, id) {
   const { hero, minions } = fight();
   await midiUse({ attacker: hero, targets: [minions[0]], damage: 13, id: "M1b" });
   await pause();
-  minions[0].actor.system.attributes.hp.value = 6;
-  await now("overkill")[0].press(nearest(now("overkill")[0]));
+  await minions[0].actor.update({ "system.attributes.hp.value": 6 });
   await pause();
-  check("the hit minion was put back on its feet by hand: nobody else falls", hpOf(minions), [6, 6, 6, 6]);
+  check("the hit minion is put back on its feet by hand, or by Midi-QOL's undo: the window closes", [now("overkill").length, hpOf(minions)], [0, [6, 6, 6, 6]]);
 }
 {
   const { hero, minions } = fight();
@@ -72,9 +72,7 @@ async function undo(token, options, id) {
   await pause();
   await undo(minions[0], {}, "another attack");
   await pause(80);
-  check("undoing another attack leaves the window open", now("overkill").length, 1);
-  await now("overkill")[0].press(null);
-  await pause();
+  check("any other way the hit minion stands up again closes the window too", [now("overkill").length, hpOf(minions)], [0, [6, 6, 6, 6]]);
 }
 {
   const { hero, minions } = fight();
@@ -199,6 +197,60 @@ async function undo(token, options, id) {
   check("the GM rolled: the player whose character it is", sent.filter(([name]) => name === "promptOverkill").at(-1), ["promptOverkill", "bruno"]);
   await now("waiting")[0].x();
   await pause();
+}
+{
+  // The undo arrives from another GM while the victims are being taken down.
+  const { hero, minions } = fight();
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 18, id: "M16" });
+  await pause();
+  const update = minions[1].actor.update;
+  minions[1].actor.update = async function (...args) {
+    await update.apply(this, args);
+    minions[1].actor.update = update;
+    await minions[0].actor.update({ "system.attributes.hp.value": 6 });
+  };
+  await now("overkill")[0].press({ selectedIds: ["g1", "g2"] });
+  await pause(80);
+  check("undone halfway by another GM: those already down stand up again, the others are not touched", hpOf(minions), [6, 6, 6, 6]);
+}
+{
+  const { hero, minions } = fight();
+  settings.autoSelectProposal = false;
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 18, id: "M17" });
+  await pause();
+  await midiUse({ attacker: hero, targets: [minions[1]], damage: 1, id: "M18" });
+  await now("overkill")[0].press({ selectedIds: ["g1", "g2"] });
+  await pause();
+  check("asked again without the preselection: the one already chosen stays checked", now("overkill")[0].data.candidates.map(c => [c.id, c.checked]), [["g2", true], ["g3", false]]);
+  await now("overkill")[0].press({ selectedIds: ["g2", "g3"] });
+  await pause();
+  delete settings.autoSelectProposal;
+}
+{
+  const { hero, minions } = fight();
+  const wait = foundry.applications.api.DialogV2.wait;
+  foundry.applications.api.DialogV2.wait = async () => { throw new Error("no window"); };
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 12, id: "M19" });
+  await pause();
+  foundry.applications.api.DialogV2.wait = wait;
+  check("a window that cannot open: the GM is told, the minion falls all the same", [notices.some(n => n.includes("OverkillLost")), hpOf(minions)], [true, [0, 6, 6, 6]]);
+  await midiUse({ attacker: hero, targets: [minions[1]], damage: 12, id: "M20" });
+  await pause();
+  check("and the next overkill works", now("overkill").length, 1);
+  await now("overkill")[0].press(null);
+  await pause();
+}
+{
+  const { hero, minions } = fight();
+  settings.minionRules = JSON.stringify({ hits: 2 });
+  minions[1].actor.update = async () => { throw new Error("refused"); };
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 1, id: "M21" });
+  await midiUse({ attacker: hero, targets: [minions[0]], damage: 18, id: "M22" });
+  await pause();
+  await now("overkill")[0].press({ selectedIds: ["g1", "g2"] });
+  await pause();
+  check("a hit that cannot be written does not stop the others", minions.map(m => m.actor.flags["minion-bang"]?.hits?.length ?? 0), [2, 0, 1, 0]);
+  delete settings.minionRules;
 }
 foundry.applications.api.DialogV2.wait = plainWait;
 answers.length = 0;

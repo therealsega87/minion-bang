@@ -29,9 +29,12 @@ function midiDefeatHandling() {
 export async function markDefeated(tokenDocument) {
   const actor = tokenDocument?.actor;
   if (!actor) return;
+  const fight = fightOf(tokenDocument);
   const midi = midiDefeatHandling();
+  // Midi-QOL marks only in the combat on the screen.
+  if (fight?.combat !== game.combat) midi.defeated = false;
   const deadId = CONFIG.specialStatusEffects.DEFEATED;
-  const combatant = fightOf(tokenDocument)?.combatant ?? null;
+  const combatant = fight?.combatant ?? null;
   let statusBy = "Midi-QOL";
   let defeatedBy = "Midi-QOL";
 

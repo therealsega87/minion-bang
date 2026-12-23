@@ -1,3 +1,5 @@
+import { warnLog } from "../log.js";
+
 // The groups just made, still without members: nobody has to take them for empty bands.
 const filling = new Set();
 
@@ -24,10 +26,17 @@ export async function createGroups(combat, data) {
   return ids;
 }
 
-// Takes away the ones left without members. Returns how many.
+// Takes away the ones left without members. Returns how many. It never throws: it runs after an error too, which is the
+// one to be told.
 export async function finishGroups(combat, ids) {
   for (const id of ids) filling.delete(id);
-  const empty = ids.filter(id => bandSize(combat, id) === 0);
-  if (empty.length > 0) await combat.deleteEmbeddedDocuments("CombatantGroup", empty);
-  return empty.length;
+  const empty = ids.filter(id => (combat?.groups?.has?.(id) ?? true) && bandSize(combat, id) === 0);
+  if (empty.length === 0) return 0;
+  try {
+    await combat.deleteEmbeddedDocuments("CombatantGroup", empty);
+    return empty.length;
+  } catch (error) {
+    warnLog("The bands left empty could not be removed:", error);
+    return 0;
+  }
 }

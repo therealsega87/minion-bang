@@ -10,7 +10,7 @@ import { isMinionActor, statBlockKey } from "../minion-flags.js";
 import { possibleOpportunityAttack, killRecord, markDefeated } from "../combat-state.js";
 import { updateWithKillCredit } from "./combat-stats-credit.js";
 import { isRealDeath } from "../engine/minion-kill.js";
-import { DEATH_FLAG, DEATH_FLAG_PATH, expectMinionDeath, newDeathId } from "./minion-kill-hook.js";
+import { DEATH_FLAG_PATH, expectMinionDeath, newDeathId } from "./minion-kill-hook.js";
 import { recordOverkill, undoOverkill } from "./overkill-undo.js";
 import { HITS_PATH, hitsOf, withoutHit } from "./hit-count.js";
 import { explainHit } from "./rule-messages.js";
@@ -287,8 +287,13 @@ export function applyCapture({ actor, capture, updates, options }) {
     debugLog(`${actor.name} was already at 0 hit points: no overkill.`);
     return;
   }
-  const overkill = prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMax, hitDocument });
-  if (overkill) enqueueOverkill({ ...overkill, attack: capture.attack, deathId: updates[DEATH_FLAG_PATH] ?? null });
+  try {
+    const overkill = prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMax, hitDocument });
+    if (overkill) enqueueOverkill({ ...overkill, attack: capture.attack, hitActorUuid: actor.uuid });
+  } catch (error) {
+    // The minion falls all the same.
+    overkillLost(capture.attack?.attackerName, error);
+  }
 }
 
 function recordDeath({ actor, updates, hitDocument, attack }) {
@@ -336,6 +341,7 @@ function prepareOverkill({ rules, actor, capture, options, effectiveDamage, hpMa
     ?? canvas.tokens?.placeables.find(t => t.actor?.uuid === options?.midi?.sourceActorUuid);
   if (!attackerToken) {
     warnLog("Overkill skipped: the attacker's token is not on the scene.");
+    ui.notifications?.warn(game.i18n.format("MINIONBANG.Notify.NoAttackerToken", { attacker: context.attackerName ?? "" }));
     return null;
   }
 
@@ -429,6 +435,7 @@ function candidatesInReach({ rules, context, attackerToken, hitToken, others, un
   const shortRange = toSceneUnits(Number(context.rangeValue ?? NaN), context.rangeUnits);
   if (!Number.isFinite(shortRange) || shortRange <= 0) {
     warnLog("Ranged overkill detected but the weapon's short range is unknown.");
+    ui.notifications?.warn(game.i18n.format("MINIONBANG.Notify.NoRange", { weapon: context.itemName ?? "" }));
     return null;
   }
   const lineWidth = canvas.scene?.grid?.distance ?? 5;
@@ -443,13 +450,19 @@ let overkillQueue = Promise.resolve();
 // The overkills still waiting for an answer or being applied.
 const pendingOverkills = new Set();
 
-function enqueueOverkill({ decidingUserId, payload, attack, deathId }) {
+function overkillLost(attackerName, error) {
+  errorLog("The overkill could not be completed:", error);
+  ui.notifications?.error(game.i18n.format("MINIONBANG.Notify.OverkillLost", { attacker: attackerName ?? "" }));
+}
+
+// fallen: the hit points of the hit minion have reached zero. undoing: the one who undoes the attack takes care of who fell.
+function enqueueOverkill({ decidingUserId, payload, attack, hitActorUuid }) {
   if (pendingOverkills.size > 0) debugLog(`Overkill dialog queued behind ${pendingOverkills.size} other(s).`);
-  const entry = { decidingUserId, payload, attack, deathId, started: false, stop: new AbortController(), done: null };
+  const entry = { decidingUserId, payload, attack, hitActorUuid, started: false, fallen: false, undoing: false, stop: new AbortController(), done: null };
   pendingOverkills.add(entry);
   entry.done = overkillQueue
     .then(() => runOverkillConfirmation(entry))
-    .catch(err => errorLog("Error while confirming overkill:", err))
+    .catch(error => overkillLost(payload.attackerName, error))
     .finally(() => { pendingOverkills.delete(entry); });
   overkillQueue = entry.done;
 }
@@ -459,16 +472,27 @@ function enqueueOverkill({ decidingUserId, payload, attack, deathId }) {
 async function cancelOverkill(hitTokenUuid, attackId) {
   if (!hitTokenUuid || !attackId) return;
   const entries = [...pendingOverkills].filter(({ payload }) => payload.hitTokenUuid === hitTokenUuid && payload.attackId === attackId);
-  for (const entry of entries) entry.stop.abort();
+  for (const entry of entries) {
+    entry.undoing = true;
+    entry.stop.abort();
+  }
   await Promise.all(entries.filter(entry => entry.started).map(entry => entry.done));
 }
 
-// The hit minion can be back on its feet without the undo of the damage card: the death written with this hit is there,
-// and the hit points too.
-function attackUndone({ stop, payload, deathId }) {
-  if (stop.signal.aborted) return true;
-  const actor = fromUuidSync(payload.hitTokenUuid)?.actor;
-  return Boolean(actor && deathId) && actor.getFlag?.(MODULE_ID, DEATH_FLAG) === deathId && (actor.system?.attributes?.hp?.value ?? 0) > 0;
+const attackUndone = entry => entry.stop.signal.aborted;
+
+// The hit minion can be back on its feet without the damage card: Midi-QOL's undo of the whole attack, another GM, a change
+// by hand. Its overkill stops there too.
+export function registerOverkillWatch() {
+  Hooks.on("updateActor", (actor, changes) => {
+    if (changes?.system?.attributes?.hp?.value === undefined) return;
+    const standing = (actor.system?.attributes?.hp?.value ?? 0) > 0;
+    for (const entry of pendingOverkills) {
+      if (entry.hitActorUuid !== actor.uuid) continue;
+      if (!standing) entry.fallen = true;
+      else if (entry.fallen) entry.stop.abort();
+    }
+  });
 }
 
 // The one who rolled the attack chooses. Without a player who did (the GM rolled, or the roll is unknown): the player whose
@@ -493,7 +517,7 @@ const standsStill = candidate => {
   return Boolean(actor) && (actor.system?.attributes?.hp?.value ?? 0) > 0;
 };
 
-// The same choice among those still standing. keep: the ones already chosen, which stay chosen.
+// The same choice among those still standing. keep: the ones already chosen, which come back first and checked.
 function amongStanding(payload, keep = []) {
   const all = [...payload.proposed, ...payload.others];
   const left = all.filter(standsStill);
@@ -502,11 +526,11 @@ function amongStanding(payload, keep = []) {
   const kept = left.filter(candidate => keep.includes(candidate.id));
   const rest = left.filter(candidate => !keep.includes(candidate.id)).sort((a, b) => a.distance - b.distance);
   const order = [...kept, ...rest];
-  return { ...payload, proposed: order.slice(0, max), others: order.slice(max), maxSelectable: max, shortfall: Math.max(0, max - left.length) };
+  return { ...payload, keptIds: kept.map(candidate => candidate.id), proposed: order.slice(0, max), others: order.slice(max), maxSelectable: max, shortfall: Math.max(0, max - left.length) };
 }
 
 // Who falls: { payload, selectedIds }, or null when nobody else does. Another attack can take down a chosen minion while the
-// window is open: then the choice is asked again, so that no part of the overkill is lost.
+// window is open: if somebody else can take the place, the choice is asked again, so that no part of the overkill is lost.
 async function chooseWhoFalls(entry) {
   let payload = amongStanding(entry.payload);
   for (;;) {
@@ -532,7 +556,7 @@ async function runOverkillConfirmation(entry) {
   entry.started = true;
   const choice = attackUndone(entry) ? null : await chooseWhoFalls(entry);
   if (attackUndone(entry)) {
-    debugLog(`The attack of ${entry.payload.attackerName} was undone: no overkill.`);
+    debugLog(`${entry.payload.hitTokenName} is standing again after the hit of ${entry.payload.attackerName}: no overkill.`);
     ui.notifications?.info(game.i18n.localize("MINIONBANG.Notify.OverkillUndone"));
     return;
   }
@@ -570,7 +594,13 @@ async function runOverkillConfirmation(entry) {
     }
     const taken = hitsOf(minion);
     if (taken.length + 1 < hitsNeeded) {
-      await minion.update({ [HITS_PATH]: [...taken, hitId] });
+      try {
+        await minion.update({ [HITS_PATH]: [...taken, hitId] });
+      } catch (error) {
+        errorLog(`${candidate.name} (${id}) could not take the hit of the overkill:`, error);
+        failedNames.push(candidate.name);
+        continue;
+      }
       debugLog(`${candidate.name} (${id}): overkill hit ${taken.length + 1} of ${hitsNeeded}.`);
       woundedNames.push(candidate.name);
       victims.push({ tokenUuid: candidate.uuid, hitOnly: true });
@@ -600,6 +630,12 @@ async function runOverkillConfirmation(entry) {
     await recordOverkill(payload.hitTokenUuid, { attackId: payload.attackId, attackerName: payload.attackerName, victims });
   } catch (error) {
     warnLog("The overkill could not be remembered for undo:", error);
+  }
+  // Stopped halfway by something else than the damage card: nobody else puts back on their feet those already down.
+  if (attackUndone(entry) && !entry.undoing) {
+    const document = fromUuidSync(payload.hitTokenUuid);
+    if (document?.actor) await undoOverkill(document, document.actor, payload.attackId);
+    return;
   }
   if (failedNames.length > 0) {
     ui.notifications?.error(game.i18n.format("MINIONBANG.Notify.OverkillFailed", { names: failedNames.join(", ") }));

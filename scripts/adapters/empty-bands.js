@@ -3,12 +3,13 @@ import { debugLog, errorLog } from "../log.js";
 import { bandSize, isBeingFilled } from "./create-groups.js";
 import { COLOR_FLAG, readGroupFlag } from "./group-flags.js";
 
-export const EMPTY_BANDS_DELAY_MS = 200;
+// Long enough for another GM who is making a band to put its members in.
+export const EMPTY_BANDS_DELAY_MS = 2000;
 
 const timers = new Map();
 
-// A band nobody is in keeps its number and its colour busy. Only the bands made by Minion! have a colour: the groups of
-// others are left alone.
+// A band nobody is in keeps its number and its colour busy. Only the bands made or coloured by Minion! have a colour:
+// the other groups are left alone.
 export async function removeEmptyBands(combat) {
   if (!combat || !game.combats?.has(combat.id)) return 0;
   if (game.users?.activeGM?.isSelf !== true || !groupsActive()) return 0;

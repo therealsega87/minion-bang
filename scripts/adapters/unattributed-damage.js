@@ -246,15 +246,24 @@ function groupBySource(entries) {
 
 async function resolveBatch(entries) {
   const { card } = entries[0];
-  const { list, selected } = possibleAttackers(card?.attackerTokenUuid, entries[0].tokenDocument);
+  let list = [];
+  let answer = null;
   infoLog(`Damage without an attack on ${entries.map(e => e.actor.name).join(", ")}: asking the GM.`);
-  const answer = await promptHitDialog({
-    itemName: card?.itemName ?? null,
-    attackers: list.map(attacker => ({ ...attacker, selected: attacker.tokenUuid === selected })),
-    rows: entries.map((entry, index) => ({
-      index, name: entry.tokenDocument?.name ?? entry.actor.name, img: entry.tokenDocument?.texture?.src ?? entry.actor.img, damage: entry.amount, kind: entry.kind
-    }))
-  });
+  try {
+    const found = possibleAttackers(card?.attackerTokenUuid, entries[0].tokenDocument);
+    list = found.list;
+    answer = await promptHitDialog({
+      itemName: card?.itemName ?? null,
+      attackers: list.map(attacker => ({ ...attacker, selected: attacker.tokenUuid === found.selected })),
+      rows: entries.map((entry, index) => ({
+        index, name: entry.tokenDocument?.name ?? entry.actor.name, img: entry.tokenDocument?.texture?.src ?? entry.actor.img, damage: entry.amount, kind: entry.kind
+      }))
+    });
+  } catch (error) {
+    // The damage was stopped to ask: without the window it goes on as if the GM had closed it.
+    errorLog("The window for the damage could not be shown:", error);
+    ui.notifications?.warn(game.i18n.localize("MINIONBANG.Unattributed.WindowFailed"));
+  }
   const attacker = answer ? list.find(entry => entry.tokenUuid === answer.attacker) ?? null : null;
   const targetUuids = entries.map(entry => entry.tokenDocument?.uuid).filter(Boolean);
   const settings = currentUnattributedOptions();

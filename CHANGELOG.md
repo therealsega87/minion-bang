@@ -6,24 +6,35 @@
 
 ### Overkill
 
-- **Undoing an attack closes its overkill window.** Before, the player could still confirm, and minions fell to an attack that was no longer there.
+- **Undoing an attack closes its overkill window**, whatever way the hit minion gets back on its feet. Before, the player could still confirm, and minions fell to an attack that was no longer there.
 - **Closing the GM's waiting window now means "Nobody else falls".** Before, the next overkills waited until the player answered.
-- When the GM decides for a player, the window can't be closed with the X while the player's one is still open: Minion! tells you. The two buttons always work.
-- If another attack takes down a minion you had chosen, Minion! asks again. Before, that part of the overkill was lost.
-- With several owners connected, the window goes to who rolled the attack.
+- When the GM decides for a player, the window can't be closed with the X while the player's one is still open: Minion! tells you. **Nobody else falls** always works.
+- If another attack takes down a minion you had chosen and others are in range, Minion! asks again. Before, that part of the overkill was lost.
+- With several owners connected, the window goes to who rolled the attack. If the GM rolled it, to the player whose character it is.
 - If the player disconnects while the GM is deciding, the GM no longer gets a second window.
+- When there is no overkill because the attacker's token is not on the scene, or the weapon has no range, the GM is told.
 
 ### Bands
 
-- **An initiative typed by the GM in the tracker stays**, until the band rolls again.
-- Two minions are the same creature when both the name and the origin are the same: a renamed copy, such as "Goblin Boss", has bands and overkill of its own.
+- **Two bands with the same initiative no longer mix their turns.**
+- **An initiative typed by the GM in the tracker stays**, until you choose **Roll the initiative again** on the band or reset the initiative.
+- **Two minions are the same creature when both the name of the actor and its origin are the same.** A renamed copy, such as "Goblin Boss", has bands and overkill of its own. So do two actors made by hand, even with the same name.
 - Bands left without members go away, and free their number and colour.
+- The crown of the captain shows only on the bands that use a captain.
+- Minions added with the button of the bands window can be dragged from the map too.
 
 ### Damage
 
-- After a fumble, the next damage from a macro no longer counts as a hit of that attack.
-- Damage from macros that use `MidiQOL.applyTokenDamage` is read the same way every time.
+- Damage from macros that use `MidiQOL.applyTokenDamage` is read the same way every time, and never as part of an attack.
+- After a fumble, the next damage no longer counts as a hit of that attack.
 - With another combat on the screen, a fallen minion is marked as defeated in its own, and the opportunity attack is recognised.
+- With "resistances first" off, a successful saving throw could halve the damage twice.
+
+### When something goes wrong
+
+- If a window can't open, the damage is applied and the GM is told. Before, the damage or the overkill could be lost in silence.
+- One minion that can't be changed no longer stops the overkill, or its undo, for the others.
+- The report of **Check Minion!** keeps the last warnings and errors, even after a long fight.
 
 ## 2.0.0
 

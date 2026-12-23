@@ -1,4 +1,4 @@
-import { MODULE_ID, debugLog, warnLog } from "../log.js";
+import { MODULE_ID, debugLog } from "../log.js";
 import { validateApply } from "../engine/band-apply.js";
 import { createGroups, finishGroups } from "./create-groups.js";
 import { ALONE_FLAG, BY_HAND_FLAG, CAPTAIN_FLAG, COLOR_FLAG, MODE_FLAG } from "./group-flags.js";
@@ -54,16 +54,12 @@ export async function applyBandPlan(plan) {
       const created = await combat.createEmbeddedDocuments("Combatant", data);
       progress.combatants = created.length;
     }
-    debugLog(`Bands applied: ${progress.groups} groups, ${progress.combatants} combatants.`);
-    return { combat, ...progress };
   } catch (error) {
     error.partial = progress;
     throw error;
   } finally {
-    try {
-      progress.groups -= await finishGroups(combat, groupIds);
-    } catch (error) {
-      warnLog("The bands left empty could not be removed:", error);
-    }
+    progress.groups -= await finishGroups(combat, groupIds);
   }
+  debugLog(`Bands applied: ${progress.groups} groups, ${progress.combatants} combatants.`);
+  return { combat, ...progress };
 }

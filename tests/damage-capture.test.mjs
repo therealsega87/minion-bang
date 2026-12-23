@@ -1,4 +1,4 @@
-import { applyDamage, check, finish, midiUse, newFight, pause, startCombat } from "./helpers/fight.mjs";
+import { applyDamage, check, finish, midiUse, newFight, pause, settings, startCombat } from "./helpers/fight.mjs";
 import { applyMinionDamage } from "../scripts/adapters/damage-context.js";
 import { registerDamageCapture } from "../scripts/adapters/damage-capture.js";
 import { markDefeated, possibleOpportunityAttack } from "../scripts/combat-state.js";
@@ -56,6 +56,55 @@ for (const [what, run] of [["a fumble", (h, g) => attack(h, g, { isFumble: true 
   check("the three parts of an attack end up in one hit", [first.midi.minionBang.damage, first.midi.minionBang.attack.attackerName], [{ default: 4, other: 3, bonus: 2 }, "Akra"]);
   calculate(goblin, 1, first);
   check("the preview of the damage card changes nothing", first.midi.minionBang.damage.default, 4);
+}
+{
+  // Midi-QOL ends the first attack after the second one has rolled its damage.
+  single = true;
+  const { hero, minions: [goblin] } = newFight();
+  startCombat([hero, goblin]);
+  const use = id => ({ itemCardUuid: id, activity: { type: "attack", getActionType: () => "mwak" }, item: { name: "Sword", system: { range: {} } }, token: hero, actor: hero.actor, targets: [goblin] });
+  const [first, second] = [use("A"), use("B")];
+  Hooks.callAll("midi-qol.DamageRollComplete", first);
+  Hooks.callAll("midi-qol.DamageRollComplete", second);
+  Hooks.callAll("midi-qol.RollComplete", first);
+  const options = calculate(goblin, 3, { midi: { targetUuid: goblin.document.uuid, challengeModeAR: 0 } });
+  await applyDamage(goblin, 3, options);
+  check("the late end of an attack leaves the next one alone: its hit counts", [options.midi.minionBang.attack?.attackId, hp(goblin)], ["B", 0]);
+}
+{
+  const { hero, minions: [goblin] } = newFight();
+  startCombat([hero, goblin]);
+  attack(hero, goblin);
+  await applyDamage(goblin, 1, calculate(goblin, 1, macroOptions(goblin)));
+  check("a macro in the middle of an attack is not that attack", hp(goblin), 6);
+  await applyDamage(goblin, 3, calculate(goblin, 3, { midi: { targetUuid: goblin.document.uuid, challengeModeAR: 0 } }));
+  check("and the attack still counts", hp(goblin), 0);
+}
+{
+  const { hero, minions: [goblin] } = newFight();
+  startCombat([hero, goblin]);
+  settings.minionRules = JSON.stringify({ traitsFirst: false });
+  const read = order => {
+    MidiQOL.configSettings = () => ({ singleDamageCalculation: true, addDead: "none", saveDROrder: order });
+    const options = { midi: { targetUuid: goblin.document.uuid, challengeModeAR: 0, saved: true, saveMultiplier: 0.5 } };
+    // With "Save..." the damage is halved before the hook where Minion! reads it.
+    calculate(goblin, order.startsWith("Save") ? 6 : 12, options);
+    return options.midi.minionBang.damage.default;
+  };
+  check("a saving throw halves the damage once, whatever the order of Midi-QOL", ["DRSaveDr", "SaveDRDr", "SaveDrDR"].map(read), [6, 6, 6]);
+  delete settings.minionRules;
+}
+{
+  const { hero, minions } = newFight();
+  startCombat([hero, ...minions]);
+  MidiQOL.configSettings = () => ({ addDead: "overlay", markNonPlayerDefeated: true });
+  await markDefeated(minions[0].document);
+  check("Midi-QOL marks in the combat on the screen", game.combat.combatants.get("cg0").defeated, false);
+  const fight = game.combat;
+  game.combat = { id: "other", started: false, combatants: new Map(), combatant: null };
+  await markDefeated(minions[0].document);
+  check("in another one Minion! does", fight.combatants.get("cg0").defeated, true);
+  MidiQOL.configSettings = () => ({ singleDamageCalculation: single, addDead: "none" });
 }
 {
   const { hero, minions } = newFight();

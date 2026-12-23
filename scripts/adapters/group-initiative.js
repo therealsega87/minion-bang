@@ -149,7 +149,16 @@ export function wrapInitiativeGroupingKey() {
   });
 }
 
-// The GM types an initiative in the combat tracker. It is the only change by hand: rolls and other modules go another way.
+// The number Foundry reads in the field of the tracker: "12", "=12", "+2" or "-1". Null when it is no number.
+export function typedNumber(raw, current) {
+  const text = String(raw ?? "").trim();
+  if (text === "") return null;
+  const number = /^[+-]/.test(text) ? (current ?? 0) + parseInt(text, 10) : Number(text.replace(/^=/, ""));
+  return Number.isFinite(number) ? number : null;
+}
+
+// The GM types an initiative in the combat tracker. Rolls and other modules do not pass here, nor does the window that
+// configures a combatant.
 export function wrapTypedInitiative() {
   return wrapMethod({
     target: "CONFIG.ui.combat.prototype._onUpdateInitiative",
@@ -158,14 +167,21 @@ export function wrapTypedInitiative() {
     build: original => function (...args) {
       const id = args[0]?.target?.closest?.("[data-combatant-id]")?.dataset.combatantId;
       if (!id) return original.apply(this, args);
+      const combatant = (this.viewed ?? game.combat)?.combatants?.get?.(id);
+      const value = typedNumber(args[0].target.value, combatant?.initiative);
       typing.add(id);
-      const done = () => { typing.delete(id); };
+      // Foundry sends nothing when the number is the one the combatant had rolled, even if its band shows another.
+      const done = () => {
+        if (!typing.delete(id) || value === null || !groupsActive()) return;
+        const group = combatant?.parent?.groups?.get(combatant._source?.group);
+        if (group) keepTyped(group, value).catch(error => errorLog("The typed initiative could not be kept:", error));
+      };
       try {
         const result = original.apply(this, args);
         Promise.resolve(result).then(done, done);
         return result;
       } catch (error) {
-        done();
+        typing.delete(id);
         throw error;
       }
     }
@@ -375,8 +391,11 @@ export function registerGroupInitiative() {
     if (changes?.initiative === undefined || changes.initiative === null) return;
     const groupId = combatant._source?.group;
     if (!groupId) return;
-    if (options?.[MODULE_ID]?.typedInitiative === true && groupsActive()) typedValues.set(groupId, changes.initiative);
-    else if (ownRolls.has(groupId)) return;
+    if (options?.[MODULE_ID]?.typedInitiative === true) {
+      typing.delete(combatant.id);
+      // Only the active GM uses it: kept elsewhere, it would come back if that GM became the active one.
+      if (groupsActive() && isActiveGm()) typedValues.set(groupId, changes.initiative);
+    } else if (ownRolls.has(groupId)) return;
     scheduleGroupInitiative(combatant.parent, groupId);
   });
   Hooks.on("updateCombatantGroup", (group, changes) => {
