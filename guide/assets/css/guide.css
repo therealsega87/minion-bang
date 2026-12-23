@@ -1,0 +1,554 @@
+/* The colours and the letters of Foundry VTT, so the guide and the program read as one place. */
+@font-face {
+  font-family: "Signika";
+  src: url("../fonts/signika-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Signika";
+  src: url("../fonts/signika-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --md-text-font: "Signika";
+  --mb-orange: #ee9b3a;
+  --mb-blue: #3a9bee;
+  --mb-ink: #0b0a13;
+  --mb-radius: 4px;
+}
+
+/* Dark: Foundry's own windows */
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #0b0a13;
+  --md-default-bg-color--light: #0b0a13b3;
+  --md-default-bg-color--lighter: #0b0a134d;
+  --md-default-bg-color--lightest: #0b0a131f;
+  --md-default-fg-color: #efe6d8;
+  --md-default-fg-color--light: #c4b0a0;
+  --md-default-fg-color--lighter: #6f5f5a;
+  --md-default-fg-color--lightest: #302831;
+  --md-typeset-color: #efe6d8;
+  --md-typeset-a-color: #ee9b3a;
+  --md-typeset-table-color: #302831;
+  --md-typeset-table-color--light: #17141e;
+  --md-typeset-mark-color: #ee9b3a55;
+  --md-typeset-kbd-color: #302831;
+  --md-typeset-kbd-accent-color: #4a3f4b;
+  --md-typeset-kbd-border-color: #000;
+  --md-code-bg-color: #1a1721;
+  --md-code-fg-color: #efe6d8;
+  --md-code-hl-comment-color: #a8968c;
+  --md-admonition-bg-color: #14121c;
+  --md-admonition-fg-color: #efe6d8;
+  --mb-panel: #14121c;
+  --mb-line: #3b323c;
+  --mb-strong: #f7f3e8;
+  --mb-here: #c9593f;
+}
+
+/* Light: ink on parchment */
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #e9e4d6;
+  --md-default-bg-color--light: #e9e4d6b3;
+  --md-default-bg-color--lighter: #e9e4d64d;
+  --md-default-bg-color--lightest: #e9e4d61f;
+  --md-default-fg-color: #222;
+  --md-default-fg-color--light: #4a4640;
+  --md-default-fg-color--lighter: #8f887b;
+  --md-default-fg-color--lightest: #c9c7b8;
+  --md-typeset-color: #222;
+  --md-typeset-a-color: #8f3520;
+  --md-typeset-table-color: #c9c2b0;
+  --md-typeset-table-color--light: #dfd9c9;
+  --md-typeset-mark-color: #ee9b3a77;
+  --md-typeset-kbd-color: #f7f3e8;
+  --md-typeset-kbd-accent-color: #fff;
+  --md-typeset-kbd-border-color: #b5b3a4;
+  --md-code-bg-color: #dcd6c5;
+  --md-code-fg-color: #222;
+  --md-code-hl-comment-color: #5c564a;
+  --md-admonition-bg-color: #f3efe4;
+  --md-admonition-fg-color: #222;
+  --mb-panel: #f3efe4;
+  --mb-line: #b5b3a4;
+  --mb-strong: #111;
+  --mb-here: #8f3520;
+}
+
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: #0b0a13;
+  --md-primary-fg-color--light: #302831;
+  --md-primary-fg-color--dark: #000;
+  --md-primary-bg-color: #f7f3e8;
+  --md-primary-bg-color--light: #c4b0a0;
+}
+
+[data-md-color-accent="custom"] {
+  --md-accent-fg-color: var(--md-typeset-a-color);
+  --md-accent-fg-color--transparent: #ee9b3a1f;
+  --md-accent-bg-color: #0b0a13;
+}
+
+/* The bar at the top is the title bar of a Foundry window, in both themes. */
+.md-header {
+  background: #000;
+  border-bottom: 1px solid var(--mb-line);
+  box-shadow: none !important;
+}
+
+.md-header__title {
+  font-weight: 600;
+}
+
+.md-header__button.md-logo img {
+  height: 1.5rem;
+}
+
+.md-search__input {
+  border-radius: var(--mb-radius);
+}
+
+.md-footer {
+  background: var(--md-default-bg-color);
+  border-top: 1px solid var(--mb-line);
+  color: var(--md-default-fg-color);
+}
+
+.md-footer-meta {
+  background: #000;
+}
+
+.md-footer__title {
+  background: none;
+}
+
+.md-footer__direction {
+  opacity: 1;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Reading */
+.md-typeset {
+  font-size: .84rem;
+  line-height: 1.65;
+}
+
+.md-content__inner > :is(p, ul, ol, .steps, h2, h3, .admonition, details) {
+  max-width: 34rem;
+}
+
+.md-typeset :is(h1, h2, h3, h4) {
+  color: var(--mb-strong);
+  font-weight: 650;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.md-typeset h1 {
+  margin-bottom: .6em;
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+
+.md-typeset h2 {
+  margin-top: 2em;
+  padding-bottom: .25em;
+  border-bottom: 1px solid var(--mb-line);
+  font-size: 1.3rem;
+}
+
+.md-typeset h3 {
+  margin-top: 1.7em;
+  font-size: 1.02rem;
+}
+
+.md-typeset h1 + p {
+  color: var(--md-default-fg-color--light);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.md-typeset strong {
+  color: var(--mb-strong);
+  font-weight: 650;
+}
+
+.md-typeset :is(p, li, td, figcaption, summary) a:not(.md-button) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mb-orange);
+  outline-offset: 2px;
+}
+
+[data-md-color-scheme="default"] .md-main :focus-visible {
+  outline-color: var(--mb-here);
+}
+
+/* The page you are on is marked as Foundry marks the open tab. */
+.md-nav {
+  font-size: .74rem;
+  line-height: 1.35;
+}
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active code {
+  color: var(--mb-strong);
+  font-weight: 650;
+}
+
+@media screen and (min-width: 76.25em) {
+  /* The name of the guide is already in the bar at the top. */
+  .md-nav--primary > .md-nav__title {
+    display: none;
+  }
+
+  .md-search__inner {
+    width: 14rem;
+  }
+
+  .md-nav--primary .md-nav__link--active:not([for]) {
+    box-shadow: inset 0 -2px 0 var(--mb-here);
+  }
+
+  .md-nav--lifted > .md-nav__list > .md-nav__item--section,
+  .md-nav--primary .md-nav__item--section {
+    margin: 1.4em 0;
+  }
+
+  .md-nav--primary .md-nav__item--section > .md-nav__link {
+    color: var(--md-default-fg-color--light);
+  }
+}
+
+/* Tables: rows with a thin line, like the lists in Foundry */
+.md-typeset table:not([class]) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: .76rem;
+  box-shadow: none;
+}
+
+.md-typeset table:not([class]) th {
+  min-width: 0;
+  border-bottom: 1px solid var(--md-default-fg-color--light);
+  color: var(--mb-strong);
+  font-weight: 650;
+}
+
+.md-typeset table:not([class]) :is(th, td) {
+  padding: .6em 1em .6em 0;
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background: none;
+  box-shadow: none;
+}
+
+.md-typeset table:not([class]) code {
+  white-space: nowrap;
+  word-break: normal;
+}
+
+/* Pictures and films */
+.md-typeset figure {
+  width: auto;
+  max-width: 100%;
+  margin: 1.4em 0;
+  text-align: left;
+}
+
+.md-typeset figure :is(img, video),
+.md-typeset .shots img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-left: 0;
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-radius);
+}
+
+.md-typeset figcaption {
+  max-width: 34rem;
+  margin: .6em 0 0;
+  color: var(--md-default-fg-color--light);
+  font-size: .72rem;
+  font-style: normal;
+}
+
+.md-typeset figure :is(p, br) {
+  display: contents;
+}
+
+.md-typeset figure br {
+  display: none;
+}
+
+.md-typeset .film video {
+  width: 100%;
+}
+
+/* Below the film: on it, it would hide what happens. */
+.film-button {
+  margin-top: .5rem;
+  padding: .25rem .8rem;
+  border: 1px solid var(--md-default-fg-color--light);
+  border-radius: var(--mb-radius);
+  color: var(--mb-strong);
+  font: 600 .7rem/1.5 var(--md-text-font-family);
+  cursor: pointer;
+}
+
+.film-button:hover {
+  border-color: #c9593f;
+  background: #5d142b;
+  color: #f7f3e8;
+}
+
+/* Steps carry the numbered disc that Minion! puts on a band. */
+.md-typeset .steps > ol {
+  margin-left: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.md-typeset .steps > ol > li {
+  position: relative;
+  margin: 0 0 1em;
+  padding-left: 2.3rem;
+  counter-increment: step;
+}
+
+.md-typeset .steps > ol > li::before {
+  content: counter(step);
+  position: absolute;
+  top: -.02rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 2px solid var(--mb-ink);
+  border-radius: 50%;
+  background: var(--mb-orange);
+  color: var(--mb-ink);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.md-typeset .steps > ol > li > :first-child {
+  margin-top: 0;
+}
+
+/* Notes */
+.md-typeset :is(.admonition, details) {
+  border: 1px solid var(--mb-line);
+  border-left: 3px solid var(--mb-blue);
+  border-radius: var(--mb-radius);
+  box-shadow: none;
+  font-size: .78rem;
+}
+
+.md-typeset :is(.admonition, details).warning {
+  border-left-color: var(--mb-orange);
+}
+
+.md-typeset :is(.admonition-title, summary) {
+  background: none !important;
+  color: var(--mb-strong);
+  font-weight: 650;
+}
+
+.md-typeset .warning > :is(.admonition-title, summary)::before {
+  background-color: var(--mb-orange);
+}
+
+.md-typeset .note > :is(.admonition-title, summary)::before {
+  background-color: var(--mb-blue);
+}
+
+[data-md-color-scheme="default"] .md-typeset .warning > :is(.admonition-title, summary)::before {
+  background-color: #8f3520;
+}
+
+[data-md-color-scheme="default"] .md-typeset .note > :is(.admonition-title, summary)::before {
+  background-color: #1d5f9c;
+}
+
+/* Buttons are Foundry's: a thin border that fills with dark red. */
+.md-typeset .md-button {
+  padding: .5em 1.3em;
+  border: 1px solid var(--md-default-fg-color--light);
+  border-radius: var(--mb-radius);
+  color: var(--mb-strong);
+}
+
+.md-typeset .md-button:is(:hover, :focus) {
+  border-color: #c9593f;
+  background: #5d142b;
+  color: #f7f3e8;
+}
+
+.md-typeset .md-button--primary {
+  border-color: var(--mb-orange);
+  background: var(--mb-orange);
+  color: var(--mb-ink);
+}
+
+/* The address of the page is enough for its title. */
+.md-typeset h1 .headerlink {
+  display: none;
+}
+
+/* Home */
+.md-content__inner:has(.lead) > .md-content__button {
+  display: none;
+}
+
+.md-typeset .lead .md-button {
+  margin: 0 .5rem .5rem 0;
+}
+
+.md-typeset .lead h1 {
+  max-width: 14em;
+  margin: 0 0 .35em;
+  font-size: clamp(2rem, 5.2vw, 3.1rem);
+  line-height: 1.05;
+}
+
+.md-typeset .lead p {
+  max-width: 34rem;
+}
+
+.md-typeset .ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.6rem 2.4rem;
+  margin: 2.4rem 0;
+}
+
+.md-typeset .ways h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 .5rem;
+  font-size: 1.05rem;
+}
+
+.md-typeset .ways ul {
+  margin: 0;
+  list-style: none;
+}
+
+.md-typeset .ways li {
+  margin: 0 0 .55em 2.05rem;
+}
+
+.ways h2::before {
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--md-typeset-a-color);
+  -webkit-mask: var(--mb-icon) center / contain no-repeat;
+  mask: var(--mb-icon) center / contain no-repeat;
+}
+
+.way-start { --mb-icon: url("../images/minion.svg"); }
+.way-table { --mb-icon: url("../images/overkill.svg"); }
+.way-bands { --mb-icon: url("../images/band.svg"); }
+.way-yours { --mb-icon: url("../images/captain.svg"); }
+
+/* Pictures side by side */
+.md-typeset .shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(45%, 7.5rem), 1fr));
+  gap: 1rem;
+  margin: 1.4em 0;
+}
+
+.md-typeset .shots figure {
+  margin: 0;
+}
+
+/* How many fall? */
+.tally {
+  max-width: 34rem;
+  margin: 1.4em 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-radius);
+  background: var(--mb-panel);
+}
+
+.tally-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem 1.4rem;
+}
+
+.tally label {
+  display: grid;
+  gap: .25rem;
+  color: var(--md-default-fg-color--light);
+  font-size: .72rem;
+}
+
+.tally input {
+  width: 6.5rem;
+  padding: .4rem .6rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: var(--mb-radius);
+  background: var(--md-default-bg-color);
+  color: var(--mb-strong);
+  font: 600 1rem/1.3 var(--md-text-font-family);
+}
+
+.md-typeset .tally-result {
+  margin: 1rem 0 0;
+  color: var(--mb-strong);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.md-typeset .tally-sum {
+  margin: .2rem 0 0;
+  color: var(--md-default-fg-color--light);
+  font-size: .76rem;
+}
+
+.tally-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-top: .8rem;
+}
+
+.tally-row i {
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--md-default-fg-color--lighter);
+  -webkit-mask: url("../images/minion.svg") center / contain no-repeat;
+  mask: url("../images/minion.svg") center / contain no-repeat;
+}
+
+.tally-row i.hit { background: var(--mb-strong); }
+.tally-row i.falls { background: var(--md-typeset-a-color); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
