@@ -117,7 +117,8 @@ A band is a combatant group of Foundry. Its data is in the `minion-bang` scope.
 | `color` | group | `#rrggbb` |
 | `captain` | group | The id of the captain's token |
 | `mode` | group | `captain`, `average`, `highest`, `lowest` or `median`. Missing: the setting of the world |
-| `lockedInitiative` | group | The captain's roll |
+| `lockedInitiative` | group | The initiative the band keeps: the captain's roll, or the number typed by the GM |
+| `typedInitiative` | group | `true` when the GM typed the initiative |
 | `byHand` | group | `true` when the GM chose the size |
 | `alone` | combatant | `true` for a minion left alone in the bands window |
 | `hits` | actor | The attacks that have hit the minion, when it needs more than one |

@@ -48,7 +48,7 @@ Damage added later by automations such as CPR or GPS doesn't count.
 
 ## Some minions are missing from the overkill
 
-They may be out of reach, off the line of a ranged attack, hidden, invisible, already down, or targets of the same attack. A goblin you built by hand isn't the [same kind](../start/mark-minions.md#same-kind-of-minion) as one from a compendium.
+They may be out of reach, off the line of a ranged attack, hidden, invisible, already down, or targets of the same attack. A goblin you built or renamed isn't the [same kind](../start/mark-minions.md#same-kind-of-minion) as one from a compendium.
 
 ## I can't find the bands
 

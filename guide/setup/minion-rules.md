@@ -40,7 +40,7 @@ Three more rules apply to all of them:
 | Rule | Choices |
 |---|---|
 | **What gives overkill** | Melee and ranged weapon attacks, melee and ranged spell attacks |
-| **Who it passes to** | Same stat block, same band, or any minion |
+| **Who it passes to** | Same creature, same band, or any minion |
 | **How far it reaches** | The reach or short range of the attack, one square around the hit minion, or the whole scene |
 | **How many more fall** | The damage left over divided by the hit points, rounded up or down; one; or all those in range |
 | **Opportunity attacks** | No overkill, or overkill as usual |
