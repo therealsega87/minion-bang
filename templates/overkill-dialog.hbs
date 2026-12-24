@@ -1,6 +1,9 @@
 <div class="minion-bang-overkill-dialog">
   <h3 class="minion-bang-headline">{{headline}}</h3>
   <p class="hint">{{calculation}}</p>
+  {{#if fallenText}}
+  <p class="minion-bang-warning" role="status">{{fallenText}}</p>
+  {{/if}}
 
   {{#if candidates.length}}
   <div class="minion-bang-list-head"><span class="hint">{{localize "MINIONBANG.Overkill.Nearest"}}</span><strong class="minion-bang-limit">{{limitText}}</strong></div>

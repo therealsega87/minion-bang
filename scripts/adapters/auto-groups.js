@@ -6,7 +6,7 @@ import { currentMaximumsTable } from "../maximums-setting.js";
 import { groupsActive } from "../groups-status.js";
 import { challengeRatingOf, isMinionActor, statBlockKey, statBlockName } from "../minion-flags.js";
 import { MODULE_ID, debugLog, errorLog } from "../log.js";
-import { createGroups } from "./create-groups.js";
+import { createGroups, finishGroups } from "./create-groups.js";
 import { BY_HAND_FLAG, CAPTAIN_FLAG, COLOR_FLAG, isMarkedAlone, readGroupFlag } from "./group-flags.js";
 import { tokenPlace } from "./band-source.js";
 import { completeLateGroup } from "./group-initiative.js";
@@ -39,6 +39,7 @@ export function initiativeRolled(combat) {
 async function applyPlan(combat, plan, nameByKey) {
   const touched = plan.add.map(({ groupId }) => groupId);
   const members = plan.add.flatMap(({ groupId, memberIds }) => memberIds.map(id => ({ _id: id, group: groupId })));
+  let made = [];
   if (plan.create.length > 0) {
     const present = Array.from(combat.groups ?? []);
     const taken = present.map(group => group.name);
@@ -49,13 +50,17 @@ async function applyPlan(combat, plan, nameByKey) {
       const captain = Array.from(combat.combatants).find(({ id }) => id === memberIds[0])?.tokenId;
       return { name, flags: { [MODULE_ID]: { [COLOR_FLAG]: colors[index], ...(captain ? { [CAPTAIN_FLAG]: captain } : {}) } } };
     });
-    const ids = await createGroups(combat, data);
-    ids.forEach((groupId, index) => {
+    made = await createGroups(combat, data);
+    made.forEach((groupId, index) => {
       touched.push(groupId);
       members.push(...plan.create[index].memberIds.map(id => ({ _id: id, group: groupId })));
     });
   }
-  await combat.updateEmbeddedDocuments("Combatant", members);
+  try {
+    await combat.updateEmbeddedDocuments("Combatant", members);
+  } finally {
+    await finishGroups(combat, made);
+  }
   debugLog(`Automatic bands: ${plan.create.length} made, ${plan.add.length} filled, ${members.length} combatants placed.`);
   return touched;
 }

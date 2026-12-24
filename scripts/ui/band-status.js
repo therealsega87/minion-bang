@@ -5,6 +5,8 @@ import { bandTitle } from "../band-names.js";
 import { groupsActive } from "../groups-status.js";
 import { isMinionActor, statBlockName } from "../minion-flags.js";
 import { CAPTAIN_FLAG, COLOR_FLAG, readGroupFlag } from "../adapters/group-flags.js";
+import { groupMode } from "../adapters/group-initiative.js";
+import { INITIATIVE_MODES } from "../engine/group-initiative.js";
 import { isStanding } from "../adapters/standing.js";
 import { scheduleTokenColors } from "../adapters/token-colors.js";
 import { errorLog } from "../log.js";
@@ -78,7 +80,7 @@ function rewriteRow(row, { group, members, status, color, mark }) {
   row.dataset.minionBangGroup = group.id;
   row.style.setProperty("--minion-bang-band-color", color);
 
-  const captain = readGroupFlag(group, CAPTAIN_FLAG);
+  const captain = groupMode(group) === INITIATIVE_MODES.CAPTAIN ? readGroupFlag(group, CAPTAIN_FLAG) : null;
   for (const child of row.querySelectorAll("[data-combatant-id]")) {
     const member = members.find(entry => entry.id === child.dataset.combatantId);
     if (!captain || member?.tokenId !== captain) continue;

@@ -646,5 +646,89 @@ for (const [mode, expected] of [["average", 10], ["highest", 11], ["lowest", 9],
   check("the template lists the members with a loop", template.includes("{{#each members}}"), true);
 }
 
+// ---- the GM types an initiative in the tracker
+class MockTracker {
+  _onUpdateInitiative({ target }) { return target.combatant.update({ initiative: target.value }); }
+}
+globalThis.CONFIG.ui = { combat: MockTracker };
+const { markTyped, wrapTypedInitiative, releaseInitiative } = await import("../scripts/adapters/group-initiative.js");
+check("the tracker is wrapped once", [wrapTypedInitiative(), wrapTypedInitiative()], [true, false]);
+async function type(member, value) {
+  member.update = async changes => {
+    const options = {};
+    markTyped(member, changes, options);
+    member._source.initiative = changes.initiative;
+    fire("updateCombatant", member, changes, options);
+    // dnd5e copies the value on the group.
+    member.parent.groups.get(member._source.group).externalWrite(changes.initiative);
+  };
+  await new MockTracker()._onUpdateInitiative({ target: { combatant: member, value, closest: () => ({ dataset: { combatantId: member.id } }) } });
+  await flush();
+}
+for (const mode of ["captain", "average"]) {
+  const { combat, group, members } = scenario(["a", "b", "c"], mode);
+  group.flags["minion-bang"] = { captain: "T-a" };
+  combat.script = [10, 10, 10];
+  await combat.rollInitiative([members[0].id]);
+  await flush();
+  const calls = combat.rollCalls.length;
+  await type(members[1], 21);
+  check(`${mode}: the value typed by the GM stays, nobody rolls again`, [group.initiative, combat.rollCalls.length], [21, calls]);
+  combat.script = [3];
+  await combat.rollInitiative([members[2].id]);
+  await flush();
+  check(`${mode}: a later roll does not change it`, group.initiative, 21);
+  await type(members[0], 5);
+  check(`${mode}: the GM can change it again`, group.initiative, 5);
+  await releaseInitiative(group);
+  check(`${mode}: rolling the band again frees it`, [lockOf(group), group.flags["minion-bang"].typedInitiative], [undefined, undefined]);
+}
+{
+  const { combat, group, members } = scenario(["a", "b"], "captain");
+  group.flags["minion-bang"] = { captain: "T-a" };
+  await type(members[1], 17);
+  check("typed before any roll: the captain does not roll over it", [group.initiative, combat.rollCalls.length], [17, 0]);
+}
+
+{
+  // The number is the one the member had rolled: Foundry sends no update.
+  const { combat, group, members } = scenario(["a", "b"], "average");
+  combat.script = [14];
+  await pressRoll(combat, members[0], 10);
+  members[0].update = async () => {};
+  const before = group.initiative;
+  combat.combatants.get = id => combat.combatants.find(c => c.id === id);
+  await MockTracker.prototype._onUpdateInitiative.call({ viewed: combat }, { target: { combatant: members[0], value: "10", closest: () => ({ dataset: { combatantId: members[0].id } }) } });
+  await flush();
+  check("a typed number equal to the roll of that member counts too", [before, group.initiative], [12, 10]);
+}
+{
+  const { group, members } = scenario(["a", "b"], "average");
+  state.activeGmIsMe = false;
+  await type(members[0], 17);
+  state.activeGmIsMe = true;
+  await releaseInitiative(group);
+  members[0].parent.script = [5];
+  await pressRoll(members[0].parent, members[1], 5);
+  check("a value typed while another GM was the active one does not come back", group.initiative === 17, false);
+}
+{
+  const { typedNumber } = await import("../scripts/adapters/group-initiative.js");
+  check("what Foundry reads in the field", [["12", 5], ["=7", 5], ["+2", 5], ["-1", 5], ["", 5], ["x", 5]].map(args => typedNumber(...args)), [12, 7, 7, 4, null, null]);
+}
+
+{
+  const { combat, group, members } = scenario(["a", "b"], "captain");
+  group.flags["minion-bang"] = { captain: "T-a" };
+  await type(members[0], 17);
+  await type(members[0], null);
+  check("the GM empties the field: the band is free again", [group.initiative, lockOf(group), group.flags["minion-bang"].typedInitiative], [null, undefined, undefined]);
+  combat.script = [4];
+  await combat.rollInitiative([members[0].id]);
+  await flush();
+  check("and its next roll counts", group.initiative, 4);
+}
+check("the mark of the typed initiative is put by a hook of Foundry", handlers.get("preUpdateCombatant")?.includes(markTyped), true);
+
 console.log(failures === 0 ? "\nAll group initiative checks passed.\n" : `\n${failures} group initiative check(s) failed.\n`);
 process.exit(failures === 0 ? 0 : 1);

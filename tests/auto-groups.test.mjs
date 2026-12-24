@@ -50,7 +50,12 @@ class MockCombat {
     }).reverse();
   }
 
+  async deleteEmbeddedDocuments(type, ids) {
+    this.groups = this.groups.filter(group => !ids.includes(group.id));
+  }
+
   async updateEmbeddedDocuments(type, updates) {
+    if (this.refuse) throw new Error("refused");
     this.calls.push(["update", type, updates]);
     await Promise.resolve();
     if (type !== "Combatant") throw new Error(`unexpected type ${type}`);
@@ -410,6 +415,17 @@ const creates = combat => combat.groups.length;
   const loose = addCombatant(combat, minionActor("Goblin Lackey", "Compendium.x.goblin"));
   await flush();
   check("a goblin not marked still joins it", combat.groupOf(loose.id) === grouped, true);
+}
+
+{
+  const combat = freshCombat();
+  combat.refuse = true;
+  const { error } = console;
+  console.error = () => {};
+  for (let i = 0; i < 3; i += 1) addCombatant(combat, minionActor("Goblin"));
+  await flush();
+  console.error = error;
+  check("the members cannot be put in the band: the band does not stay behind, empty", creates(combat), 0);
 }
 
 console.log(failures === 0 ? "\nAll automatic grouping checks passed.\n" : `\n${failures} automatic grouping check(s) failed.\n`);

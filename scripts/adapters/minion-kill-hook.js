@@ -3,6 +3,7 @@ import { maximumForCr } from "../engine/band-maximums.js";
 import { currentMaximumsTable } from "../maximums-setting.js";
 import { isMinionActor } from "../minion-flags.js";
 import { MODULE_ID, debugLog, infoLog, warnLog } from "../log.js";
+import { startedCombat } from "./combat-lookup.js";
 
 export const MINION_KILL_HOOK = `${MODULE_ID}.minionKill`;
 export const DEATH_FLAG = "deathId";
@@ -35,8 +36,8 @@ function minionsPerStandard(cr) {
   }
 }
 
-function combatSnapshot() {
-  const combat = game.combat?.started ? game.combat : null;
+function combatSnapshot(tokenDocument) {
+  const combat = startedCombat(tokenDocument);
   return combat ? { combatId: combat.id, round: combat.round, turn: combat.turn } : null;
 }
 
@@ -133,7 +134,7 @@ export async function announceMinionDeath({ actor, tokenDocument = null, deathId
     const event = buildMinionKillEvent({
       eventId: deathId,
       workflowId: attack?.attackId ?? null,
-      combat: combatSnapshot(),
+      combat: combatSnapshot(tokenDocument ?? actor?.token ?? null),
       sceneId,
       attacker: describeAttacker(attack?.attackerTokenUuid, attack?.attackerName),
       victim,

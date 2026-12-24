@@ -57,7 +57,7 @@ globalThis.game = {
 
 export function makeToken(id, x, y, { type = "npc", minion = true, hp = 6, source = "Compendium.goblin" } = {}) {
   const actor = {
-    id: `A${id}`, name: id, type, uuid: `Actor.${id}`, img: "x", _stats: { compendiumSource: source },
+    id: `A${id}`, name: id, isToken: true, type, uuid: `Actor.${id}`, img: "x", _stats: { compendiumSource: source },
     flags: minion ? { dnd5e: { minionBangMinion: true } } : {}, statuses: new Set(), updates: [],
     system: { attributes: { hp: { value: hp, max: hp, temp: 0 } } },
     getFlag(scope, key) { return this.flags[scope]?.[key]; },
@@ -76,7 +76,7 @@ export function makeToken(id, x, y, { type = "npc", minion = true, hp = 6, sourc
     }
   };
   const token = { id, name: id, actor, center: { x: x * 100 + 50, y: y * 100 + 50 }, x: x * 100, y: y * 100, w: 100, h: 100, addChild: g => g };
-  token.document = { documentName: "Token", id, uuid: `Token.${id}`, name: id, actor, parent: scene, object: token, texture: { src: "i" } };
+  token.document = { documentName: "Token", id, uuid: `Token.${id}`, name: id, actor, parent: scene, object: token, texture: { src: "i" }, baseActor: { name: minion ? "Goblin" : id, uuid: minion ? "Actor.goblin" : `Actor.base-${id}` } };
   actor.token = token.document;
   registry.set(token.document.uuid, token.document);
   tokens.push(token);
@@ -124,7 +124,8 @@ export async function midiUse({ attacker, targets, damage, type = "slashing", ac
   const used = [];
   for (const token of targets) {
     const didSave = saved.includes(token);
-    const options = { midi: { targetUuid: token.document.uuid, itemCardUuid: id, saved: didSave, saveMultiplier: 0.5 } };
+    // The mark Midi-QOL leaves on the damage of an attack, in every version Minion! works with.
+    const options = { midi: { targetUuid: token.document.uuid, challengeModeAR: 0, saved: didSave, saveMultiplier: 0.5 } };
     const damages = [{ type, value: damage }];
     Hooks.callAll("midi-qol.dnd5ePreCalculateDamage", token.actor, damages, options);
     damages[0].value = value(didSave ? Math.floor(damage / 2) : damage, token);

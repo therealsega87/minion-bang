@@ -24,6 +24,10 @@ class MockCombat {
       return doc;
     }).reverse();
   }
+
+  async deleteEmbeddedDocuments(type, ids) {
+    this.groups = this.groups.filter(group => !ids.includes(group.id));
+  }
 }
 
 const created = [];
@@ -121,7 +125,7 @@ sceneTokens.get("t3").hidden = true;
   failOn = "Combatant";
   let error = null;
   try { await applyBandPlan(plan); } catch (e) { error = e; }
-  check("an error while adding the combatants reports what was already created", [error?.message, error?.partial], ["boom on Combatant", { combatCreated: true, groups: 2, combatants: 0 }]);
+  check("an error while adding the combatants: the bands left empty are taken away", [error?.message, error?.partial, game.combat.groups.length], ["boom on Combatant", { combatCreated: true, groups: 0, combatants: 0 }, 0]);
 }
 
 {

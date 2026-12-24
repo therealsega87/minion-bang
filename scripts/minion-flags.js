@@ -29,10 +29,18 @@ function statBlockActor(actor) {
   return (actor?.isToken ? actor.token?.baseActor : null) ?? actor ?? null;
 }
 
+// Two minions are the same creature when both its identifier and its name are the same. The identifier is the compendium
+// entry it was imported from, or the world actor. The name tells apart a changed copy: "Goblin" and "Goblin boss".
 export function statBlockKey(actor) {
   if (!actor) return null;
   const base = statBlockActor(actor);
-  return actor._stats?.compendiumSource ?? base._stats?.compendiumSource ?? base.name ?? actor.name ?? null;
+  const source = actor._stats?.compendiumSource ?? base._stats?.compendiumSource ?? null;
+  // The world actor was deleted: what is left is the compendium entry or, without one, the name of the token.
+  if (actor.isToken && !actor.token?.baseActor) return source ?? actor.name ?? null;
+  const name = base.name ?? actor.name ?? null;
+  const id = source ?? base.uuid ?? base.id ?? null;
+  if (name === null) return id;
+  return id === null ? name : `${id}|${name}`;
 }
 
 // The name of that stat block, for a band: "Goblin", not the first token's "Goblin (3)".

@@ -2,6 +2,7 @@ import { wrapMethod } from "../wrap.js";
 import { buildCapture, kindFromCard } from "../engine/unattributed-damage.js";
 import { currentUnattributedOptions } from "../unattributed-setting.js";
 import { isMinionActor } from "../minion-flags.js";
+import { fightOf, startedCombat } from "./combat-lookup.js";
 import { promptHitDialog } from "../ui/hit-dialog.js";
 import { MODULE_ID, debugLog, errorLog, infoLog } from "../log.js";
 
@@ -75,6 +76,7 @@ function cardOf(message) {
   const range = item?.system?.range ?? activity.range ?? {};
   return {
     messageUuid: message.uuid,
+    userId: message.author?.id ?? null,
     activityType: activity.type ?? null,
     actionType: activity.type === "attack" ? activity.getActionType?.(attackMode) ?? activity.actionType ?? null : null,
     attackMode,
@@ -131,8 +133,8 @@ function savedOnCard(options, target) {
 // ---------------------------------------------------------------- who can have hit
 
 // The characters of the fight, or of the scene when there is none. The card's attacker first, then whose turn it is.
-export function possibleAttackers(preferredUuid) {
-  const combat = game.combat?.started ? game.combat : null;
+export function possibleAttackers(preferredUuid, minionDocument = null) {
+  const combat = startedCombat(minionDocument);
   const documents = combat
     ? Array.from(combat.combatants?.values?.() ?? []).map(combatant => combatant.token)
     : Array.from(canvas.tokens?.placeables ?? []).map(token => token.document);
@@ -153,8 +155,7 @@ export function possibleAttackers(preferredUuid) {
 // ---------------------------------------------------------------- damage that reaches a minion
 
 function inFight(tokenDocument) {
-  if (!game.combat?.started || !tokenDocument) return false;
-  return Array.from(game.combat.combatants?.values?.() ?? []).some(combatant => combatant.tokenId === tokenDocument.id);
+  return fightOf(tokenDocument)?.combat.started === true;
 }
 
 // Damage about to be applied to a minion with no attack behind it.
@@ -245,15 +246,24 @@ function groupBySource(entries) {
 
 async function resolveBatch(entries) {
   const { card } = entries[0];
-  const { list, selected } = possibleAttackers(card?.attackerTokenUuid);
+  let list = [];
+  let answer = null;
   infoLog(`Damage without an attack on ${entries.map(e => e.actor.name).join(", ")}: asking the GM.`);
-  const answer = await promptHitDialog({
-    itemName: card?.itemName ?? null,
-    attackers: list.map(attacker => ({ ...attacker, selected: attacker.tokenUuid === selected })),
-    rows: entries.map((entry, index) => ({
-      index, name: entry.tokenDocument?.name ?? entry.actor.name, img: entry.tokenDocument?.texture?.src ?? entry.actor.img, damage: entry.amount, kind: entry.kind
-    }))
-  });
+  try {
+    const found = possibleAttackers(card?.attackerTokenUuid, entries[0].tokenDocument);
+    list = found.list;
+    answer = await promptHitDialog({
+      itemName: card?.itemName ?? null,
+      attackers: list.map(attacker => ({ ...attacker, selected: attacker.tokenUuid === found.selected })),
+      rows: entries.map((entry, index) => ({
+        index, name: entry.tokenDocument?.name ?? entry.actor.name, img: entry.tokenDocument?.texture?.src ?? entry.actor.img, damage: entry.amount, kind: entry.kind
+      }))
+    });
+  } catch (error) {
+    // The damage was stopped to ask: without the window it goes on as if the GM had closed it.
+    errorLog("The window for the damage could not be shown:", error);
+    ui.notifications?.warn(game.i18n.localize("MINIONBANG.Unattributed.WindowFailed"));
+  }
   const attacker = answer ? list.find(entry => entry.tokenUuid === answer.attacker) ?? null : null;
   const targetUuids = entries.map(entry => entry.tokenDocument?.uuid).filter(Boolean);
   const settings = currentUnattributedOptions();

@@ -69,7 +69,7 @@ function check(label, actual, expected) {
 }
 
 check("no combat: no bands", [readLiveGroups(null), readLiveGroups({})], [[], []]);
-check("bands in a plain array work too", readLiveGroups({ groups: [new MockGroup("g9", "Z")] }).map(g => g.id), ["g9"]);
+check("bands in a plain array work too", (() => { const full = new MockGroup("g9", "Z"); full.add("t-z", "Z"); return readLiveGroups({ groups: [full, new MockGroup("g10", "empty")] }).map(g => g.id); })(), ["g9"]);
 
 {
   const empty = new MockGroup("e", "E"); empty.add("t-a", "A");

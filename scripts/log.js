@@ -7,7 +7,10 @@ export const STABLE_MODULE_ID = "minion-bang";
 export const IS_DEV_BUILD = MODULE_ID !== STABLE_MODULE_ID;
 
 const BUFFER_SIZE = 200;
+const PROBLEMS_SIZE = 50;
 const buffer = [];
+// Warnings and errors apart: a fight writes hundreds of ordinary lines, and would push out the ones the report is for.
+const problems = [];
 
 function describe(value) {
   if (typeof value === "string") return value;
@@ -20,8 +23,10 @@ function describe(value) {
 }
 
 function remember(level, args) {
-  buffer.push({ level, time: new Date().toISOString(), text: args.map(describe).join(" ") });
-  if (buffer.length > BUFFER_SIZE) buffer.shift();
+  const problem = level === "warn" || level === "error";
+  const list = problem ? problems : buffer;
+  list.push({ level, time: new Date().toISOString(), text: args.map(describe).join(" ") });
+  if (list.length > (problem ? PROBLEMS_SIZE : BUFFER_SIZE)) list.shift();
 }
 
 function isDebugEnabled() {
@@ -53,7 +58,7 @@ export function errorLog(...args) {
 }
 
 export function getRecentLogs() {
-  return [...buffer];
+  return [...buffer, ...problems].sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
 }
 
 const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };

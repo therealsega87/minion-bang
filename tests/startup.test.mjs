@@ -14,7 +14,9 @@ class FakeApplication {}
 globalThis.foundry = { applications: { api: { ApplicationV2: FakeApplication } } };
 globalThis.canvas = { scene: null };
 class FakeCombatant { getInitiativeGroupingKey() { return null; } }
-globalThis.CONFIG = { DND5E: { characterFlags: {} }, Combatant: { documentClass: FakeCombatant } };
+class TrackerForTests { _onUpdateInitiative() {} }
+class CombatForTests { _sortCombatants() { return 0; } }
+globalThis.CONFIG = { DND5E: { characterFlags: {} }, Combatant: { documentClass: FakeCombatant }, Combat: { documentClass: CombatForTests }, ui: { combat: TrackerForTests } };
 globalThis.document = { createElement: () => ({}) };
 
 const registered = {};
@@ -123,13 +125,16 @@ check("GM: members already in the api are kept", minionModule.api.custom, "kept"
 check("GM: the version is written to the console", consoleLines.some(l => l.includes("Minion! 9.9.9 ready (GM).")), true);
 check("GM: the damage hook is registered", (handlers.get("dnd5e.preApplyDamage") ?? []).length, 1);
 check("GM: the Token HUD hook is registered", (handlers.get("renderTokenHUD") ?? []).length, 1);
-check("GM: the grouping hook, the group initiative hook and the turn synchronisation hooks are registered", [(handlers.get("createCombatant") ?? []).length, (handlers.get("updateCombatant") ?? []).length, (handlers.get("createCombatantGroup") ?? []).length, (handlers.get("updateCombatantGroup") ?? []).length, (handlers.get("deleteCombatantGroup") ?? []).length], [2, 3, 2, 3, 2]);
+check("GM: the grouping hook, the group initiative hook and the turn synchronisation hooks are registered", [(handlers.get("createCombatant") ?? []).length, (handlers.get("updateCombatant") ?? []).length, (handlers.get("createCombatantGroup") ?? []).length, (handlers.get("updateCombatantGroup") ?? []).length, (handlers.get("deleteCombatantGroup") ?? []).length], [2, 4, 2, 3, 2]);
 check("GM: the band turn hooks are registered, a player has none", [(handlers.get("updateCombat") ?? []).length, (handlers.get("deleteCombat") ?? []).length], [1, 3]);
 check("GM: the bands button hook is registered and the api opens the window", [(handlers.get("renderCombatTracker") ?? []).length, typeof minionModule.api?.openBandsWindow], [3, "function"]);
 check("GM: the api keeps isMinion and the schema version next to the bands window", [typeof minionModule.api?.isMinion, minionModule.api?.minionKillSchemaVersion], ["function", 1]);
-check("GM: the minion death watch is registered next to the ring repair", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [4, 2]);
+check("GM: the minion death watch is registered next to the ring repair", [(handlers.get("updateActor") ?? []).length, (handlers.get("preUpdateActor") ?? []).length], [5, 2]);
 check("GM: the ring repair and the tracker watch the Dead status too", [(handlers.get("createActiveEffect") ?? []).length, (handlers.get("deleteActiveEffect") ?? []).length], [2, 2]);
-check("the captaincy is passed on by the GM only (the colours are everybody's)", [(handlers.get("deleteCombatant") ?? []).length], [2]);
+for (const fn of handlers.get("setup") ?? []) fn();
+check("every client sorts the turns with the bands together, before the combats are loaded", CombatForTests.prototype._sortCombatants.minionBangWrapped === true, true);
+check("GM: a typed initiative is recognised", [(handlers.get("preUpdateCombatant") ?? []).length, TrackerForTests.prototype._onUpdateInitiative.minionBangWrapped === true], [1, true]);
+check("the captaincy and the empty bands are looked after by the GM only (the colours are everybody's)", [(handlers.get("deleteCombatant") ?? []).length], [3]);
 check("every client watches the changes to mark the tokens", [handlers.has("canvasReady"), handlers.has("updateCombatantGroup"), handlers.has("deleteCombatant")], [true, true, true]);
 check("the line also reaches the diagnostics buffer", getRecentLogs().some(l => l.level === "info" && l.text.includes("9.9.9")), true);
 

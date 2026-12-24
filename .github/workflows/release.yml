@@ -120,6 +120,14 @@ jobs:
         run: node tests/gm-flow.test.mjs
       - name: Startup as GM and as player
         run: node tests/startup.test.mjs
+      - name: Overkill windows
+        run: node tests/overkill-windows.test.mjs
+      - name: Damage of attacks and macros
+        run: node tests/damage-capture.test.mjs
+      - name: Turns of bands with the same initiative
+        run: node tests/turn-order.test.mjs
+      - name: Empty bands
+        run: node tests/empty-bands.test.mjs
       - name: Languages
         run: node tests/lang.test.mjs
       - name: Manifest and release package
