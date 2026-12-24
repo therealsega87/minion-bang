@@ -34,7 +34,7 @@ For minions from the *Flee, Mortals!* module the button is always lit.
 
 ## Same kind of minion
 
-Overkill and bands keep to minions of the same kind: those made from the same stat block. Goblins made from one compendium entry are one kind, whatever you call their tokens. A goblin you built by hand is another kind, even with the same name.
+Overkill and bands keep to minions of the same kind: their actor has both the same name and the same origin. Goblins made from one compendium entry are one kind, whatever you call their tokens. A copy whose actor you renamed, such as "Goblin Boss", is another kind. So is a goblin you built by hand, even with the same name.
 
 A minion also needs a **challenge rating** to join a band.
 

@@ -48,14 +48,16 @@ Minions already down, hidden, invisible or ethereal are never offered, and neith
 
 ## Choosing who falls
 
-The player who made the attack chooses. If they aren't connected, the GM does.
+The player who rolled the attack chooses. If the GM rolled it for a character, its player chooses. With no player connected, the GM does.
 
 - The nearest to the minion you hit come first and are already checked. The arrow points from the attacker, and the distance is from the minion you hit.
 - On the map, red marks those who fall. A dark letter marks those who could. Only the person choosing sees the marks.
 - You can't check more than the damage allows: check one more, and the oldest choice is removed.
 - **Drop** takes them down. **Nobody else falls**, or closing the window, leaves them standing. The chat says how it ended.
 
-While a player chooses, the GM can wait, click **Decide for them**, or stop it with **Nobody else falls**.
+While a player chooses, the GM can wait, click **Decide for them**, or stop it with **Nobody else falls** or by closing the window. After **Decide for them**, the X doesn't close the GM's window while the player's one is open: choose who falls, or click **Nobody else falls**.
+
+If another attack takes down a minion you had chosen, and others are in range, Minion! asks again.
 
 <figure markdown="span">
   ![The small window of the GM: waiting for Anna to choose who else falls to the hit of Randal](../assets/images/gm-waiting.webp){ width="420" height="160" loading=lazy }
@@ -68,3 +70,5 @@ They give no overkill. Minion! can't always tell, so outside the attacker's turn
 ## Undo
 
 The undo button on Midi-QOL's damage card undoes the whole attack: the minion you hit and those who fell with it stand up. The GM gets a note in the chat. A minion killed again by something else stays down.
+
+If the window is still open when the attack is undone, it closes, and nobody else falls. The same happens when the minion you hit gets back on its feet in any other way, healing included.

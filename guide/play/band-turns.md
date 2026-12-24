@@ -24,6 +24,8 @@ When everyone rolls, the GM also gets a card with the sum.
 
 To roll again for one band, right-click its row and choose **Roll the initiative again**.
 
+You can also type a number in the initiative field of any member: the whole band takes it, and later rolls don't change it. It stays until you roll again from the menu, reset the initiative, or empty the field.
+
 ## Turns
 
 When the GM passes the turn, Minion! moves it through every minion of the band, so effects that start or end on a turn work for each of them. Then the turn stops on the next creature.
@@ -42,7 +44,7 @@ A fireball on eight goblins means eight saving throws. With **Group saving throw
 | **One roll for up to 5 minions** | The optional rule of *Flee, Mortals!*: eight goblins, two rolls |
 | **One roll for the whole band** | Everyone saves or everyone fails |
 
-It works in combat, for minions of the same band and stat block hit by the same effect. A minion in another situation rolls on its own: advantage, cover, a bonus.
+It works in combat, for minions of the same band and [kind](../start/mark-minions.md#same-kind-of-minion) hit by the same effect. A minion in another situation rolls on its own: advantage, cover, a bonus.
 
 Saving throws repeated at the end of a turn stay separate.
 
